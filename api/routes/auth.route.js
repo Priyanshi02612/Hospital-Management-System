@@ -6,7 +6,6 @@ const router = express.Router();
 
 router.post('/patient/register', authController.patientRegister);
 router.post('/login', authController.login);
-router.post('/admin/new', verifyAdmin, authController.addAdmin);
 router.get('/admin/me/logout', verifyAdmin, authController.logout);
 router.get('/patient/me/logout', verifyUser, authController.logout);
 
