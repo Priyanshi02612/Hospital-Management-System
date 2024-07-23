@@ -53,3 +53,8 @@ cloudinary.v2.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
+
+//API routes
+const messageRouter = require('./routes/message.route');
+
+app.use('/api/message', messageRouter);
