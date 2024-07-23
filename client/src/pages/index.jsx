@@ -1,0 +1,7 @@
+import AboutUs from './AboutUs';
+import Appointment from './Appointment';
+import Home from './Home';
+import Login from './Login';
+import Register from './Register';
+
+export { Home, Appointment, AboutUs, Login, Register };
