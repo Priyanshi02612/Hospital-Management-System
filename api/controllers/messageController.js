@@ -39,6 +39,18 @@ class messageController {
       console.log(error);
     }
   };
+
+  getAllMessages = async (req, res) => {
+    try {
+      const messages = await MessageModel.find();
+      return res.status(200).json({
+        success: true,
+        messages,
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
 }
 
 module.exports = new messageController();
