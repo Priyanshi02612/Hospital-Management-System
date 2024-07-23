@@ -58,7 +58,9 @@ cloudinary.v2.config({
 const messageRouter = require('./routes/message.route');
 const authRouter = require('./routes/auth.route');
 const userRouter = require('./routes/user.route');
+const appointmentRouter = require('./routes/appointment.route');
 
 app.use('/api/message', messageRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);
+app.use('/api/appointment', appointmentRouter);
