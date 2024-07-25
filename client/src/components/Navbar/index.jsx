@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Button,
   Flex,
@@ -15,7 +15,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import logo from '../../assets/logo.png';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { TfiMenu } from 'react-icons/tfi';
 
 const navItems = [
@@ -35,8 +35,39 @@ const navItems = [
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [activePage, setActivePage] = useState('Home');
+
+  let defaultTab = '/home';
+  if (location.pathname.includes('about')) {
+    defaultTab = 'About Us';
+  } else if (location.pathname.includes('appointment')) {
+    defaultTab = 'Appointment';
+  } else if (location.pathname === '/') {
+    defaultTab = 'Home';
+  }
+  const [activePage, setActivePage] = useState(defaultTab);
+
+  useEffect(() => {
+    if (location.pathname.includes('about')) {
+      return setActivePage('About Us');
+    }
+
+    if (location.pathname.includes('appointment')) {
+      return setActivePage('Appointment');
+    }
+
+    if (location.pathname === '/') {
+      return setActivePage('Home');
+    }
+
+    return setActivePage('/home');
+  }, [location]);
+
+  const handleTabChange = (tab, name) => {
+    navigate(tab);
+    setActivePage(name);
+  };
 
   return (
     <Flex
@@ -66,10 +97,7 @@ const Navbar = () => {
             fontWeight='900'
             color={activePage === item.name ? '#363636' : 'black'}
             cursor='pointer'
-            onClick={() => {
-              navigate(item.path);
-              setActivePage(item.name);
-            }}
+            onClick={() => handleTabChange(item.path, item.name)}
           >
             {item.name}
           </Text>
