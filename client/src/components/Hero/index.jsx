@@ -1,6 +1,6 @@
 import React from 'react';
 import { Flex, Image, Text } from '@chakra-ui/react';
-import './index.css';
+import '../../index.css';
 import vectorImage from '../../assets/Vector.png';
 
 const Hero = ({ titleProps, urlProps }) => {
@@ -42,7 +42,7 @@ const Hero = ({ titleProps, urlProps }) => {
       >
         <Image
           src={urlProps}
-          className='hero-image'
+          className='animated-image '
           w={{ base: '225px', md: '280px', xl: '360px', '2xl': '400px' }}
         />
 

@@ -1,6 +1,6 @@
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
 import React from 'react';
-import './index.css';
+import '../../index.css';
 
 const Biography = ({ urlProps }) => {
   return (
@@ -10,7 +10,7 @@ const Biography = ({ urlProps }) => {
       alignItems='center'
     >
       <Box flex='1'>
-        <Image src={urlProps} className='about-image' />
+        <Image src={urlProps} className='animated-image ' />
       </Box>
 
       <Flex
