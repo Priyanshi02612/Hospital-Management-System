@@ -7,7 +7,7 @@ const Hero = ({ titleProps, urlProps }) => {
   return (
     <Flex
       gap={{ base: '50px', lg: '0px', xl: '50px' }}
-      p={{ base: '0 32px', md: '0 100px' }}
+      p={{ base: '0 40px', lg: '0 100px' }}
       flexDir={{ base: 'column', lg: 'row' }}
     >
       <Flex flex='1' flexDir='column' justifyContent='center' gap='50px'>
@@ -51,7 +51,7 @@ const Hero = ({ titleProps, urlProps }) => {
           position='absolute'
           right='0px'
           top={{ md: '372px', lg: '-157px', xl: '-200px' }}
-          bottom={{ base: '206px' }}
+          bottom={{ base: '-322px' }}
           zIndex='-1'
         />
       </Flex>

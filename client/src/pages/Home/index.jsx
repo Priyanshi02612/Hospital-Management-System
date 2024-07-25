@@ -1,8 +1,9 @@
 import React from 'react';
 import { Biography, Departments, Hero, MessageForm } from '../../components';
 import heroImage from '../../assets/hero.png';
+import aboutImage from '../../assets/about.png';
 
-const   Home = () => {
+const Home = () => {
   return (
     <div>
       <Hero
@@ -11,7 +12,7 @@ const   Home = () => {
         }
         urlProps={heroImage}
       />
-      <Biography />
+      <Biography urlProps={aboutImage} />
       <Departments />
       <MessageForm />
     </div>
