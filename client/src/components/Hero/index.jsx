@@ -3,7 +3,7 @@ import { Flex, Image, Text } from '@chakra-ui/react';
 import '../../index.css';
 import vectorImage from '../../assets/Vector.png';
 
-const Hero = ({ titleProps, urlProps }) => {
+const Hero = ({ titleProps, urlProps, imageProps }) => {
   return (
     <Flex
       gap={{ base: '50px', lg: '0px', xl: '50px' }}
@@ -44,6 +44,7 @@ const Hero = ({ titleProps, urlProps }) => {
           src={urlProps}
           className='animated-image '
           w={{ base: '225px', md: '280px', xl: '360px', '2xl': '400px' }}
+          {...imageProps}
         />
 
         <Image
