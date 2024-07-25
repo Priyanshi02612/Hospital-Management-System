@@ -1,7 +1,131 @@
+import { Box, Flex, Image, Text } from '@chakra-ui/react';
 import React from 'react';
+import Carousel from 'react-multi-carousel';
+import 'react-multi-carousel/lib/styles.css';
+import pediaImage from '../../assets/departments/pedia.jpg';
+import orthoImage from '../../assets/departments/ortho.jpg';
+import cardioImage from '../../assets/departments/cardio.jpg';
+import radioImage from '../../assets/departments/radio.jpg';
+import oncoImage from '../../assets/departments/onco.jpg';
+import neuroImage from '../../assets/departments/neuro.jpg';
+import therapyImage from '../../assets/departments/therapy.jpg';
+import dermaImage from '../../assets/departments/derma.jpg';
+import entImage from '../../assets/departments/ent.jpg';
+
+const departmentImages = [
+  {
+    name: 'Pediatrics',
+    imageUrl: pediaImage,
+  },
+  {
+    name: 'Orthopedics',
+    imageUrl: orthoImage,
+  },
+  {
+    name: 'Cardiology',
+    imageUrl: cardioImage,
+  },
+  {
+    name: 'Neurology',
+    imageUrl: neuroImage,
+  },
+  {
+    name: 'Oncology',
+    imageUrl: oncoImage,
+  },
+  {
+    name: 'Radiology',
+    imageUrl: radioImage,
+  },
+  {
+    name: 'Physical Therapy',
+    imageUrl: therapyImage,
+  },
+  {
+    name: 'Dermatology',
+    imageUrl: dermaImage,
+  },
+  {
+    name: 'ENT',
+    imageUrl: entImage,
+  },
+];
 
 const Departments = () => {
-  return <div>Departments</div>;
+  const responsive = {
+    extraLargeLaptop: {
+      breakpoint: { max: 3000, min: 2000 },
+      items: 7,
+    },
+    superLargeDesktop: {
+      breakpoint: { max: 2000, min: 1440 },
+      items: 5,
+    },
+    largeDesktop: {
+      breakpoint: { max: 1440, min: 1024 },
+      items: 4,
+    },
+    desktop: {
+      breakpoint: { max: 1024, min: 768 },
+      items: 3,
+    },
+    tablet: {
+      breakpoint: { max: 768, min: 464 },
+      items: 2,
+    },
+    mobile: {
+      breakpoint: { max: 464, min: 0 },
+      items: 1,
+    },
+  };
+  
+  return (
+    <Box p={{ base: '20px 40px', lg: '40px 100px' }}>
+      <Text fontSize='40px' fontWeight='900' color='#7f8d96'>
+        Departments
+      </Text>
+
+      <Carousel
+        swipeable={false}
+        draggable={false}
+        responsive={responsive}
+        transitionDuration={200}
+        arrows={true}
+        autoPlaySpeed={2000}
+        containerClass='carousel-container'
+      >
+        {departmentImages.map((department, index) => (
+          <Flex
+            alignItems='center'
+            justifyContent='center'
+            key={index}
+            gap='20px'
+            position='relative'
+          >
+            <Image
+              src={department.imageUrl}
+              w={{ base: '280px', lg: '250px', xl: '300px' }}
+              h='250px'
+              borderRadius='12px'
+            />
+
+            <Text
+              position='absolute'
+              bottom='12px'
+              p='0px 20px'
+              bg='#ffffff94'
+              fontSize='28px'
+              fontWeight='900'
+              borderRadius='28px'
+              boxShadow='xl'
+            >
+              {department.name}
+            </Text>
+          </Flex>
+        ))}
+      </Carousel>
+    </Box>
+  );
 };
 
 export default Departments;
