@@ -19,7 +19,7 @@ const Biography = ({ urlProps }) => {
         gap='8px'
         fontSize={{ base: '16px', md: '20px' }}
       >
-        <Text fontSize='40px' letterSpacing='2px'>
+        <Text fontSize='40px' fontWeight='900' color='#7f8d96'>
           Biography
         </Text>
 
