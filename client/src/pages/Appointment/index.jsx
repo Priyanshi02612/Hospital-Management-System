@@ -15,6 +15,9 @@ const Appointment = () => {
         imageProps={{
           width: { base: '600px !important', lg: '600px !important' },
         }}
+        vectorProps={{
+          display: 'none',
+        }}
       />
 
       <Text
