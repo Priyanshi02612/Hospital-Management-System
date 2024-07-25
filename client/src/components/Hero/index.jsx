@@ -50,8 +50,7 @@ const Hero = ({ titleProps, urlProps }) => {
           src={vectorImage}
           position='absolute'
           right='0px'
-          top={{ md: '372px', lg: '-157px', xl: '-200px' }}
-          bottom={{ base: '-322px' }}
+          top={{ base: '820px', md: '372px', lg: '-157px', xl: '-200px' }}
           zIndex='-1'
         />
       </Flex>

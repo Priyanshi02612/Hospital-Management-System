@@ -40,9 +40,13 @@ const Navbar = () => {
 
   return (
     <Flex
+      bg='#cccccc'
       alignItems='center'
       justifyContent='space-between'
-      p={{ base: '20px 32px', md: '36px 100px' }}
+      p={{ base: '8px 32px', md: '16px 100px' }}
+      position='sticky'
+      top='0'
+      zIndex='1'
     >
       <Image
         src={logo}
