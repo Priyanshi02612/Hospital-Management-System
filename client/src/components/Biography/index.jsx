@@ -5,7 +5,7 @@ import '../../index.css';
 const Biography = ({ urlProps }) => {
   return (
     <Flex
-      p={{ base: '20px 40px', lg: '40px 100px' }}
+      p={{ base: '0px 40px 40px', lg: '0px 100px 20px' }}
       flexDir={{ base: 'column-reverse', xl: 'row' }}
       alignItems='center'
     >

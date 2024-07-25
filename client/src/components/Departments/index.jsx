@@ -80,7 +80,7 @@ const Departments = () => {
   };
   
   return (
-    <Box p={{ base: '20px 40px', lg: '40px 100px' }}>
+    <Box p={{ base: '0px 40px', lg: '0px 100px' }}>
       <Text fontSize='40px' fontWeight='900' color='#7f8d96'>
         Departments
       </Text>
