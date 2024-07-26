@@ -116,7 +116,7 @@ const Navbar = () => {
         _hover={{
           bg: 'black',
         }}
-        // onClick={() => navigate('/login')}
+        onClick={() => navigate('/login')}
       >
         Login
       </Button>
