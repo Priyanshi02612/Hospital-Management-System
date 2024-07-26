@@ -8,6 +8,7 @@ router.post('/patient/register', authController.patientRegister);
 router.post('/login', authController.login);
 router.get('/admin/me/logout', verifyAdmin, authController.logout);
 router.get('/patient/me/logout', verifyUser, authController.logout);
+router.post('/google-login', authController.googleLogin);
 
 // router.get('/checkauthentication', verifyToken, (req, res, next) => {
 //   res.send('Hello user!');

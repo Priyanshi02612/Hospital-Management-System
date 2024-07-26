@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Button,
@@ -10,28 +10,62 @@ import {
   Icon,
   Image,
   Input,
+  InputGroup,
+  InputRightElement,
   Select,
   Text,
+  useToast,
 } from '@chakra-ui/react';
 import signinImage from '../../assets/signin.png';
-import { FcGoogle } from 'react-icons/fc';
 import logo from '../../assets/logo.png';
 import { useNavigate } from 'react-router';
-
-const departments = [
-  'Pediatrics',
-  'Orthopedics',
-  'Cardiology',
-  'Neurology',
-  'Oncology',
-  'Radiology',
-  'Physical Therapy',
-  'Dermatology',
-  'ENT',
-];
+import { AuthService } from '../../services/auth.service';
+import { PiEyeClosedDuotone, PiEyeDuotone } from 'react-icons/pi';
 
 const Register = () => {
   const navigate = useNavigate();
+
+  const [registerData, setRegisterData] = useState({
+    firstname: '',
+    lastname: '',
+    email: '',
+    phone: '',
+    password: '',
+    gender: '',
+    dob: '',
+    nic: '',
+  });
+
+  const [showPass, setShowPass] = useState(false);
+  const [registeringUser, setRegisteringUser] = useState(false);
+  const toast = useToast();
+
+  const handleSignUp = async () => {
+    try {
+      setRegisteringUser(true);
+      const response = await AuthService.patientRegister(registerData);
+
+      if (response.success === true) {
+        toast({
+          title: response.message,
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+
+        navigate('/login');
+      }
+    } catch (error) {
+      toast({
+        title: error.response.data.message,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    } finally {
+      setRegisteringUser(false);
+    }
+  };
 
   return (
     <Flex h='100vh' overflow='hidden'>
@@ -143,6 +177,13 @@ const Register = () => {
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
+                  value={registerData.firstname}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      firstname: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
 
@@ -159,6 +200,13 @@ const Register = () => {
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
+                  value={registerData.lastname}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      lastname: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
             </Flex>
@@ -181,22 +229,36 @@ const Register = () => {
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
+                  value={registerData.email}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      email: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
 
               <FormControl mt='12px'>
                 <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                  Password
+                  Phone
                 </FormLabel>
 
                 <Input
                   type='text'
-                  placeholder='Enter password'
+                  placeholder='Enter phone'
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
+                  value={registerData.phone}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      phone: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
             </Flex>
@@ -219,6 +281,13 @@ const Register = () => {
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
+                  value={registerData.nic}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      nic: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
 
@@ -229,12 +298,18 @@ const Register = () => {
 
                 <Input
                   type='date'
-                  placeholder='Enter your password'
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
+                  value={registerData.dob}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      dob: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
             </Flex>
@@ -246,16 +321,21 @@ const Register = () => {
             >
               <FormControl mt='12px'>
                 <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                  Department
+                  Gender
                 </FormLabel>
 
-                <Select>
-                  <option value=''>Select department</option>
-                  {departments.map((department, index) => (
-                    <option value='male' key={index}>
-                      {department}
-                    </option>
-                  ))}
+                <Select
+                  value={registerData.gender}
+                  onChange={(e) =>
+                    setRegisterData({
+                      ...registerData,
+                      gender: e.target.value,
+                    })
+                  }
+                >
+                  <option value=''>Select gender</option>
+                  <option value='male'>Male</option>
+                  <option value='female'>Female</option>
                 </Select>
               </FormControl>
 
@@ -264,15 +344,34 @@ const Register = () => {
                   Password
                 </FormLabel>
 
-                <Input
-                  type='text'
-                  placeholder='Enter password'
-                  borderWidth='0px 0px 2px 0px'
-                  borderRadius='0'
-                  _focusVisible={{
-                    borderBottomColor: '#c51b62',
-                  }}
-                />
+                <InputGroup>
+                  <Input
+                    type={showPass ? 'text' : 'password'}
+                    placeholder='Enter password'
+                    borderWidth='0px 0px 2px 0px'
+                    borderRadius='0'
+                    _focusVisible={{
+                      borderBottomColor: '#c51b62',
+                    }}
+                    value={registerData.password}
+                    onChange={(e) =>
+                      setRegisterData({
+                        ...registerData,
+                        password: e.target.value,
+                      })
+                    }
+                  />
+
+                  <InputRightElement width='4.5rem'>
+                    <Icon
+                      as={showPass ? PiEyeDuotone : PiEyeClosedDuotone}
+                      cursor='pointer'
+                      w='20px'
+                      h='20px'
+                      onClick={() => setShowPass(!showPass)}
+                    />
+                  </InputRightElement>
+                </InputGroup>
               </FormControl>
             </Flex>
 
@@ -288,6 +387,8 @@ const Register = () => {
                 _hover={{
                   bg: '#1a60ac',
                 }}
+                isLoading={registeringUser}
+                onClick={handleSignUp}
               >
                 Sign up
               </Button>

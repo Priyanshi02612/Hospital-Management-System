@@ -1,48 +1,25 @@
 const mongoose = require('mongoose');
 
 const UserSchema = new mongoose.Schema({
-  firstname: {
-    type: String,
-    required: true,
-  },
-  lastname: {
-    type: String,
-    required: true,
-  },
+  firstname: { type: String },
+  lastname: { type: String },
   email: {
     type: String,
-    required: true,
     unique: true,
   },
-  phone: {
-    type: Number,
-    required: true,
-  },
-  nic: {
-    type: String,
-    required: true,
-  },
-  dob: {
-    type: Date,
-    required: true,
-  },
+  phone: { type: Number },
+  nic: { type: String },
+  dob: { type: Date },
   gender: {
     type: String,
-    required: true,
     enum: ['male', 'female'],
   },
-  password: {
-    type: String,
-    required: true,
-  },
+  password: { type: String },
   role: {
     type: String,
-    required: true,
     enum: ['admin', 'patient', 'doctor'],
   },
-  doctorDepartment: {
-    type: String,
-  },
+  doctorDepartment: { type: String },
   doctorAvtar: {
     public_id: String,
     url: String,

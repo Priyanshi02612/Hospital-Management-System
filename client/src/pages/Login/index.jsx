@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Box,
   Button,
@@ -10,15 +10,102 @@ import {
   Icon,
   Image,
   Input,
+  InputGroup,
+  InputRightElement,
   Text,
+  useToast,
 } from '@chakra-ui/react';
 import signinImage from '../../assets/signin.png';
 import { FcGoogle } from 'react-icons/fc';
 import logo from '../../assets/logo.png';
 import { useNavigate } from 'react-router';
+import { AuthService } from '../../services/auth.service';
+import { PiEyeDuotone, PiEyeClosedDuotone } from 'react-icons/pi';
+import { useGoogleLogin } from '@react-oauth/google';
+import axios from 'axios';
+import { AuthContext } from '../../context/AuthContext';
 
 const Login = () => {
   const navigate = useNavigate();
+
+  const [loginData, setLoginData] = useState({
+    email: '',
+    password: '',
+  });
+
+  const [showPass, setShowPass] = useState(false);
+  const [showRePass, setShowRePass] = useState(false);
+  const [reEnteredPassword, setReEnteredPassword] = useState('');
+
+  const [loginingUser, setLoginingUser] = useState(false);
+  const toast = useToast();
+
+  const { setUser } = useContext(AuthContext);
+
+  const handleSignIn = async () => {
+    if (reEnteredPassword !== loginData.password) {
+      toast({
+        title: 'Password does not match',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+      return;
+    }
+    try {
+      setLoginingUser(true);
+      const response = await AuthService.login(loginData);
+      setUser(response.data);
+      localStorage.setItem('user', JSON.stringify(response.data));
+
+      if (response.success === true) {
+        toast({
+          title: response.message,
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+
+        navigate('/');
+      }
+    } catch (error) {
+      toast({
+        title: error.response.data.message,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    } finally {
+      setLoginingUser(false);
+    }
+  };
+
+  const handleGoogleLogin = useGoogleLogin({
+    onSuccess: async (res) => {
+      try {
+        const response = await axios.get(
+          'https://www.googleapis.com/oauth2/v3/userinfo',
+          {
+            headers: {
+              Authorization: `Bearer ${res.access_token}`,
+            },
+          }
+        );
+
+        const userData = await AuthService.googleLogin(response.data);
+
+        setUser(userData.data);
+        localStorage.setItem('user', JSON.stringify(userData.data));
+
+        navigate('/');
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    onError: (err) => {
+      console.log(err);
+    },
+  });
 
   return (
     <Flex h='100vh' overflow='hidden'>
@@ -122,6 +209,10 @@ const Login = () => {
                 _focusVisible={{
                   borderBottomColor: '#c51b62',
                 }}
+                value={loginData.email}
+                onChange={(e) =>
+                  setLoginData({ ...loginData, email: e.target.value })
+                }
               />
             </FormControl>
 
@@ -130,15 +221,31 @@ const Login = () => {
                 Password
               </FormLabel>
 
-              <Input
-                type='text'
-                placeholder='Enter your password'
-                borderWidth='0px 0px 2px 0px'
-                borderRadius='0'
-                _focusVisible={{
-                  borderBottomColor: '#c51b62',
-                }}
-              />
+              <InputGroup>
+                <Input
+                  type={showPass ? 'text' : 'password'}
+                  placeholder='Enter your password'
+                  borderWidth='0px 0px 2px 0px'
+                  borderRadius='0'
+                  _focusVisible={{
+                    borderBottomColor: '#c51b62',
+                  }}
+                  value={loginData.password}
+                  onChange={(e) =>
+                    setLoginData({ ...loginData, password: e.target.value })
+                  }
+                />
+
+                <InputRightElement width='4.5rem'>
+                  <Icon
+                    as={showPass ? PiEyeDuotone : PiEyeClosedDuotone}
+                    cursor='pointer'
+                    w='20px'
+                    h='20px'
+                    onClick={() => setShowPass(!showPass)}
+                  />
+                </InputRightElement>
+              </InputGroup>
             </FormControl>
 
             <FormControl mt='12px'>
@@ -146,15 +253,29 @@ const Login = () => {
                 Confirm Password
               </FormLabel>
 
-              <Input
-                type='text'
-                placeholder='Re-enter your password'
-                borderWidth='0px 0px 2px 0px'
-                borderRadius='0'
-                _focusVisible={{
-                  borderBottomColor: '#c51b62',
-                }}
-              />
+              <InputGroup>
+                <Input
+                  type={showRePass ? 'text' : 'password'}
+                  placeholder='Re-enter your password'
+                  borderWidth='0px 0px 2px 0px'
+                  borderRadius='0'
+                  _focusVisible={{
+                    borderBottomColor: '#c51b62',
+                  }}
+                  value={reEnteredPassword}
+                  onChange={(e) => setReEnteredPassword(e.target.value)}
+                />
+
+                <InputRightElement width='4.5rem'>
+                  <Icon
+                    as={showRePass ? PiEyeDuotone : PiEyeClosedDuotone}
+                    cursor='pointer'
+                    w='20px'
+                    h='20px'
+                    onClick={() => setShowRePass(!showRePass)}
+                  />
+                </InputRightElement>
+              </InputGroup>
             </FormControl>
 
             <Text
@@ -181,6 +302,8 @@ const Login = () => {
                 _hover={{
                   bg: '#1a60ac',
                 }}
+                isLoading={loginingUser}
+                onClick={handleSignIn}
               >
                 Sign in
               </Button>
@@ -197,6 +320,7 @@ const Login = () => {
                 letterSpacing='2px'
                 gap='4px'
                 alignItems='center'
+                onClick={handleGoogleLogin}
               >
                 <Icon as={FcGoogle} />
 

@@ -17,8 +17,6 @@ class AuthController {
         'gender',
         'dob',
         'nic',
-        'role',
-        'isAdmin',
       ];
 
       const missingFields = requiredFields.filter((field) => !user[field]);
@@ -61,7 +59,7 @@ class AuthController {
 
       user.password = hash;
 
-      const newUser = await UserModel.create(user);
+      const newUser = await UserModel.create({ ...user, role: 'patient' });
 
       res.status(201).json({
         success: true,
@@ -177,6 +175,87 @@ class AuthController {
       res.status(500).json({
         success: false,
         error: 'Error while logging out!',
+      });
+    }
+  };
+
+  googleLogin = async (req, res) => {
+    try {
+      const user = req.body.data;
+
+      // Find existing user by email
+      const existingUser = await UserModel.findOne({
+        email: user.email,
+      });
+
+      // If user doesn't exist, return error message
+      if (existingUser) {
+        const token = jwt.sign(
+          {
+            id: existingUser._id,
+            isAdmin: existingUser.isAdmin,
+          },
+          process.env.JWT_SECRET_KEY,
+          {
+            expiresIn: process.env.JWTExpires,
+          }
+        );
+
+        const { password, isAdmin, ...otherDetails } = existingUser._doc;
+
+        return res
+          .cookie('access_token', token, {
+            httpOnly: true,
+            maxAge: new Date(
+              Date.now() + process.env.CookieExpires * 24 * 60 * 60 * 1000
+            ),
+          })
+          .status(200)
+          .json({
+            success: true,
+            message: 'Login successfull!',
+            data: { ...otherDetails },
+          });
+      }
+
+      const newUser = await UserModel.create({
+        ...user,
+        firstname: user.family_name,
+        lastname: user.given_name,
+        role: 'patient',
+      });
+
+      const token = jwt.sign(
+        {
+          id: newUser._id,
+          isAdmin: newUser.isAdmin,
+        },
+        process.env.JWT_SECRET_KEY,
+        {
+          expiresIn: process.env.JWTExpires,
+        }
+      );
+
+      const { password, isAdmin, ...otherDetails } = newUser._doc;
+
+      res
+        .cookie('access_token', token, {
+          httpOnly: true,
+          maxAge: new Date(
+            Date.now() + process.env.CookieExpires * 24 * 60 * 60 * 1000
+          ),
+        })
+        .status(200)
+        .json({
+          success: true,
+          message: 'Login successfull!',
+          data: { ...otherDetails },
+        });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        success: false,
+        error: 'Error while logining user!',
       });
     }
   };
