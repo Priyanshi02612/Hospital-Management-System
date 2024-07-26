@@ -11,6 +11,17 @@
   }
 }
 
-.carousel-container{
+.carousel-container {
   text-align: center;
+}
+
+.flag-dropdown {
+  border-right: 0 !important;
+  border-color: #7f8d96 !important;
+}
+
+.form-control:focus-visible {
+  z-index: 1 !important;
+  border-color: #3182ce !important;
+  box-shadow: 0 0 0 1px #3182ce !important;
 }

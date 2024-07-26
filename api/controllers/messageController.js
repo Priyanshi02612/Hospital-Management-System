@@ -4,10 +4,15 @@ const validator = require('validator');
 class messageController {
   sendMessage = async (req, res) => {
     try {
-      console.log(req);
-      const { firstname, lastname, email, phone, message } = req.body;
+      const messageData = req.body.data;
 
-      if ((!firstname, !lastname, !email, !phone, !message)) {
+      if (
+        (!messageData.firstname,
+        !messageData.lastname,
+        !messageData.email,
+        !messageData.phone,
+        !messageData.message)
+      ) {
         return res.status(400).json({
           success: false,
           message: 'All fields are required',
@@ -15,20 +20,14 @@ class messageController {
       }
 
       // Validate email format
-      if (!validator.isEmail(email)) {
+      if (!validator.isEmail(messageData.email)) {
         return res.status(400).json({
           success: false,
           message: 'Please provide a valid email.',
         });
       }
 
-      const newMessage = await MessageModel.create({
-        firstname,
-        lastname,
-        email,
-        phone,
-        message,
-      });
+      const newMessage = await MessageModel.create(messageData);
 
       return res.status(200).json({
         success: true,

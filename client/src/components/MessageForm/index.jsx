@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import '../../index.css';
 import contactImage from '../../assets/whoweare.png';
 import {
@@ -11,9 +11,61 @@ import {
   Input,
   Text,
   Textarea,
+  useToast,
 } from '@chakra-ui/react';
+import { MessageService } from '../../services/message.service';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/high-res.css';
 
 const MessageForm = () => {
+  const [messageData, setMessageData] = useState({
+    firstname: '',
+    lastname: '',
+    email: '',
+    phone: '',
+    message: '',
+  });
+  const [sendingMessage, setSendingMessage] = useState(false);
+
+  const toast = useToast();
+
+  const handlePhoneChange = (value) => {
+    setMessageData({ ...messageData, phone: value });
+  };
+
+  const handleSendMessage = async () => {
+    try {
+      setSendingMessage(true);
+      const response = await MessageService.sendMessage(messageData);
+
+      if (response.success === true) {
+        toast({
+          title: response.message,
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+      }
+
+      setMessageData({
+        firstname: '',
+        lastname: '',
+        email: '',
+        phone: '',
+        message: '',
+      });
+    } catch (error) {
+      toast({
+        title: error.response.data.message,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    } finally {
+      setSendingMessage(false);
+    }
+  };
+
   return (
     <Flex
       p={{ base: '40px 40px', lg: '40px 100px' }}
@@ -35,7 +87,15 @@ const MessageForm = () => {
                 First name
               </FormLabel>
 
-              <Input type='text' id='fname' borderColor='#7f8d96' />
+              <Input
+                type='text'
+                id='fname'
+                borderColor='#7f8d96'
+                value={messageData.firstname}
+                onChange={(e) =>
+                  setMessageData({ ...messageData, firstname: e.target.value })
+                }
+              />
             </FormControl>
 
             <FormControl px='12px'>
@@ -43,7 +103,15 @@ const MessageForm = () => {
                 Last name
               </FormLabel>
 
-              <Input type='text' id='lname' borderColor='#7f8d96' />
+              <Input
+                type='text'
+                id='lname'
+                borderColor='#7f8d96'
+                value={messageData.lastname}
+                onChange={(e) =>
+                  setMessageData({ ...messageData, lastname: e.target.value })
+                }
+              />
             </FormControl>
           </Flex>
 
@@ -52,7 +120,15 @@ const MessageForm = () => {
               Email
             </FormLabel>
 
-            <Input type='text' id='email' borderColor='#7f8d96' />
+            <Input
+              type='text'
+              id='email'
+              borderColor='#7f8d96'
+              value={messageData.email}
+              onChange={(e) =>
+                setMessageData({ ...messageData, email: e.target.value })
+              }
+            />
           </FormControl>
 
           <FormControl px='12px'>
@@ -60,7 +136,24 @@ const MessageForm = () => {
               Phone
             </FormLabel>
 
-            <Input type='text' id='phone' borderColor='#7f8d96' />
+            <PhoneInput
+              country={'in'}
+              value={messageData.phone}
+              onChange={handlePhoneChange}
+              inputProps={{
+                required: true,
+              }}
+              dropdownStyle={{
+                textAlign: 'left',
+              }}
+              inputStyle={{
+                width: '100%',
+                background: 'transparent',
+                borderColor: '#7f8d96',
+                height: '40px',
+                outlineOffset: '2px',
+              }}
+            />
           </FormControl>
 
           <FormControl px='12px'>
@@ -68,7 +161,14 @@ const MessageForm = () => {
               Message
             </FormLabel>
 
-            <Textarea id='message' borderColor='#7f8d96' />
+            <Textarea
+              id='message'
+              borderColor='#7f8d96'
+              value={messageData.message}
+              onChange={(e) =>
+                setMessageData({ ...messageData, message: e.target.value })
+              }
+            />
           </FormControl>
 
           <Box textAlign='right' px='12px'>
@@ -83,6 +183,8 @@ const MessageForm = () => {
               _hover={{
                 bg: 'linear-gradient(140deg, #271776ca, #9083d5)',
               }}
+              isLoading={sendingMessage}
+              onClick={handleSendMessage}
             >
               Send
             </Button>
