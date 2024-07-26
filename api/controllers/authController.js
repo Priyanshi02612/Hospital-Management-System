@@ -136,45 +136,17 @@ class AuthController {
 
       const { password, isAdmin, ...otherDetails } = existingUser._doc;
 
-      res
-        .cookie('access_token', token, {
-          httpOnly: true,
-          maxAge: new Date(
-            Date.now() + process.env.CookieExpires * 24 * 60 * 60 * 1000
-          ),
-        })
-        .status(200)
-        .json({
-          success: true,
-          message: 'Login successfull!',
-          data: { ...otherDetails },
-        });
+      res.status(200).json({
+        success: true,
+        message: 'Login successfull!',
+        data: { ...otherDetails },
+        token: token,
+      });
     } catch (error) {
       console.log(error);
       res.status(500).json({
         success: false,
         error: 'Error while logining user!',
-      });
-    }
-  };
-
-  logout = async (req, res) => {
-    try {
-      res
-        .cookie('access_token', '', {
-          httpOnly: true,
-          maxAge: 0,
-        })
-        .status(200)
-        .json({
-          success: true,
-          message: 'Logout successfull!',
-        });
-    } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while logging out!',
       });
     }
   };
@@ -203,19 +175,12 @@ class AuthController {
 
         const { password, isAdmin, ...otherDetails } = existingUser._doc;
 
-        return res
-          .cookie('access_token', token, {
-            httpOnly: true,
-            maxAge: new Date(
-              Date.now() + process.env.CookieExpires * 24 * 60 * 60 * 1000
-            ),
-          })
-          .status(200)
-          .json({
-            success: true,
-            message: 'Login successfull!',
-            data: { ...otherDetails },
-          });
+        return res.status(200).json({
+          success: true,
+          message: 'Login successfull!',
+          data: { ...otherDetails },
+          token: token,
+        });
       }
 
       const newUser = await UserModel.create({
@@ -238,19 +203,12 @@ class AuthController {
 
       const { password, isAdmin, ...otherDetails } = newUser._doc;
 
-      res
-        .cookie('access_token', token, {
-          httpOnly: true,
-          maxAge: new Date(
-            Date.now() + process.env.CookieExpires * 24 * 60 * 60 * 1000
-          ),
-        })
-        .status(200)
-        .json({
-          success: true,
-          message: 'Login successfull!',
-          data: { ...otherDetails },
-        });
+      res.status(200).json({
+        success: true,
+        message: 'Login successfull!',
+        data: { ...otherDetails },
+        token: token,
+      });
     } catch (error) {
       console.log(error);
       res.status(500).json({

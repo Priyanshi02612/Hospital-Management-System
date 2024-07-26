@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   Button,
   Flex,
@@ -13,10 +13,13 @@ import {
   Icon,
   DrawerBody,
   VStack,
+  Box,
 } from '@chakra-ui/react';
 import logo from '../../assets/logo.png';
 import { useLocation, useNavigate } from 'react-router';
 import { TfiMenu } from 'react-icons/tfi';
+import { AuthContext } from '../../context/AuthContext';
+import { FaUserLarge } from 'react-icons/fa6';
 
 const navItems = [
   {
@@ -37,6 +40,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { user, setUser } = useContext(AuthContext);
 
   let defaultTab = '/home';
   if (location.pathname.includes('about')) {
@@ -67,6 +71,12 @@ const Navbar = () => {
   const handleTabChange = (tab, name) => {
     navigate(tab);
     setActivePage(name);
+  };
+
+  const handleLogoutUser = () => {
+    localStorage.removeItem('user');
+    setUser(null);
+    onClose();
   };
 
   return (
@@ -104,22 +114,28 @@ const Navbar = () => {
         ))}
       </HStack>
 
-      <Button
-        display={{ base: 'none', lg: 'flex' }}
-        borderRadius='20px'
-        border='none'
-        fontWeight='bold'
-        fontSize='20px'
-        letterSpacing='2px'
-        bg='#282828'
-        color='white'
-        _hover={{
-          bg: 'black',
-        }}
-        onClick={() => navigate('/login')}
-      >
-        Login
-      </Button>
+      {user ? (
+        <Box display={{ base: 'none', lg: 'flex' }}>
+          <Icon as={FaUserLarge} w='32px' h='32px' />
+        </Box>
+      ) : (
+        <Button
+          display={{ base: 'none', lg: 'flex' }}
+          borderRadius='20px'
+          border='none'
+          fontWeight='bold'
+          fontSize='20px'
+          letterSpacing='2px'
+          bg='#282828'
+          color='white'
+          _hover={{
+            bg: 'black',
+          }}
+          onClick={() => navigate('/login')}
+        >
+          Login
+        </Button>
+      )}
 
       <Icon
         as={TfiMenu}
@@ -158,21 +174,39 @@ const Navbar = () => {
                 ))}
               </VStack>
 
-              <Button
-                borderRadius='20px'
-                border='none'
-                fontWeight='bold'
-                fontSize='20px'
-                letterSpacing='2px'
-                bg='#282828'
-                color='white'
-                _hover={{
-                  bg: 'black',
-                }}
-                // onClick={() => navigate('/login')}
-              >
-                Login
-              </Button>
+              {user ? (
+                <Button
+                  borderRadius='20px'
+                  border='none'
+                  fontWeight='bold'
+                  fontSize='20px'
+                  letterSpacing='2px'
+                  bg='#282828'
+                  color='white'
+                  _hover={{
+                    bg: 'black',
+                  }}
+                  onClick={handleLogoutUser}
+                >
+                  Log out
+                </Button>
+              ) : (
+                <Button
+                  borderRadius='20px'
+                  border='none'
+                  fontWeight='bold'
+                  fontSize='20px'
+                  letterSpacing='2px'
+                  bg='#282828'
+                  color='white'
+                  _hover={{
+                    bg: 'black',
+                  }}
+                  onClick={() => navigate('/login')}
+                >
+                  Login
+                </Button>
+              )}
             </Flex>
           </DrawerBody>
         </DrawerContent>

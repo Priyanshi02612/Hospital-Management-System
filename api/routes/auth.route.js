@@ -1,13 +1,10 @@
 const express = require('express');
-const { verifyAdmin, verifyUser } = require('../utils/authentication');
 const authController = require('../controllers/authController');
 
 const router = express.Router();
 
 router.post('/patient/register', authController.patientRegister);
 router.post('/login', authController.login);
-router.get('/admin/me/logout', verifyAdmin, authController.logout);
-router.get('/patient/me/logout', verifyUser, authController.logout);
 router.post('/google-login', authController.googleLogin);
 
 // router.get('/checkauthentication', verifyToken, (req, res, next) => {
