@@ -8,11 +8,12 @@ import {
   Image,
   Input,
   Select,
-  Text,
   Textarea,
+  useToast,
 } from '@chakra-ui/react';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import appointmentImage from '../../assets/services.png';
+import { AppointmentService } from '../../services/appointment.service';
 
 const departments = [
   'Pediatrics',
@@ -25,7 +26,77 @@ const departments = [
   'Dermatology',
   'ENT',
 ];
+
 const AppointmentForm = () => {
+  const [appointmentData, setAppointmentData] = useState({
+    firstname: '',
+    lastname: '',
+    email: '',
+    phone: '',
+    gender: '',
+    dob: '',
+    nic: '',
+    appointmentDate: '',
+    department: '',
+    doctor_firstname: '',
+    doctor_lastname: '',
+    hasVisited: false,
+    address: '',
+  });
+
+  const [gettingAppointment, setGettingAppointment] = useState(false);
+
+  const toast = useToast();
+  const [doctors, setDoctors] = useState([]);
+
+  useEffect(() => {
+    const getAllDoctors = async () => {};
+  }, []);
+
+  const handleGetAppointment = async () => {
+    try {
+      setGettingAppointment(true);
+
+      const response = await AppointmentService.postAppointment(
+        appointmentData
+      );
+
+      if (response.success === true) {
+        toast({
+          title: response.message,
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+      }
+
+      setAppointmentData({
+        firstname: '',
+        lastname: '',
+        email: '',
+        phone: '',
+        gender: '',
+        dob: '',
+        nic: '',
+        appointmentDate: '',
+        department: '',
+        doctor_firstname: '',
+        doctor_lastname: '',
+        hasVisited: false,
+        address: '',
+      });
+    } catch (error) {
+      toast({
+        title: error.response.data.message,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    } finally {
+      setGettingAppointment(false);
+    }
+  };
+
   return (
     <Flex
       gap={{ base: '0px', xl: '50px' }}
@@ -49,7 +120,18 @@ const AppointmentForm = () => {
               First name
             </FormLabel>
 
-            <Input type='text' id='fname' borderColor='#7f8d96' />
+            <Input
+              type='text'
+              id='fname'
+              borderColor='#7f8d96'
+              value={appointmentData.firstname}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  firstname: e.target.value,
+                })
+              }
+            />
           </FormControl>
 
           <FormControl px='12px'>
@@ -57,7 +139,18 @@ const AppointmentForm = () => {
               Last name
             </FormLabel>
 
-            <Input type='text' id='lname' borderColor='#7f8d96' />
+            <Input
+              type='text'
+              id='lname'
+              borderColor='#7f8d96'
+              value={appointmentData.lastname}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  lastname: e.target.value,
+                })
+              }
+            />
           </FormControl>
         </Flex>
 
@@ -70,7 +163,18 @@ const AppointmentForm = () => {
               Email
             </FormLabel>
 
-            <Input type='text' id='email' borderColor='#7f8d96' />
+            <Input
+              type='text'
+              id='email'
+              borderColor='#7f8d96'
+              value={appointmentData.email}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  email: e.target.value,
+                })
+              }
+            />
           </FormControl>
 
           <FormControl px='12px'>
@@ -78,7 +182,18 @@ const AppointmentForm = () => {
               Phone
             </FormLabel>
 
-            <Input type='text' id='phone' borderColor='#7f8d96' />
+            <Input
+              type='text'
+              id='phone'
+              borderColor='#7f8d96'
+              value={appointmentData.phone}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  phone: e.target.value,
+                })
+              }
+            />
           </FormControl>
         </Flex>
 
@@ -91,13 +206,35 @@ const AppointmentForm = () => {
               NIC
             </FormLabel>
 
-            <Input type='text' id='nic' borderColor='#7f8d96' />
+            <Input
+              type='text'
+              id='nic'
+              borderColor='#7f8d96'
+              value={appointmentData.nic}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  nic: e.target.value,
+                })
+              }
+            />
           </FormControl>
 
           <FormControl px='12px'>
             <FormLabel htmlFor='dob'>Date of Birth</FormLabel>
 
-            <Input type='date' id='dob' borderColor='#7f8d96' />
+            <Input
+              type='date'
+              id='dob'
+              borderColor='#7f8d96'
+              value={appointmentData.dob}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  dob: e.target.value,
+                })
+              }
+            />
           </FormControl>
         </Flex>
 
@@ -110,7 +247,15 @@ const AppointmentForm = () => {
               Gender
             </FormLabel>
 
-            <Select>
+            <Select
+              value={appointmentData.gender}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  gender: e.target.value,
+                })
+              }
+            >
               <option value=''>Select gender</option>
               <option value='male'>Male</option>
               <option value='female'>Female</option>
@@ -122,7 +267,18 @@ const AppointmentForm = () => {
               Appointment date
             </FormLabel>
 
-            <Input type='date' id='appointmentDate' borderColor='#7f8d96' />
+            <Input
+              type='date'
+              id='appointmentDate'
+              borderColor='#7f8d96'
+              value={appointmentData.appointmentDate}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  appointmentDate: e.target.value,
+                })
+              }
+            />
           </FormControl>
         </Flex>
 
@@ -131,14 +287,22 @@ const AppointmentForm = () => {
           flexDir={{ base: 'column', md: 'row' }}
         >
           <FormControl px='12px'>
-            <FormLabel htmlFor='gender' fontSize='20px'>
+            <FormLabel htmlFor='department' fontSize='20px'>
               Department
             </FormLabel>
 
-            <Select>
+            <Select
+              value={appointmentData.department}
+              onChange={(e) =>
+                setAppointmentData({
+                  ...appointmentData,
+                  department: e.target.value,
+                })
+              }
+            >
               <option value=''>Select department</option>
               {departments.map((department, index) => (
-                <option value='male' key={index}>
+                <option value={department} key={index}>
                   {department}
                 </option>
               ))}
@@ -146,12 +310,37 @@ const AppointmentForm = () => {
           </FormControl>
 
           <FormControl px='12px'>
-            <FormLabel htmlFor='gender' fontSize='20px'>
+            <FormLabel htmlFor='doctor' fontSize='20px'>
               Doctor
             </FormLabel>
 
-            <Select>
+            <Select
+              value={`${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
+              onChange={(e) => {
+                const [firstName, lastName] = e.target.value.split(' ');
+
+                setAppointmentData({
+                  ...appointmentData,
+                  doctor_firstname: firstName,
+                  doctor_lastname: lastName,
+                });
+              }}
+              disabled={!appointmentData.department}
+            >
               <option value=''>Select doctor</option>
+              {doctors
+                .filter(
+                  (doctor) =>
+                    doctor.doctorDepartment === appointmentData.department
+                )
+                .map((doctor, index) => (
+                  <option
+                    value={`${doctor.firstName} ${doctor.lastName}`}
+                    key={index}
+                  >
+                    {doctor.firstName} {doctor.lastName}
+                  </option>
+                ))}
             </Select>
           </FormControl>
         </Flex>
@@ -161,11 +350,32 @@ const AppointmentForm = () => {
             Address
           </FormLabel>
 
-          <Textarea id='address' borderColor='#7f8d96' />
+          <Textarea
+            id='address'
+            borderColor='#7f8d96'
+            value={appointmentData.doctor_lastname}
+            onChange={(e) =>
+              setAppointmentData({
+                ...appointmentData,
+                doctor_lastname: e.target.value,
+              })
+            }
+          />
         </FormControl>
 
         <Box mt='12px' ps='12px'>
-          <Checkbox alignItems='center'>Have you visited before?</Checkbox>
+          <Checkbox
+            alignItems='center'
+            isChecked={appointmentData.hasVisited}
+            onChange={(e) =>
+              setAppointmentData({
+                ...appointmentData,
+                hasVisited: e.target.checked,
+              })
+            }
+          >
+            Have you visited before?
+          </Checkbox>
         </Box>
 
         <Box textAlign='right' px='12px'>
@@ -180,6 +390,8 @@ const AppointmentForm = () => {
             _hover={{
               bg: 'linear-gradient(140deg, #271776ca, #9083d5)',
             }}
+            isLoading={gettingAppointment}
+            onClick={handleGetAppointment}
           >
             Get Appointment
           </Button>
