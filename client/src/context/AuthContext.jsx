@@ -7,8 +7,6 @@ export const AuthContext = createContext();
 const AuthProvider = ({ children }) => {
   const [userId, setUserId] = useState(localStorage.getItem('userId') || null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [user, setUser] = useState();
-  const token = localStorage.getItem('token');
 
   const { onClose } = useDisclosure();
 
@@ -18,14 +16,23 @@ const AuthProvider = ({ children }) => {
     onClose();
   };
 
+  const [user, setUser] = useState(null);
+  const token = localStorage.getItem('token');
+
   useEffect(() => {
     const fetchUserDetails = async () => {
-      const response = await UserService.getUserDetails(userId, token);
-      setUser(response.data);
+      if (userId && token) {
+        try {
+          const response = await UserService.getUserDetails(userId, token);
+          setUser(response.data);
+        } catch (error) {
+          console.error('Failed to fetch user details', error);
+        }
+      }
     };
 
     fetchUserDetails();
-  }, [user]);
+  }, [userId, token]);
 
   return (
     <AuthContext.Provider

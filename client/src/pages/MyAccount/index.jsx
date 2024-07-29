@@ -14,7 +14,7 @@ import {
   Text,
   useToast,
 } from '@chakra-ui/react';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import userAvatar from '../../assets/user_avatar.png';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router';
@@ -35,15 +35,30 @@ const MyAccount = () => {
   });
   const [updatingUser, setUpdatingUser] = useState(false);
 
+  useEffect(() => {
+    if (user) {
+      setAccountData({
+        firstname: user.firstname || '',
+        lastname: user.lastname || '',
+        nic: user.nic || '',
+        phone: user.phone || '',
+        dob: user.dob || '',
+        gender: user.gender || '',
+      });
+    }
+  }, [user]);
+
   const handleResetChanges = () => {
-    setAccountData({
-      firstname: '',
-      lastname: '',
-      nic: '',
-      phone: '',
-      dob: '',
-      gender: '',
-    });
+    if (user) {
+      setAccountData({
+        firstname: user.firstname || '',
+        lastname: user.lastname || '',
+        nic: user.nic || '',
+        phone: user.phone || '',
+        dob: user.dob || '',
+        gender: user.gender || '',
+      });
+    }
   };
 
   const handleSaveChanges = async () => {
@@ -88,7 +103,7 @@ const MyAccount = () => {
       gap='20px'
       flexDir={{ base: 'column', md: 'row' }}
     >
-      <Flex flexDir='column' alignItems='center'>
+      <Flex flexDir='column' alignItems='center' maxW='380px'>
         <Card boxShadow='lg' border='1px solid' borderColor='#cccccc'>
           <CardHeader
             borderBottom='1px solid'
