@@ -1,17 +1,43 @@
-import React, { createContext, useState } from 'react';
+import { useDisclosure } from '@chakra-ui/react';
+import React, { createContext, useEffect, useState } from 'react';
+import { UserService } from '../services/user.service';
 
 export const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem('user')) || null
-  );
+  const [userId, setUserId] = useState(localStorage.getItem('userId') || null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  console.log(user);
+  const [user, setUser] = useState();
+  const token = localStorage.getItem('token');
+
+  const { onClose } = useDisclosure();
+
+  const handleLogoutUser = () => {
+    localStorage.removeItem('userId');
+    setUserId(null);
+    onClose();
+  };
+
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      const response = await UserService.getUserDetails(userId, token);
+      setUser(response.data);
+    };
+
+    fetchUserDetails();
+  }, []);
 
   return (
     <AuthContext.Provider
-      value={{ user, setUser, isAuthenticated, setIsAuthenticated }}
+      value={{
+        userId,
+        setUserId,
+        isAuthenticated,
+        setIsAuthenticated,
+        handleLogoutUser,
+        user,
+        token,
+      }}
     >
       {children}
     </AuthContext.Provider>

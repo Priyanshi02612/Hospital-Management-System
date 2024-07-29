@@ -244,6 +244,59 @@ class UserController {
       });
     }
   };
+
+  updateUser = async (req, res) => {
+    try {
+      const objectToBeUpdated = req.body.accountData;
+      const userId = req.params.id;
+
+      const requiredFields = [
+        'firstname',
+        'lastname',
+        'phone',
+        'gender',
+        'dob',
+        'nic',
+      ];
+
+      const missingFields = requiredFields.filter(
+        (field) => !objectToBeUpdated[field]
+      );
+
+      if (missingFields.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'All fields are required.',
+        });
+      }
+
+      // Validate date of birth
+      if (isNaN(new Date(objectToBeUpdated.dob).getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid date of birth',
+        });
+      }
+
+      // Check if user already exists
+      const updatedUser = await UserModel.findByIdAndUpdate(
+        userId,
+        objectToBeUpdated,
+        { new: true }
+      );
+      res.status(200).json({
+        success: true,
+        message: 'User updated successfully!',
+        data: updatedUser,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        success: false,
+        error: 'Error while updating user!',
+      });
+    }
+  };
 }
 
 module.exports = new UserController();

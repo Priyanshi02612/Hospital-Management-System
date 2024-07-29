@@ -4,10 +4,11 @@ const { verifyAdmin, verifyUser } = require('../utils/authentication');
 
 const router = express.Router();
 
-router.get('/doctors', userController.getAllDoctors);
-router.get('/patient/:id', verifyUser, userController.getUserDetails);
-router.get('/admin/:id', verifyAdmin, userController.getUserDetails);
-router.post('/admin/addNew', verifyAdmin, userController.addAdmin);
-router.post('/doctor/addNew', verifyAdmin, userController.addNewDoctor);
+router.get('/doctors/', userController.getAllDoctors);
+router.post('/patient/:id', verifyUser, userController.getUserDetails);
+router.post('/admin/:id', verifyAdmin, userController.getUserDetails);
+router.post('/admin/', verifyAdmin, userController.addAdmin);
+router.post('/doctor/', verifyAdmin, userController.addNewDoctor);
+router.put('/patient/:id', verifyUser, userController.updateUser);
 
 module.exports = router;
