@@ -40,7 +40,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const { user, setUser } = useContext(AuthContext);
+  const { userId, handleLogoutUser, user } = useContext(AuthContext);
 
   let defaultTab = '/home';
   if (location.pathname.includes('about')) {
@@ -71,12 +71,6 @@ const Navbar = () => {
   const handleTabChange = (tab, name) => {
     navigate(tab);
     setActivePage(name);
-  };
-
-  const handleLogoutUser = () => {
-    localStorage.removeItem('user');
-    setUser(null);
-    onClose();
   };
 
   return (
@@ -114,9 +108,19 @@ const Navbar = () => {
         ))}
       </HStack>
 
-      {user ? (
-        <Box display={{ base: 'none', lg: 'flex' }}>
-          <Icon as={FaUserLarge} w='32px' h='32px' />
+      {userId ? (
+        <Box display={{ base: 'none', lg: 'flex' }} gap='12px' alignItems='center'>
+          <Icon
+            as={FaUserLarge}
+            w='32px'
+            h='32px'
+            cursor='pointer'
+            onClick={() => navigate('/my-account')}
+          />
+
+          <Text fontSize='24px' fontWeight='700'>
+            {user?.firstname}
+          </Text>
         </Box>
       ) : (
         <Button
@@ -142,6 +146,7 @@ const Navbar = () => {
         w='32px'
         h='32px'
         display={{ base: 'block', lg: 'none' }}
+        cursor='pointer'
         onClick={onOpen}
       />
 
@@ -172,9 +177,20 @@ const Navbar = () => {
                     {item.name}
                   </Text>
                 ))}
+
+                <Text
+                  fontSize='20px'
+                  fontWeight='900'
+                  onClick={() => {
+                    navigate('/my-account');
+                    onClose();
+                  }}
+                >
+                  My Account
+                </Text>
               </VStack>
 
-              {user ? (
+              {userId ? (
                 <Button
                   borderRadius='20px'
                   border='none'

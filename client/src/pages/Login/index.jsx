@@ -40,7 +40,7 @@ const Login = () => {
   const [loginingUser, setLoginingUser] = useState(false);
   const toast = useToast();
 
-  const { setUser } = useContext(AuthContext);
+  const { setUserId } = useContext(AuthContext);
 
   const handleSignIn = async () => {
     if (reEnteredPassword !== loginData.password) {
@@ -55,8 +55,9 @@ const Login = () => {
     try {
       setLoginingUser(true);
       const response = await AuthService.login(loginData);
-      setUser(response.data);
-      localStorage.setItem('user', JSON.stringify(response.data));
+      setUserId(response.data._id);
+      localStorage.setItem('userId', response.data._id);
+      localStorage.setItem('token', response.token);
 
       if (response.success === true) {
         toast({
@@ -93,9 +94,10 @@ const Login = () => {
         );
 
         const userData = await AuthService.googleLogin(response.data);
-
-        setUser(userData.data);
-        localStorage.setItem('user', JSON.stringify(userData.data));
+        console.log(userData);
+        setUserId(userData.data._id);
+        localStorage.setItem('userId', userData.data._id);
+        localStorage.setItem('token', userData.token);
 
         navigate('/');
       } catch (error) {

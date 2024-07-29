@@ -160,6 +160,9 @@ class AuthController {
         email: user.email,
       });
 
+      const salt = bcrypt.genSaltSync(10);
+      const hash = bcrypt.hashSync('random@123', salt);
+
       // If user doesn't exist, return error message
       if (existingUser) {
         const token = jwt.sign(
@@ -185,8 +188,9 @@ class AuthController {
 
       const newUser = await UserModel.create({
         ...user,
-        firstname: user.family_name,
-        lastname: user.given_name,
+        firstname: user.given_name,
+        lastname: user.family_name,
+        password: hash,
         role: 'patient',
       });
 

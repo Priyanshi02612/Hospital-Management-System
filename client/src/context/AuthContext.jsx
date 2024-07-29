@@ -25,7 +25,7 @@ const AuthProvider = ({ children }) => {
     };
 
     fetchUserDetails();
-  }, []);
+  }, [user]);
 
   return (
     <AuthContext.Provider

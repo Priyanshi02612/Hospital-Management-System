@@ -60,7 +60,7 @@ const authRouter = require('./routes/auth.route');
 const userRouter = require('./routes/user.route');
 const appointmentRouter = require('./routes/appointment.route');
 
-app.use('/api/message', messageRouter);
+app.use('/api/messages', messageRouter);
 app.use('/api/auth', authRouter);
-app.use('/api/user', userRouter);
-app.use('/api/appointment', appointmentRouter);
+app.use('/api/users', userRouter);
+app.use('/api/appointments', appointmentRouter);
