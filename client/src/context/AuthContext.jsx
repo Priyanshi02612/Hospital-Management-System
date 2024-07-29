@@ -6,7 +6,6 @@ export const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
   const [userId, setUserId] = useState(localStorage.getItem('userId') || null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const { onClose } = useDisclosure();
 
@@ -39,8 +38,6 @@ const AuthProvider = ({ children }) => {
       value={{
         userId,
         setUserId,
-        isAuthenticated,
-        setIsAuthenticated,
         handleLogoutUser,
         user,
         token,

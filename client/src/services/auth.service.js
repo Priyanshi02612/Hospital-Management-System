@@ -3,12 +3,9 @@ import { API_BASE_URL } from '../config';
 
 export class AuthService {
   static async patientRegister(registerData) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/auth/patient/register`,
-      {
-        data: registerData,
-      }
-    );
+    const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
+      data: registerData,
+    });
     return response.data;
   }
 

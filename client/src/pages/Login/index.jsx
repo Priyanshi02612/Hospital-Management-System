@@ -44,14 +44,14 @@ const Login = () => {
 
   const handleSignIn = async () => {
     if (reEnteredPassword !== loginData.password) {
-      toast({
+      return toast({
         title: 'Password does not match',
         status: 'error',
         duration: 2000,
         isClosable: true,
       });
-      return;
     }
+
     try {
       setLoginingUser(true);
       const response = await AuthService.login(loginData);
@@ -94,7 +94,6 @@ const Login = () => {
         );
 
         const userData = await AuthService.googleLogin(response.data);
-        console.log(userData);
         setUserId(userData.data._id);
         localStorage.setItem('userId', userData.data._id);
         localStorage.setItem('token', userData.token);

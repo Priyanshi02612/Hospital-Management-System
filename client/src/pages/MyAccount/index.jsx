@@ -301,7 +301,7 @@ const MyAccount = () => {
                   _focusVisible={{
                     borderBottomColor: '#c51b62',
                   }}
-                  value={accountData.dob}
+                  value={accountData?.dob ? accountData.dob.split('T')[0] : ''}
                   onChange={(e) =>
                     setAccountData({
                       ...accountData,

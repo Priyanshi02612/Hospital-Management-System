@@ -3,7 +3,7 @@ const authController = require('../controllers/authController');
 
 const router = express.Router();
 
-router.post('/patient/register', authController.patientRegister);
+router.post('/register', authController.patientRegister);
 router.post('/login', authController.login);
 router.post('/google-login', authController.googleLogin);
 
