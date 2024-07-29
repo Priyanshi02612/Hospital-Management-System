@@ -72,7 +72,6 @@ const AppointmentForm = () => {
     const fetchAllDoctors = async () => {
       try {
         const response = await UserService.getAllDoctors();
-        console.log(response.data[0]);
         setDoctors(response.data);
       } catch (error) {
         toast({

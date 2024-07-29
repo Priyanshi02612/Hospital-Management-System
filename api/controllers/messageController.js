@@ -36,6 +36,11 @@ class messageController {
       });
     } catch (error) {
       console.log(error);
+      return res.status(501).json({
+        success: false,
+        message: 'Error while sending message!',
+        newMessage,
+      });
     }
   };
 
@@ -48,6 +53,11 @@ class messageController {
       });
     } catch (error) {
       console.log(error);
+      return res.status(501).json({
+        success: false,
+        message: 'Error while fetching messages!',
+        newMessage,
+      });
     }
   };
 }
