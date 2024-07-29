@@ -17,4 +17,9 @@ export class UserService {
     );
     return response.data;
   }
+
+  static async getAllDoctors() {
+    const response = await axios.get(`${API_BASE_URL}/api/users/doctors`);
+    return response.data;
+  }
 }

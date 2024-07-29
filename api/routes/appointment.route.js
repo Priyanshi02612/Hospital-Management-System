@@ -4,9 +4,9 @@ const { verifyAdmin, verifyUser } = require('../utils/authentication');
 
 const router = express.Router();
 
-router.post('/post', verifyUser, appointmentController.postAppointment);
-router.get('/getAll', verifyAdmin, appointmentController.getAllAppointment);
-router.put('/update/:id', verifyAdmin, appointmentController.updateStatus);
-router.delete('/delete/:id', verifyAdmin, appointmentController.delete);
+router.post('/', verifyUser, appointmentController.postAppointment);
+router.get('/', verifyAdmin, appointmentController.getAllAppointment);
+router.put('/:id', verifyAdmin, appointmentController.updateStatus);
+router.delete('/:id', verifyAdmin, appointmentController.delete);
 
 module.exports = router;

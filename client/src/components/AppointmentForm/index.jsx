@@ -11,23 +11,27 @@ import {
   Textarea,
   useToast,
 } from '@chakra-ui/react';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import appointmentImage from '../../assets/services.png';
 import { AppointmentService } from '../../services/appointment.service';
+import { AuthContext } from '../../context/AuthContext';
+import { UserService } from '../../services/user.service';
 
 const departments = [
-  'Pediatrics',
-  'Orthopedics',
-  'Cardiology',
-  'Neurology',
-  'Oncology',
-  'Radiology',
-  'Physical Therapy',
-  'Dermatology',
-  'ENT',
+  'pediatrics',
+  'orthopedics',
+  'cardiology',
+  'neurology',
+  'oncology',
+  'radiology',
+  'physical Therapy',
+  'dermatology',
+  'ent',
 ];
 
 const AppointmentForm = () => {
+  const { user, token } = useContext(AuthContext);
+
   const [appointmentData, setAppointmentData] = useState({
     firstname: '',
     lastname: '',
@@ -44,21 +48,64 @@ const AppointmentForm = () => {
     address: '',
   });
 
+  useEffect(() => {
+    if (user) {
+      setAppointmentData({
+        ...appointmentData,
+        firstname: user.firstname || '',
+        lastname: user.lastname || '',
+        email: user.email || '',
+        nic: user.nic || '',
+        phone: user.phone || '',
+        dob: user.dob || '',
+        gender: user.gender || '',
+      });
+    }
+  }, [user]);
+
   const [gettingAppointment, setGettingAppointment] = useState(false);
 
   const toast = useToast();
   const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
-    const getAllDoctors = async () => {};
+    const fetchAllDoctors = async () => {
+      try {
+        const response = await UserService.getAllDoctors();
+        console.log(response.data[0]);
+        setDoctors(response.data);
+      } catch (error) {
+        toast({
+          title: error.response.data.message,
+          status: 'error',
+          duration: 2000,
+          isClosable: true,
+        });
+      }
+    };
+
+    fetchAllDoctors();
   }, []);
 
   const handleGetAppointment = async () => {
+    const appointmentDate = new Date(appointmentData.appointmentDate);
+    const now = new Date();
+
+    if (appointmentDate.getTime() - now.getTime() < 0) {
+      return toast({
+        title: 'Appointment date cannot be in the past',
+        status: 'warning',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
     try {
       setGettingAppointment(true);
 
       const response = await AppointmentService.postAppointment(
-        appointmentData
+        appointmentData,
+        token
       );
 
       if (response.success === true) {
@@ -227,7 +274,9 @@ const AppointmentForm = () => {
               type='date'
               id='dob'
               borderColor='#7f8d96'
-              value={appointmentData.dob}
+              value={
+                appointmentData?.dob ? appointmentData.dob.split('T')[0] : ''
+              }
               onChange={(e) =>
                 setAppointmentData({
                   ...appointmentData,
@@ -329,16 +378,16 @@ const AppointmentForm = () => {
             >
               <option value=''>Select doctor</option>
               {doctors
-                .filter(
+                ?.filter(
                   (doctor) =>
                     doctor.doctorDepartment === appointmentData.department
                 )
                 .map((doctor, index) => (
                   <option
-                    value={`${doctor.firstName} ${doctor.lastName}`}
+                    value={`${doctor.firstname} ${doctor.lastname}`}
                     key={index}
                   >
-                    {doctor.firstName} {doctor.lastName}
+                    {` Dr. ${doctor.firstname} ${doctor.lastname}`}
                   </option>
                 ))}
             </Select>
@@ -353,11 +402,11 @@ const AppointmentForm = () => {
           <Textarea
             id='address'
             borderColor='#7f8d96'
-            value={appointmentData.doctor_lastname}
+            value={appointmentData.address}
             onChange={(e) =>
               setAppointmentData({
                 ...appointmentData,
-                doctor_lastname: e.target.value,
+                address: e.target.value,
               })
             }
           />
