@@ -17,14 +17,14 @@ const App = () => {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route element={<PrivateRoute />}>
+          {/* <Route element={<PrivateRoute />}> */}
             <Route element={<AppLayout />}>
               <Route path='/' element={<Home />} />
               <Route path='/appointment' element={<Appointment />} />
               <Route path='/about' element={<AboutUs />} />
               <Route path='/my-account' element={<MyAccount />} />
             </Route>
-          </Route>
+          {/* </Route> */}
           <Route path='/login' element={<Login />} />
           <Route path='/register' element={<Register />} />
         </Routes>

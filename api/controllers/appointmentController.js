@@ -51,28 +51,21 @@ class AppoinmentController {
       }
 
       // Check if doctor exists
-      const existingDoctor = await UserModel.find({
+      const existingDoctor = await UserModel.findOne({
         firstname: appointmentData.doctor_firstname,
         lastname: appointmentData.doctor_lastname,
         role: 'doctor',
         doctorDepartment: appointmentData.department,
       });
 
-      if (existingDoctor.length === 0) {
+      if (!existingDoctor) {
         return res.status(404).json({
           success: false,
           message: 'Doctor not found!',
         });
       }
 
-      if (existingDoctor.length > 1) {
-        return res.status(404).json({
-          success: false,
-          message: 'Doctors conflicts! Please contact through email or phone.',
-        });
-      }
-
-      const doctorId = existingDoctor[0]._id;
+      const doctorId = existingDoctor._id;
 
       const user = await UserModel.findOne({ email: appointmentData.email });
       const patientId = user._id;
@@ -96,7 +89,8 @@ class AppoinmentController {
       console.log(error);
       return res.status(500).json({
         success: false,
-        message: 'Internal server error',
+        message:
+          'Sorry, you are not able to get appointment. Log in to your account first!',
       });
     }
   };
