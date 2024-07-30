@@ -101,18 +101,6 @@ const AppointmentForm = () => {
       });
     }
 
-    if (!token) {
-      toast({
-        title: 'Sorry, you are not logged in!',
-        status: 'warning',
-        duration: 2000,
-        isClosable: true,
-      });
-
-      navigate('/login');
-      return;
-    }
-
     try {
       setGettingAppointment(true);
 
@@ -154,6 +142,10 @@ const AppointmentForm = () => {
       });
     } finally {
       setGettingAppointment(false);
+    }
+
+    if (!token) {
+      navigate('/login');
     }
   };
 

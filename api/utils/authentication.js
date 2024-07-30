@@ -6,7 +6,7 @@ const verifyToken = async (req, res, next) => {
   if (!token) {
     res.status(401).json({
       success: false,
-      error: 'You are not authenticated!',
+      message: 'You are not authenticated!',
     });
   }
 
@@ -14,7 +14,7 @@ const verifyToken = async (req, res, next) => {
     if (error) {
       res.status(409).json({
         success: false,
-        error: 'Token is not valid!',
+        message: 'Token is not valid!',
       });
     }
     req.user = user;
@@ -29,7 +29,7 @@ const verifyUser = async (req, res, next) => {
     } else {
       return res.status(403).json({
         success: false,
-        error: 'Sorry, You are not authorized!(user)',
+        message: 'Sorry, You are not authorized!',
       });
     }
   });
@@ -42,7 +42,7 @@ const verifyAdmin = async (req, res, next) => {
     } else {
       return res.status(403).json({
         success: false,
-        error: 'Sorry, You are not authorized!(admin)',
+        message: 'Sorry, You are not authorized!',
       });
     }
   });
