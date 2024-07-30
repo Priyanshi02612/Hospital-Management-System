@@ -19,7 +19,6 @@ class AppoinmentController {
         'department',
         'doctor_firstname',
         'doctor_lastname',
-        'hasVisited',
         'address',
       ];
 
@@ -76,8 +75,6 @@ class AppoinmentController {
 
       const patientId = req.user.id;
 
-      await AppointmentModel.collection.dropIndex({ email: 1 });
-
       const appointment = await AppointmentModel.create({
         ...appointmentData,
         doctor: {
@@ -94,6 +91,7 @@ class AppoinmentController {
         data: appointment,
       });
     } catch (error) {
+      console.log(error);
       return res.status(500).json({
         success: false,
         message: 'Internal server error!',
