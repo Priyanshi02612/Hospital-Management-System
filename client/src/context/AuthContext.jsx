@@ -11,6 +11,7 @@ const AuthProvider = ({ children }) => {
 
   const handleLogoutUser = () => {
     localStorage.removeItem('userId');
+    localStorage.removeItem('token');
     setUserId(null);
     onClose();
   };

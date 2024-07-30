@@ -16,6 +16,7 @@ import appointmentImage from '../../assets/services.png';
 import { AppointmentService } from '../../services/appointment.service';
 import { AuthContext } from '../../context/AuthContext';
 import { UserService } from '../../services/user.service';
+import { useNavigate } from 'react-router';
 
 const departments = [
   'pediatrics',
@@ -31,6 +32,7 @@ const departments = [
 
 const AppointmentForm = () => {
   const { user, token } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const [appointmentData, setAppointmentData] = useState({
     firstname: '',
@@ -97,6 +99,18 @@ const AppointmentForm = () => {
         duration: 2000,
         isClosable: true,
       });
+    }
+
+    if (!token) {
+      toast({
+        title: 'Sorry, you are not logged in!',
+        status: 'warning',
+        duration: 2000,
+        isClosable: true,
+      });
+
+      navigate('/login');
+      return;
     }
 
     try {
