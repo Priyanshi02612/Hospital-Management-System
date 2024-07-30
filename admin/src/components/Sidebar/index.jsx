@@ -1,7 +1,135 @@
-import React from 'react';
+import { Flex, Icon, Text } from '@chakra-ui/react';
+import React, { useEffect, useState } from 'react';
+import { TiHome } from 'react-icons/ti';
+import { RiLogoutBoxFill } from 'react-icons/ri';
+import { AiFillMessage } from 'react-icons/ai';
+import { FaUserDoctor } from 'react-icons/fa6';
+import { MdAddModerator } from 'react-icons/md';
+import { IoPersonAddSharp } from 'react-icons/io5';
+import { useLocation, useNavigate } from 'react-router';
+
+const navItems = [
+  {
+    icon: TiHome,
+    path: '/',
+    text: 'home',
+  },
+  {
+    icon: AiFillMessage,
+    path: '/messages',
+    text: 'messages',
+  },
+  {
+    icon: FaUserDoctor,
+    path: '/doctors',
+    text: 'doctors',
+  },
+  {
+    icon: MdAddModerator,
+    path: '/doctor/new',
+    text: 'doctor',
+  },
+  {
+    icon: IoPersonAddSharp,
+    path: '/admin/new',
+    text: 'admin',
+  },
+];
 
 const Sidebar = () => {
-  return <div>Sidebar</div>;
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  let defaultTab = 'default';
+  if (location.pathname.includes('/admin/new')) {
+    defaultTab = 'admin';
+  } else if (location.pathname.includes('/doctor/new')) {
+    defaultTab = 'doctor';
+  } else if (location.pathname.includes('/doctors')) {
+    defaultTab = 'doctors';
+  } else if (location.pathname.includes('/messages')) {
+    defaultTab = 'messages';
+  } else if (location.pathname === '/') {
+    defaultTab = 'home';
+  }
+
+  const [activePage, setActivePage] = useState(defaultTab);
+
+  useEffect(() => {
+    if (location.pathname.includes('admin')) {
+      return setActivePage('admin');
+    }
+
+    if (location.pathname.includes('doctor/new')) {
+      return setActivePage('doctor');
+    }
+
+    if (location.pathname.includes('doctors')) {
+      return setActivePage('doctors');
+    }
+
+    if (location.pathname.includes('messages')) {
+      return setActivePage('messages');
+    }
+
+    if (location.pathname === '/') {
+      return setActivePage('home');
+    }
+
+    return setActivePage('default');
+  }, [location.pathname]);
+
+  const handleTabChange = (tab, name) => {
+    navigate(tab);
+    setActivePage(name);
+  };
+
+  return (
+    <Flex
+      flexDir='column'
+      justifyContent='center'
+      color='white'
+      p='36px'
+      gap='20px'
+    >
+      {navItems.map((item, index) => (
+        <Flex
+          key={index}
+          alignItems='center'
+          justifyContent='center'
+          p='12px'
+          bg={activePage === item.text ? '#e5e5e5' : 'transparent'}
+          borderRadius='8px'
+          cursor='pointer'
+          onClick={() => handleTabChange(item.path, item.text)}
+        >
+          <Icon
+            as={item.icon}
+            w='50px'
+            h='50px'
+            color={activePage === item.text ? '#4b3cd5' : 'white'}
+          />
+        </Flex>
+      ))}
+
+      <Flex
+        alignItems='center'
+        justifyContent='center'
+        flexDir='column'
+        p='12px'
+        bg='transparent'
+        borderRadius='8px'
+        cursor='pointer'
+        onClick={() => navigate('/login')}
+      >
+        <Icon as={RiLogoutBoxFill} w='50px' h='50px' color='white' />
+
+        <Text fontSize='20px' fontWeight='700'>
+          Logout
+        </Text>
+      </Flex>
+    </Flex>
+  );
 };
 
 export default Sidebar;
