@@ -9,7 +9,7 @@ const Hero = ({ titleProps, urlProps, imageProps, vectorProps }) => {
       gap={{ base: '50px', lg: '0px', xl: '50px' }}
       flexDir={{ base: 'column', lg: 'row' }}
     >
-      <Flex flex='1' flexDir='column' justifyContent='center' gap='50px'>
+      <Flex flex='1' flexDir='column' gap='50px'>
         <Text
           fontSize={{ base: '28px', lg: '32px', xl: '40px' }}
           fontWeight='900'
