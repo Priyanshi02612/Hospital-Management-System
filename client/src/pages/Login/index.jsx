@@ -169,7 +169,12 @@ const Login = () => {
         <Card w={{ base: 'fit-content', '2xl': '800px' }}>
           <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
             <Flex justifyContent='center'>
-              <Image src={logo} w='180px' />
+              <Image
+                src={logo}
+                w='180px'
+                cursor='pointer'
+                onClick={() => navigate('/')}
+              />
             </Flex>
 
             <Text
