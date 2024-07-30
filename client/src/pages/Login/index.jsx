@@ -162,16 +162,23 @@ const Login = () => {
           lg: 'linear-gradient(360deg, #e5e5e5, #ceddf7)',
         }}
         borderTopLeftRadius={{ base: '0', lg: '100px' }}
-        p={{ base: '24px', md: '36px', xl: '20px' }}
+        p={{ base: '0px', xl: '20px' }}
         justifyContent='center'
         alignItems='center'
       >
-        <Card w={{ base: 'fit-content', '2xl': '800px' }}>
+        <Card
+          w={{ base: '334px', md: 'fit-content', '2xl': '800px' }}
+          height={{
+            base: '540px',
+            md: 'auto',
+          }}
+          overflowY='auto'
+        >
           <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
             <Flex justifyContent='center'>
               <Image
                 src={logo}
-                w='180px'
+                w='160px'
                 cursor='pointer'
                 onClick={() => navigate('/')}
               />
@@ -193,7 +200,7 @@ const Login = () => {
               textAlign='center'
               fontSize='32px'
               fontWeight='900'
-              color='#c51b62'
+              color='#1d5ea9'
             >
               Sign In
             </Text>
@@ -334,7 +341,13 @@ const Login = () => {
               </Button>
             </Box>
 
-            <Flex gap='4px' mt='12px' justifyContent='center'>
+            <Flex
+              gap='4px'
+              mt='12px'
+              justifyContent='center'
+              alignItems='center'
+              flexDir={{ base: 'column', md: 'row' }}
+            >
               <Text>Don't have an account?</Text>
 
               <Text

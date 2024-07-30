@@ -120,20 +120,24 @@ const Register = () => {
           lg: 'linear-gradient(360deg, #e5e5e5, #ceddf7)',
         }}
         borderTopLeftRadius={{ base: '0', lg: '100px' }}
-        p={{ base: '24px', md: '36px', xl: '20px' }}
+        p={{ base: '0px', xl: '20px' }}
         justifyContent='center'
         alignItems='center'
       >
         <Card
-          w={{ base: 'fit-content', '2xl': '800px' }}
-          height={{ base: '720px', md: '', lg: 'fit-content' }}
+          w={{ base: '334px', sm: 'fit-content', '2xl': '800px' }}
+          height={{
+            base: '550px',
+            md: '720px',
+            lg: 'fit-content',
+          }}
           overflowY='auto'
         >
           <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
             <Flex justifyContent='center'>
               <Image
                 src={logo}
-                w='180px'
+                w='160px'
                 cursor='pointer'
                 onClick={() => navigate('/')}
               />
@@ -155,7 +159,7 @@ const Register = () => {
               textAlign='center'
               fontSize='32px'
               fontWeight='900'
-              color='#c51b62'
+              color='#1d5ea9'
             >
               Sign Up
             </Text>
@@ -399,7 +403,13 @@ const Register = () => {
               </Button>
             </Box>
 
-            <Flex gap='4px' mt='12px' justifyContent='center'>
+            <Flex
+              gap='4px'
+              mt='12px'
+              justifyContent='center'
+              alignItems='center'
+              flexDir={{ base: 'column', md: 'row' }}
+            >
               <Text>Already have an account?</Text>
 
               <Text

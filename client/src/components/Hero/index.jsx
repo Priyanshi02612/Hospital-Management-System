@@ -7,12 +7,11 @@ const Hero = ({ titleProps, urlProps, imageProps, vectorProps }) => {
   return (
     <Flex
       gap={{ base: '50px', lg: '0px', xl: '50px' }}
-      p={{ base: '0 40px', lg: '0 100px' }}
       flexDir={{ base: 'column', lg: 'row' }}
     >
       <Flex flex='1' flexDir='column' justifyContent='center' gap='50px'>
         <Text
-          fontSize={{ base: '32px', lg: '32px', xl: '40px' }}
+          fontSize={{ base: '28px', lg: '32px', xl: '40px' }}
           fontWeight='900'
           letterSpacing='2px'
         >
@@ -25,7 +24,7 @@ const Hero = ({ titleProps, urlProps, imageProps, vectorProps }) => {
           letterSpacing='2px'
           fontSize={{ base: '18px', '2xl': '28px' }}
         >
-          ZeeCare Medical Institute is a state-of-the-art facility dedicated to
+          ZeeCare Medical center is a state-of-the-art facility dedicated to
           providing comprehensive healthcare services with compassion and
           expertise. Our team of skilled professionals is committed to
           delivering personalized care tailored to each patient's needs. At

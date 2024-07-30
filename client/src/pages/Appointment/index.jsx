@@ -5,12 +5,9 @@ import { AppointmentForm, Hero } from '../../components';
 
 const Appointment = () => {
   return (
-    <Box
-      my={{ base: '0px', xl: '40px' }}
-      p={{ base: '0px 40px', xl: '0px 100px' }}
-    >
+    <Box my='40px' p={{ base: '0px 40px', xl: '0px 100px' }}>
       <Hero
-        titleProps={'Schedule Your Appointment | ZeeCare Medical Institute'}
+        titleProps={'Schedule Your Appointment | ZeeCare Medical center'}
         urlProps={signinImage}
         imageProps={{
           width: { base: '600px !important', lg: '600px !important' },
@@ -23,7 +20,7 @@ const Appointment = () => {
       <Text
         mt='20px'
         p={{ base: '0px 40px', xl: '0px 100px' }}
-        fontSize='40px'
+        fontSize={{ base: '34px', md: '40px' }}
         fontWeight='900'
         color='#7f8d96'
       >

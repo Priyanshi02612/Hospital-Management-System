@@ -14,7 +14,7 @@ const Footer = () => {
         p={{ base: '40px 40px 0px', xl: '40px 100px 0px' }}
         alignSelf='center'
       >
-        <Image src={logo} w={{ base: '215px', xl: '300px' }} />
+        <Image src={logo} w={{ base: '174px', xl: '204px' }} />
       </Box>
 
       <Flex
@@ -27,7 +27,7 @@ const Footer = () => {
           alignSelf='center'
           display={{ base: 'block', md: 'none', lg: 'block' }}
         >
-          <Image src={logo} w={{ base: '215px', xl: '300px' }} />
+          <Image src={logo} w={{ base: '174px', xl: '204px' }} />
         </Box>
 
         <VStack

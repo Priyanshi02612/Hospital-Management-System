@@ -109,7 +109,11 @@ const Navbar = () => {
       </HStack>
 
       {userId ? (
-        <Box display={{ base: 'none', lg: 'flex' }} gap='12px' alignItems='center'>
+        <Box
+          display={{ base: 'none', lg: 'flex' }}
+          gap='12px'
+          alignItems='center'
+        >
           <Icon
             as={FaUserLarge}
             w='32px'
@@ -178,16 +182,18 @@ const Navbar = () => {
                   </Text>
                 ))}
 
-                <Text
-                  fontSize='20px'
-                  fontWeight='900'
-                  onClick={() => {
-                    navigate('/my-account');
-                    onClose();
-                  }}
-                >
-                  My Account
-                </Text>
+                {userId && (
+                  <Text
+                    fontSize='20px'
+                    fontWeight='900'
+                    onClick={() => {
+                      navigate('/my-account');
+                      onClose();
+                    }}
+                  >
+                    My Account
+                  </Text>
+                )}
               </VStack>
 
               {userId ? (

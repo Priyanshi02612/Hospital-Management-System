@@ -439,10 +439,10 @@ const AppointmentForm = () => {
             fontWeight='bold'
             fontSize='20px'
             letterSpacing='2px'
-            bg='linear-gradient(140deg, #9083d5, #271776ca)'
+            bg='#1d5ea9'
             color='white'
             _hover={{
-              bg: 'linear-gradient(140deg, #271776ca, #9083d5)',
+              bg: '#053c7a',
             }}
             isLoading={gettingAppointment}
             onClick={handleGetAppointment}

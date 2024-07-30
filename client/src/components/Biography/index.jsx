@@ -5,12 +5,16 @@ import '../../index.css';
 const Biography = ({ urlProps }) => {
   return (
     <Flex
-      p={{ base: '0px 40px 40px', lg: '0px 100px 20px' }}
+      mb={{ base: '40px', lg: '20px' }}
       flexDir={{ base: 'column-reverse', xl: 'row' }}
       alignItems='center'
     >
       <Box flex='1'>
-        <Image src={urlProps} className='animated-image ' />
+        <Image
+          src={urlProps}
+          className='animated-image'
+          w={{ base: '500px', xl: 'auto' }}
+        />
       </Box>
 
       <Flex
@@ -19,7 +23,12 @@ const Biography = ({ urlProps }) => {
         gap='8px'
         fontSize={{ base: '16px', md: '20px' }}
       >
-        <Text fontSize='40px' fontWeight='900' color='#7f8d96'>
+        <Text
+          fontSize={{ base: '34px', md: '40px' }}
+          fontWeight='900'
+          color='#7f8d96'
+          textAlign={{ base: 'center', md: 'left' }}
+        >
           Biography
         </Text>
 

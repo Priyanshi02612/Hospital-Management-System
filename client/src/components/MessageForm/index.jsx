@@ -68,12 +68,17 @@ const MessageForm = () => {
 
   return (
     <Flex
-      p={{ base: '40px 40px', lg: '40px 100px' }}
+      p={{ base: '40px 0px', lg: '40px 100px' }}
       flexDir={{ base: 'column', lg: 'row' }}
       gap={{ base: '0', xl: '50px' }}
     >
       <Box flex='1'>
-        <Text fontSize='40px' fontWeight='900' color='#7f8d96'>
+        <Text
+          fontSize={{ base: '34px', md: '40px' }}
+          fontWeight='900'
+          color='#7f8d96'
+          textAlign={{ base: 'center', md: 'left' }}
+        >
           Send us a message
         </Text>
 
@@ -178,10 +183,10 @@ const MessageForm = () => {
               fontWeight='bold'
               fontSize='20px'
               letterSpacing='2px'
-              bg='linear-gradient(140deg, #9083d5, #271776ca)'
+              bg='#1d5ea9'
               color='white'
               _hover={{
-                bg: 'linear-gradient(140deg, #271776ca, #9083d5)',
+                bg: '#053c7a',
               }}
               isLoading={sendingMessage}
               onClick={handleSendMessage}
