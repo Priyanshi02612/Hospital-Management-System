@@ -1,4 +1,4 @@
-import { Flex, Icon, Text } from '@chakra-ui/react';
+import { Box, Flex, Icon, Text } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import { TiHome } from 'react-icons/ti';
 import { RiLogoutBoxFill } from 'react-icons/ri';
@@ -7,6 +7,7 @@ import { FaUserDoctor } from 'react-icons/fa6';
 import { MdAddModerator } from 'react-icons/md';
 import { IoPersonAddSharp } from 'react-icons/io5';
 import { useLocation, useNavigate } from 'react-router';
+import { FiMenu } from 'react-icons/fi';
 
 const navItems = [
   {
@@ -39,6 +40,8 @@ const navItems = [
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [show, setShow] = useState(false);
 
   let defaultTab = 'default';
   if (location.pathname.includes('/admin/new')) {
@@ -82,53 +85,80 @@ const Sidebar = () => {
   const handleTabChange = (tab, name) => {
     navigate(tab);
     setActivePage(name);
+    setShow(false);
   };
 
   return (
-    <Flex
-      flexDir='column'
-      justifyContent='center'
-      color='white'
-      p='36px'
-      gap='20px'
-    >
-      {navItems.map((item, index) => (
+    <>
+      <Flex
+        flexDir='column'
+        h='100%'
+        justifyContent='center'
+        color='white'
+        p='12px'
+        gap='20px'
+        bg='#3939d9f2'
+        position={{ base: 'fixed', xl: 'static' }}
+        top='0'
+        left={{ base: show ? '0' : '-100%', xl: 'auto' }}
+        transition={{
+          base: show ? 'ease-out 0.3s' : 'ease-in 0.3s',
+          xl: 'none',
+        }}
+        display={{ base: show ? 'flex' : 'none', xl: 'flex' }}
+        w='fit-content'
+      >
+        {navItems.map((item, index) => (
+          <Flex
+            key={index}
+            alignItems='center'
+            justifyContent='center'
+            p='12px'
+            bg={activePage === item.text ? '#e5e5e5' : 'transparent'}
+            borderRadius='8px'
+            cursor='pointer'
+            onClick={() => handleTabChange(item.path, item.text)}
+          >
+            <Icon
+              as={item.icon}
+              w='50px'
+              h='50px'
+              color={activePage === item.text ? '#4b3cd5' : 'white'}
+            />
+          </Flex>
+        ))}
+
         <Flex
-          key={index}
           alignItems='center'
           justifyContent='center'
+          flexDir='column'
           p='12px'
-          bg={activePage === item.text ? '#e5e5e5' : 'transparent'}
+          bg='transparent'
           borderRadius='8px'
           cursor='pointer'
-          onClick={() => handleTabChange(item.path, item.text)}
+          onClick={() => navigate('/login')}
         >
-          <Icon
-            as={item.icon}
-            w='50px'
-            h='50px'
-            color={activePage === item.text ? '#4b3cd5' : 'white'}
-          />
+          <Icon as={RiLogoutBoxFill} w='50px' h='50px' color='white' />
+
+          <Text fontSize='20px' fontWeight='700'>
+            Logout
+          </Text>
         </Flex>
-      ))}
-
-      <Flex
-        alignItems='center'
-        justifyContent='center'
-        flexDir='column'
-        p='12px'
-        bg='transparent'
-        borderRadius='8px'
-        cursor='pointer'
-        onClick={() => navigate('/login')}
-      >
-        <Icon as={RiLogoutBoxFill} w='50px' h='50px' color='white' />
-
-        <Text fontSize='20px' fontWeight='700'>
-          Logout
-        </Text>
       </Flex>
-    </Flex>
+
+      <Box position='relative' display={{ base: 'block', xl: 'none' }}>
+        <Icon
+          as={FiMenu}
+          position='fixed'
+          display={show ? 'none' : 'block'}
+          top='14px'
+          left='16px'
+          width='40px'
+          height='40px'
+          onClick={() => setShow(!show)}
+        />
+      </Box>
+    </>
   );
 };
 
