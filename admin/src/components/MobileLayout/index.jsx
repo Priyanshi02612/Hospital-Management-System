@@ -60,7 +60,7 @@ const MobileLayout = () => {
   };
 
   return (
-    <Box bg='#e5e5e5'>
+    <Box>
       <Box h={`calc(${window.innerHeight}px - 84px)`} overflow='auto'>
         <Outlet />
       </Box>

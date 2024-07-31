@@ -1,4 +1,4 @@
-import { Box, Flex, Icon, Text } from '@chakra-ui/react';
+import { Box, Flex, Icon, Text, useDisclosure } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 import { TiHome } from 'react-icons/ti';
 import { RiLogoutBoxFill } from 'react-icons/ri';
@@ -8,6 +8,7 @@ import { MdAddModerator } from 'react-icons/md';
 import { IoPersonAddSharp } from 'react-icons/io5';
 import { useLocation, useNavigate } from 'react-router';
 import { FiMenu } from 'react-icons/fi';
+import SidebarDrawer from '../SidebarDrawer';
 
 const navItems = [
   {
@@ -40,6 +41,8 @@ const navItems = [
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   const [show, setShow] = useState(false);
 
@@ -86,27 +89,20 @@ const Sidebar = () => {
     navigate(tab);
     setActivePage(name);
     setShow(false);
+    onClose();
   };
 
   return (
     <>
       <Flex
+        display={{ base: 'none', xl: 'flex' }}
         flexDir='column'
         h='100%'
         justifyContent='center'
         color='white'
         p='12px'
         gap='20px'
-        bg='#3939d9f2'
-        position={{ base: 'fixed', xl: 'static' }}
-        zIndex='9999'
-        top='0'
-        left={{ base: show ? '0' : '-100%', xl: 'auto' }}
-        transition={{
-          base: show ? 'ease-out 0.3s' : 'ease-in 0.3s',
-          xl: 'none',
-        }}
-        display={{ base: show ? 'flex' : 'none', xl: 'flex' }}
+        bg='transparent'
         w='fit-content'
       >
         {navItems.map((item, index) => (
@@ -147,7 +143,11 @@ const Sidebar = () => {
         </Flex>
       </Flex>
 
-      <Box position='relative' display={{ base: 'block', xl: 'none' }}>
+      <Box
+        position='relative'
+        display={{ base: 'block', xl: 'none' }}
+        onClick={onOpen}
+      >
         <Icon
           as={FiMenu}
           position='fixed'
@@ -156,9 +156,16 @@ const Sidebar = () => {
           left='16px'
           width='40px'
           height='40px'
-          onClick={() => setShow(!show)}
         />
       </Box>
+
+      <SidebarDrawer
+        isOpen={isOpen}
+        onClose={onClose}
+        handleTabChange={handleTabChange}
+        activePage={activePage}
+        navItems={navItems}
+      />
     </>
   );
 };

@@ -43,7 +43,7 @@ const Dashboard = () => {
             flexDir='column'
             justifyContent='center'
             w='fit-content'
-            bg='#4b39d5'
+            bg='#110095'
             color='white'
             fontWeight='900'
             fontSize='28px'

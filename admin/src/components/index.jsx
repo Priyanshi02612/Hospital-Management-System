@@ -4,7 +4,7 @@ import DashboardVerticalTable from './DashboardVerticalTable';
 import DesktopLayout from './DesktopLayout';
 import MobileLayout from './MobileLayout';
 import Sidebar from './Sidebar';
-
+import SidebarDrawer from './SidebarDrawer';
 
 export {
   AppLayout,
@@ -13,4 +13,5 @@ export {
   MobileLayout,
   DashboardHorizontalTable,
   DashboardVerticalTable,
+  SidebarDrawer,
 };
