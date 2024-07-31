@@ -99,6 +99,7 @@ const Sidebar = () => {
         gap='20px'
         bg='#3939d9f2'
         position={{ base: 'fixed', xl: 'static' }}
+        zIndex='9999'
         top='0'
         left={{ base: show ? '0' : '-100%', xl: 'auto' }}
         transition={{

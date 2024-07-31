@@ -80,7 +80,7 @@ const MobileLayout = () => {
               alignItems='center'
               justifyContent='center'
               p='12px 40px'
-              bg={activePage === item.text ? '#4b3cd5' : 'transparent'}
+              bg={activePage === item.text ? '#4b3cd5' : 'white'}
               borderRadius='20px'
               cursor='pointer'
               onClick={() => handleTabChange(item.path, item.text)}
