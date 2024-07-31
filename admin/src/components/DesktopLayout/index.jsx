@@ -5,13 +5,14 @@ import { Box, Flex } from '@chakra-ui/react';
 
 const DesktopLayout = () => {
   return (
-    <Flex backgroundColor='#4b3cd5' h='100vh'>
+    <Flex backgroundColor='#4b3cd5' h='100vh' w='100vw'>
       <Sidebar />
 
       <Box
         flex='1'
         backgroundColor='#e5e5e5'
-        borderRadius='45px 0 0 45px'
+        borderRadius={{ base: '0', xl: '45px 0 0 45px' }}
+        w='fit-content'
       >
         <Outlet />
       </Box>
