@@ -1,6 +1,16 @@
 import AppLayout from './AppLayout';
+import DashboardHorizontalTable from './DashboardHorizontalTable';
+import DashboardVerticalTable from './DashboardVerticalTable';
 import DesktopLayout from './DesktopLayout';
 import MobileLayout from './MobileLayout';
 import Sidebar from './Sidebar';
 
-export { AppLayout, Sidebar, DesktopLayout, MobileLayout };
+
+export {
+  AppLayout,
+  Sidebar,
+  DesktopLayout,
+  MobileLayout,
+  DashboardHorizontalTable,
+  DashboardVerticalTable,
+};

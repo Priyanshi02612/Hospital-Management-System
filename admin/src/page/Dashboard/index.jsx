@@ -1,7 +1,91 @@
 import React from 'react';
+import { Box, Flex, Image, Text } from '@chakra-ui/react';
+import doctorImage from '../../assets/doc.png';
+import {
+  DashboardHorizontalTable,
+  DashboardVerticalTable,
+} from '../../components';
 
 const Dashboard = () => {
-  return <div>Dashboard</div>;
+  const isTabletSize = window.innerWidth <= 768;
+
+  return (
+    <Box p='56px' h='100%' overflow='auto'>
+      <Flex gap='12px' flexDir={{ base: 'column', xl: 'row' }}>
+        <Flex
+          p='20px 20px 0 20px'
+          bg='#b7b3fc'
+          alignItems='center'
+          flex='1'
+          borderRadius='12px'
+        >
+          <Image src={doctorImage} w='180px' />
+
+          <Box>
+            <Flex gap='4px' fontSize='28px' fontWeight='900'>
+              <Text>Hello,</Text>
+
+              <Text color='#c91c63'>Doctor!</Text>
+            </Flex>
+
+            <Text>
+              Lorem ipsum dolor sit, amet consectetur adipisicing elit. Facilis,
+              nam molestias. Eaque molestiae ipsam commodi neque. Assumenda
+              repellendus necessitatibus itaque.
+            </Text>
+          </Box>
+        </Flex>
+
+        <Flex gap='12px' flex='1'>
+          <Flex
+            p='20px'
+            flexDir='column'
+            justifyContent='center'
+            w='fit-content'
+            bg='#4b39d5'
+            color='white'
+            fontWeight='900'
+            fontSize='28px'
+            borderRadius='12px'
+            flex='1'
+          >
+            <Text>Total Appointments</Text>
+
+            <Text>100</Text>
+          </Flex>
+
+          <Flex
+            p='20px'
+            flexDir='column'
+            justifyContent='center'
+            w='fit-content'
+            bg='#ffffff'
+            color='#f6468e'
+            fontWeight='900'
+            fontSize='28px'
+            borderRadius='12px'
+            flex='1'
+          >
+            <Text>Registered Doctors</Text>
+
+            <Text>5</Text>
+          </Flex>
+        </Flex>
+      </Flex>
+
+      <Box mt='20px' bg='#ffffff' borderRadius='12px' p='24px'>
+        <Text fontSize='24px' fontWeight='700'>
+          Appointments
+        </Text>
+
+        {isTabletSize ? (
+          <DashboardVerticalTable />
+        ) : (
+          <DashboardHorizontalTable />
+        )}
+      </Box>
+    </Box>
+  );
 };
 
 export default Dashboard;
