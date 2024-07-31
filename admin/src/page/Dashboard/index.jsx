@@ -74,7 +74,12 @@ const Dashboard = () => {
         </Flex>
       </Flex>
 
-      <Box mt='20px' bg='#ffffff' borderRadius='12px' p='24px'>
+      <Box
+        mt='20px'
+        bg='#ffffff'
+        borderRadius='12px'
+        p={{ base: '12px', md: '24px' }}
+      >
         <Text fontSize='24px' fontWeight='700'>
           Appointments
         </Text>
