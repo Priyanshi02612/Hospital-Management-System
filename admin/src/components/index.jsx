@@ -2,6 +2,7 @@ import AppLayout from './AppLayout';
 import DashboardHorizontalTable from './DashboardHorizontalTable';
 import DashboardVerticalTable from './DashboardVerticalTable';
 import DesktopLayout from './DesktopLayout';
+import DoctorInputForm from './DoctorInputFrom';
 import MobileLayout from './MobileLayout';
 import Sidebar from './Sidebar';
 import SidebarDrawer from './SidebarDrawer';
@@ -14,4 +15,5 @@ export {
   DashboardHorizontalTable,
   DashboardVerticalTable,
   SidebarDrawer,
+  DoctorInputForm,
 };
