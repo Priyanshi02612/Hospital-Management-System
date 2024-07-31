@@ -178,7 +178,7 @@ const MyAccount = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={accountData.firstname}
                   onChange={(e) =>
@@ -201,7 +201,7 @@ const MyAccount = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={accountData.lastname}
                   onChange={(e) =>
@@ -230,7 +230,7 @@ const MyAccount = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   defaultValue={user?.email}
                   disabled
@@ -248,7 +248,7 @@ const MyAccount = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={accountData.phone}
                   onChange={(e) =>
@@ -277,7 +277,7 @@ const MyAccount = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={accountData.nic}
                   onChange={(e) =>
@@ -299,7 +299,7 @@ const MyAccount = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={accountData?.dob ? accountData.dob.split('T')[0] : ''}
                   onChange={(e) =>

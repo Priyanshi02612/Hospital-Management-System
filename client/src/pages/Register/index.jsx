@@ -184,7 +184,7 @@ const Register = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={registerData.firstname}
                   onChange={(e) =>
@@ -207,7 +207,7 @@ const Register = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={registerData.lastname}
                   onChange={(e) =>
@@ -236,7 +236,7 @@ const Register = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={registerData.email}
                   onChange={(e) =>
@@ -259,7 +259,7 @@ const Register = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={registerData.phone}
                   onChange={(e) =>
@@ -288,7 +288,7 @@ const Register = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={registerData.nic}
                   onChange={(e) =>
@@ -310,7 +310,7 @@ const Register = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={registerData.dob}
                   onChange={(e) =>
@@ -341,6 +341,10 @@ const Register = () => {
                       gender: e.target.value,
                     })
                   }
+                  _focusVisible={{
+                    borderColor: '#3dacbe',
+                    boxShadow: '0 0 0 1px #3dacbe',
+                  }}
                 >
                   <option value=''>Select gender</option>
                   <option value='male'>Male</option>
@@ -360,7 +364,7 @@ const Register = () => {
                     borderWidth='0px 0px 2px 0px'
                     borderRadius='0'
                     _focusVisible={{
-                      borderBottomColor: '#c51b62',
+                      borderBottomColor: '#3dacbe',
                     }}
                     value={registerData.password}
                     onChange={(e) =>
@@ -391,7 +395,7 @@ const Register = () => {
                 fontWeight='bold'
                 fontSize='20px'
                 letterSpacing='2px'
-                bg='#c51b62'
+                bg='#3dacbe'
                 color='white'
                 _hover={{
                   bg: '#1a60ac',
@@ -416,7 +420,7 @@ const Register = () => {
                 fontWeight='600'
                 color='#1a60ac'
                 _hover={{
-                  color: '#c51b62',
+                  color: '#3dacbe',
                 }}
                 cursor='pointer'
                 userSelect='none'

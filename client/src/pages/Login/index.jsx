@@ -220,7 +220,7 @@ const Login = () => {
                 borderWidth='0px 0px 2px 0px'
                 borderRadius='0'
                 _focusVisible={{
-                  borderBottomColor: '#c51b62',
+                  borderBottomColor: '#3dacbe',
                 }}
                 value={loginData.email}
                 onChange={(e) =>
@@ -241,7 +241,7 @@ const Login = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={loginData.password}
                   onChange={(e) =>
@@ -273,7 +273,7 @@ const Login = () => {
                   borderWidth='0px 0px 2px 0px'
                   borderRadius='0'
                   _focusVisible={{
-                    borderBottomColor: '#c51b62',
+                    borderBottomColor: '#3dacbe',
                   }}
                   value={reEnteredPassword}
                   onChange={(e) => setReEnteredPassword(e.target.value)}
@@ -297,7 +297,7 @@ const Login = () => {
               cursor='pointer'
               userSelect='none'
               _hover={{
-                color: '#c51b62',
+                color: '#3dacbe',
               }}
             >
               Forgot your password?
@@ -310,7 +310,7 @@ const Login = () => {
                 fontWeight='bold'
                 fontSize='20px'
                 letterSpacing='2px'
-                bg='#c51b62'
+                bg='#3dacbe'
                 color='white'
                 _hover={{
                   bg: '#1a60ac',
@@ -354,7 +354,7 @@ const Login = () => {
                 fontWeight='600'
                 color='#1a60ac'
                 _hover={{
-                  color: '#c51b62',
+                  color: '#3dacbe',
                 }}
                 cursor='pointer'
                 userSelect='none'

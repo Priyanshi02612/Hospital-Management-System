@@ -85,7 +85,7 @@ const Navbar = () => {
     >
       <Image
         src={logo}
-        w='180px'
+        w='120px'
         cursor='pointer'
         onClick={() => navigate('/')}
       />
