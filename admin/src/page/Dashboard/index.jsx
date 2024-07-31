@@ -13,14 +13,18 @@ const Dashboard = () => {
     <Box p={{ base: '20px 20px 44px', md: '56px' }} h='100%' overflow='auto'>
       <Flex gap='12px' flexDir={{ base: 'column', xl: 'row' }}>
         <Flex
-          p={{ base: '20px 12px 0px 0px', md: '20px 20px 0 20px' }}
+          p={{ base: '20px 12px 0px', md: '20px 20px 0 20px' }}
           gap={{ base: '4px', md: '0' }}
           bg='#b7b3fc'
           alignItems={{ base: 'normal', md: 'center' }}
           flex='1'
           borderRadius='12px'
         >
-          <Image src={doctorImage} w={{ base: '140px', md: '180px' }} />
+          <Image
+            src={doctorImage}
+            w={{ base: '140px', md: '180px' }}
+            objectFit='cover'
+          />
 
           <Box>
             <Flex gap='4px' fontSize='28px' fontWeight='900' flexWrap='wrap'>

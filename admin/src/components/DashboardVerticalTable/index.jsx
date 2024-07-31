@@ -16,7 +16,7 @@ const DashboardVerticalTable = () => {
 
   return (
     <TableContainer mt='12px'>
-      <Table variant='simple'>
+      <Table variant='striped'>
         <Tbody>
           <Tr>
             <Th>Patient:</Th>
