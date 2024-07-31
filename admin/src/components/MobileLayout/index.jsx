@@ -79,16 +79,16 @@ const MobileLayout = () => {
               key={index}
               alignItems='center'
               justifyContent='center'
-              p='12px 32px'
+              p='12px 40px'
               bg={activePage === item.text ? '#4b3cd5' : 'transparent'}
-              borderRadius='24px'
+              borderRadius='20px'
               cursor='pointer'
               onClick={() => handleTabChange(item.path, item.text)}
             >
               <Icon
                 as={item.icon}
-                w='50px'
-                h='50px'
+                w='30px'
+                h='30px'
                 color={activePage === item.text ? 'white' : '#4b3cd5'}
               />
             </Flex>

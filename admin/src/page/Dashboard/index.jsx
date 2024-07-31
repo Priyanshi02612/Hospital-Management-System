@@ -39,7 +39,7 @@ const Dashboard = () => {
 
         <Flex gap='12px' flex='1' flexWrap='wrap'>
           <Flex
-            p='20px'
+            p={{ base: '30px', lg: '20px' }}
             flexDir='column'
             justifyContent='center'
             w='fit-content'
@@ -56,7 +56,7 @@ const Dashboard = () => {
           </Flex>
 
           <Flex
-            p='20px'
+            p={{ base: '30px', lg: '20px' }}
             flexDir='column'
             justifyContent='center'
             w='fit-content'
