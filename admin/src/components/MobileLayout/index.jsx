@@ -1,7 +1,102 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Box, Flex, Icon } from '@chakra-ui/react';
+import { TiHome } from 'react-icons/ti';
+import { AiFillMessage } from 'react-icons/ai';
+import { FaUserDoctor } from 'react-icons/fa6';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+
+const navItems = [
+  {
+    icon: TiHome,
+    path: '/',
+    text: 'home',
+  },
+  {
+    icon: AiFillMessage,
+    path: '/messages',
+    text: 'messages',
+  },
+  {
+    icon: FaUserDoctor,
+    path: '/doctors',
+    text: 'doctors',
+  },
+];
 
 const MobileLayout = () => {
-  return <div>MobileLayout</div>;
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  let defaultTab = 'default';
+  if (location.pathname.includes('/doctors')) {
+    defaultTab = 'doctors';
+  } else if (location.pathname.includes('/messages')) {
+    defaultTab = 'messages';
+  } else if (location.pathname === '/') {
+    defaultTab = 'home';
+  }
+
+  const [activePage, setActivePage] = useState(defaultTab);
+
+  useEffect(() => {
+    if (location.pathname.includes('doctors')) {
+      return setActivePage('doctors');
+    }
+
+    if (location.pathname.includes('messages')) {
+      return setActivePage('messages');
+    }
+
+    if (location.pathname === '/') {
+      return setActivePage('home');
+    }
+
+    return setActivePage('default');
+  }, [location.pathname]);
+
+  const handleTabChange = (tab, name) => {
+    navigate(tab);
+    setActivePage(name);
+  };
+
+  return (
+    <Box bg='#e5e5e5'>
+      <Box h={`calc(${window.innerHeight}px - 84px)`} overflow='auto'>
+        <Outlet />
+      </Box>
+
+      <Box
+        w='100%'
+        h='96px'
+        borderRadius='24px 24px 0 0'
+        bg='#f3f3f3'
+        position='fixed'
+        bottom={0}
+      >
+        <Flex justifyContent='space-evenly' p='12px'>
+          {navItems.map((item, index) => (
+            <Flex
+              key={index}
+              alignItems='center'
+              justifyContent='center'
+              p='12px 32px'
+              bg={activePage === item.text ? '#4b3cd5' : 'transparent'}
+              borderRadius='24px'
+              cursor='pointer'
+              onClick={() => handleTabChange(item.path, item.text)}
+            >
+              <Icon
+                as={item.icon}
+                w='50px'
+                h='50px'
+                color={activePage === item.text ? 'white' : '#4b3cd5'}
+              />
+            </Flex>
+          ))}
+        </Flex>
+      </Box>
+    </Box>
+  );
 };
 
 export default MobileLayout;

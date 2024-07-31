@@ -10,19 +10,20 @@ const Dashboard = () => {
   const isTabletSize = window.innerWidth <= 768;
 
   return (
-    <Box p='56px' h='100%' overflow='auto'>
+    <Box p={{ base: '20px 20px 44px', md: '56px' }} h='100%' overflow='auto'>
       <Flex gap='12px' flexDir={{ base: 'column', xl: 'row' }}>
         <Flex
-          p='20px 20px 0 20px'
+          p={{ base: '20px 12px 0px 0px', md: '20px 20px 0 20px' }}
+          gap={{ base: '4px', md: '0' }}
           bg='#b7b3fc'
-          alignItems='center'
+          alignItems={{ base: 'normal', md: 'center' }}
           flex='1'
           borderRadius='12px'
         >
-          <Image src={doctorImage} w='180px' />
+          <Image src={doctorImage} w={{ base: '140px', md: '180px' }} />
 
           <Box>
-            <Flex gap='4px' fontSize='28px' fontWeight='900'>
+            <Flex gap='4px' fontSize='28px' fontWeight='900' flexWrap='wrap'>
               <Text>Hello,</Text>
 
               <Text color='#c91c63'>Doctor!</Text>
@@ -36,7 +37,7 @@ const Dashboard = () => {
           </Box>
         </Flex>
 
-        <Flex gap='12px' flex='1'>
+        <Flex gap='12px' flex='1' flexWrap='wrap'>
           <Flex
             p='20px'
             flexDir='column'
