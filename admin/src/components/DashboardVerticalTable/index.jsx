@@ -45,7 +45,7 @@ const DashboardVerticalTable = () => {
           <Tr>
             <Th>Status:</Th>
 
-            <Td>
+            <Td px='0'>
               <Select
                 border='0'
                 value={status}
