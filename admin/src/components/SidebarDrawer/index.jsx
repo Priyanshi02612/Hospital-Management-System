@@ -29,7 +29,7 @@ const SidebarDrawer = ({
       <DrawerContent>
         <DrawerCloseButton color='white' />
 
-        <DrawerBody>
+        <DrawerBody className='arsenal-sc'>
           <Flex
             flexDir='column'
             h='100%'
