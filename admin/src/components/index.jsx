@@ -1,3 +1,4 @@
+import AddPopover from './AddPopover';
 import AppLayout from './AppLayout';
 import DashboardHorizontalTable from './DashboardHorizontalTable';
 import DashboardVerticalTable from './DashboardVerticalTable';
@@ -16,4 +17,5 @@ export {
   DashboardVerticalTable,
   SidebarDrawer,
   DoctorInputForm,
+  AddPopover,
 };

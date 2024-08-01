@@ -4,6 +4,7 @@ import { TiHome } from 'react-icons/ti';
 import { AiFillMessage } from 'react-icons/ai';
 import { FaUserDoctor } from 'react-icons/fa6';
 import { Outlet, useLocation, useNavigate } from 'react-router';
+import AddPopover from '../AddPopover';
 
 const navItems = [
   {
@@ -60,8 +61,12 @@ const MobileLayout = () => {
   };
 
   return (
-    <Box>
+    <>
       <Box h={`calc(${window.innerHeight}px - 84px)`} overflow='auto'>
+        {activePage === 'home' && (
+          <AddPopover handleTabChange={handleTabChange} />
+        )}
+
         <Outlet />
       </Box>
 
@@ -95,7 +100,7 @@ const MobileLayout = () => {
           ))}
         </Flex>
       </Box>
-    </Box>
+    </>
   );
 };
 
