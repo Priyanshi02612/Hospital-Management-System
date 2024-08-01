@@ -18,7 +18,7 @@ const AddPopover = ({ handleTabChange }) => {
   const { onClose, isOpen, onOpen } = useDisclosure();
 
   return (
-    <Popover isOpen={isOpen} onClose={onClose} placement='bottom-end'>
+    <Popover isOpen={isOpen} onClose={onClose} placement='top-end'>
       <PopoverTrigger>
         <Flex
           bg='#f3f3f3'
@@ -26,13 +26,13 @@ const AddPopover = ({ handleTabChange }) => {
           p='12px'
           borderRadius='50%'
           position='absolute'
-          top='10px'
-          right='10px'
+          bottom='112px'
+          right='20px'
           zIndex='99'
           onClick={onOpen}
           cursor='pointer'
         >
-          <Icon as={HiOutlinePlus} w='32px' h='32px' color='#3dacbe' />
+          <Icon as={HiOutlinePlus} w='32px' h='32px' color='#205ca6' />
         </Flex>
       </PopoverTrigger>
 

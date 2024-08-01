@@ -22,7 +22,7 @@ const Dashboard = () => {
         >
           <Image
             src={doctorImage}
-            w={{ base: '140px', md: '180px' }}
+            w={{ base: '126px', md: '180px' }}
             objectFit='cover'
           />
 

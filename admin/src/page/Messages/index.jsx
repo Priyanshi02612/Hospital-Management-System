@@ -26,7 +26,12 @@ const Messages = () => {
         <Card flex='1'>
           <CardBody>
             <Flex justifyContent='space-between' alignItems='center'>
-              <Text fontSize='20px' fontWeight='600' maxW='192px'>
+              <Text
+                fontSize='20px'
+                fontWeight='600'
+                maxW='192px'
+                color='#4a5567'
+              >
                 firstname lastname
               </Text>
 
