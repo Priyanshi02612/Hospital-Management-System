@@ -54,7 +54,7 @@ const SidebarDrawer = ({
                   as={item.icon}
                   w='50px'
                   h='50px'
-                  color={activePage === item.text ? '#4b3cd5' : 'white'}
+                  color={activePage === item.text ? '#3dacbe' : 'white'}
                 />
               </Flex>
             ))}

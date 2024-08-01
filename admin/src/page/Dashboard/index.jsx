@@ -30,7 +30,7 @@ const Dashboard = () => {
             <Flex gap='4px' fontSize='28px' fontWeight='900' flexWrap='wrap'>
               <Text>Hello,</Text>
 
-              <Text color='#c91c63'>Doctor!</Text>
+              <Text color='#205ca6'>Doctor!</Text>
             </Flex>
 
             <Text>
@@ -47,7 +47,7 @@ const Dashboard = () => {
             flexDir='column'
             justifyContent='center'
             w='fit-content'
-            bg='#110095'
+            bg='#205ca6'
             color='white'
             fontWeight='900'
             fontSize='28px'
@@ -65,7 +65,7 @@ const Dashboard = () => {
             justifyContent='center'
             w='fit-content'
             bg='#ffffff'
-            color='#f6468e'
+            color='#3dacbe'
             fontWeight='900'
             fontSize='28px'
             borderRadius='12px'

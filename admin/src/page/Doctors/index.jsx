@@ -20,7 +20,7 @@ import '../../index.css';
 const Doctors = () => {
   return (
     <Box p={{ base: '20px 40px 44px', md: '56px' }} h='100%' overflow='auto'>
-      <Text fontSize='36px' fontWeight='700' color='#4331d4'>
+      <Text fontSize='36px' fontWeight='700' color='#205ca6'>
         Doctors
       </Text>
 
@@ -38,7 +38,7 @@ const Doctors = () => {
                 h='200px'
                 p='2px'
                 outline='3px solid'
-                outlineColor='#c91c63'
+                outlineColor='#3dacbe'
                 borderRadius='50%'
                 objectFit='cover'
               />

@@ -18,7 +18,7 @@ import userImage from '../../assets/user_avatar.png';
 const Messages = () => {
   return (
     <Box p={{ base: '20px 20px 44px', md: '56px' }} h='100%' overflow='auto'>
-      <Text fontSize='36px' fontWeight='700' color='#4331d4'>
+      <Text fontSize='36px' fontWeight='700' color='#205ca6'>
         Messages
       </Text>
 
