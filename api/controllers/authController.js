@@ -98,15 +98,22 @@ class AuthController {
         });
       }
 
+      if (user.reference === '') {
+        return res.status(401).json({
+          success: false,
+          message: 'Reference code is required.',
+        });
+      }
+
       // Find existing user by email
       const existingUser = await UserModel.findOne({
         email: user.email,
       });
 
-      if (existingUser.role === 'subadmin' && user.reference === '') {
-        return res.status(401).json({
+      if (!existingUser) {
+        return res.status(400).json({
           success: false,
-          message: 'Reference code is required.',
+          message: 'User with this email does not exist.',
         });
       }
 
@@ -114,14 +121,6 @@ class AuthController {
         return res.status(401).json({
           success: false,
           message: 'Reference code is invalid.',
-        });
-      }
-
-      // If user doesn't exist, return error message
-      if (!existingUser) {
-        return res.status(400).json({
-          success: false,
-          message: 'User with this email does not exist.',
         });
       }
 

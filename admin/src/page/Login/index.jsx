@@ -34,7 +34,7 @@ const Login = () => {
   const toast = useToast();
 
   const handleSignIn = async () => {
-    if (loginData.reference.length < 8) {
+    if (loginData.reference && loginData.reference.length < 8) {
       return toast({
         title: 'Reference code must have 8 characters .',
         status: 'warning',
