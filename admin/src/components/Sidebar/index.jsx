@@ -9,6 +9,7 @@ import { IoPersonAddSharp } from 'react-icons/io5';
 import { useLocation, useNavigate } from 'react-router';
 import { FiMenu } from 'react-icons/fi';
 import SidebarDrawer from '../SidebarDrawer';
+import LogoutModal from '../LogoutModal';
 
 const navItems = [
   {
@@ -43,6 +44,8 @@ const Sidebar = () => {
   const location = useLocation();
 
   const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [show, setShow] = useState(false);
 
@@ -133,7 +136,7 @@ const Sidebar = () => {
           bg='transparent'
           borderRadius='8px'
           cursor='pointer'
-          onClick={() => navigate('/login')}
+          onClick={() => setIsModalOpen(true)}
         >
           <Icon as={RiLogoutBoxFill} w='50px' h='50px' color='white' />
 
@@ -166,6 +169,8 @@ const Sidebar = () => {
         activePage={activePage}
         navItems={navItems}
       />
+
+      <LogoutModal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} />
     </>
   );
 };
