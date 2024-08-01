@@ -17,7 +17,7 @@ const UserSchema = new mongoose.Schema({
   password: { type: String },
   role: {
     type: String,
-    enum: ['admin', 'patient', 'doctor'],
+    enum: ['mainadmin', 'subadmin', 'patient', 'doctor'],
   },
   doctorDepartment: { type: String },
   doctorAvtar: {
@@ -25,6 +25,7 @@ const UserSchema = new mongoose.Schema({
     url: String,
   },
   isAdmin: { type: Boolean, default: false },
+  reference: { type: String },
 });
 
 const UserModel = mongoose.model('User', UserSchema);

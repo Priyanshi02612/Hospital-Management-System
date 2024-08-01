@@ -103,6 +103,20 @@ class AuthController {
         email: user.email,
       });
 
+      if (existingUser.role === 'subadmin' && user.reference === '') {
+        return res.status(401).json({
+          success: false,
+          message: 'Reference code is required.',
+        });
+      }
+
+      if (existingUser.reference !== user.reference) {
+        return res.status(401).json({
+          success: false,
+          message: 'Reference code is invalid.',
+        });
+      }
+
       // If user doesn't exist, return error message
       if (!existingUser) {
         return res.status(400).json({
@@ -146,7 +160,7 @@ class AuthController {
       console.log(error);
       res.status(500).json({
         success: false,
-        error: 'Error while logining user!',
+        message: 'Error while logining user!',
       });
     }
   };

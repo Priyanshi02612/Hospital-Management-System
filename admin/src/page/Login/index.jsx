@@ -13,15 +13,63 @@ import {
   InputGroup,
   InputRightElement,
   Text,
+  useToast,
 } from '@chakra-ui/react';
 import logo from '../../assets/logo.png';
 import { useNavigate } from 'react-router';
 import { PiEyeDuotone, PiEyeClosedDuotone } from 'react-icons/pi';
+import { AuthService } from '../../service/auth.service';
 
 const Login = () => {
   const navigate = useNavigate();
+  const [loginData, setLoginData] = useState({
+    email: '',
+    password: '',
+    reference: '',
+  });
 
   const [showPass, setShowPass] = useState(false);
+
+  const [loginingUser, setLoginingUser] = useState(false);
+  const toast = useToast();
+
+  const handleSignIn = async () => {
+    if (loginData.reference.length < 8) {
+      return toast({
+        title: 'Reference code must have 8 characters .',
+        status: 'warning',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
+    try {
+      setLoginingUser(true);
+      const response = await AuthService.login(loginData);
+      localStorage.setItem('userId', response.data._id);
+      localStorage.setItem('token', response.token);
+
+      if (response.success === true) {
+        toast({
+          title: response.message,
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+
+        navigate('/');
+      }
+    } catch (error) {
+      toast({
+        title: error.response.data.message,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    } finally {
+      setLoginingUser(false);
+    }
+  };
 
   return (
     <Flex h='100vh' overflow='hidden'>
@@ -46,12 +94,7 @@ const Login = () => {
         >
           <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
             <Flex justifyContent='center'>
-              <Image
-                src={logo}
-                w='160px'
-                cursor='pointer'
-                onClick={() => navigate('/')}
-              />
+              <Image src={logo} w='160px' />
             </Flex>
 
             <Text
@@ -80,6 +123,10 @@ const Login = () => {
                 _focusVisible={{
                   borderBottomColor: '#3dacbe',
                 }}
+                value={loginData.email}
+                onChange={(e) =>
+                  setLoginData({ ...loginData, email: e.target.value })
+                }
               />
             </FormControl>
 
@@ -97,6 +144,10 @@ const Login = () => {
                   _focusVisible={{
                     borderBottomColor: '#3dacbe',
                   }}
+                  value={loginData.password}
+                  onChange={(e) =>
+                    setLoginData({ ...loginData, password: e.target.value })
+                  }
                 />
 
                 <InputRightElement width='4.5rem'>
@@ -136,6 +187,10 @@ const Login = () => {
                 _focusVisible={{
                   borderBottomColor: '#3dacbe',
                 }}
+                value={loginData.reference}
+                onChange={(e) =>
+                  setLoginData({ ...loginData, reference: e.target.value })
+                }
               />
             </FormControl>
 
@@ -163,7 +218,8 @@ const Login = () => {
                 _hover={{
                   bg: '#1a60ac',
                 }}
-                onClick={() => navigate('/')}
+                isLoading={loginingUser}
+                onClick={handleSignIn}
               >
                 Sign in
               </Button>

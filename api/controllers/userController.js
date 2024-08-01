@@ -113,7 +113,7 @@ class UserController {
 
       const newUser = await UserModel.create({
         ...user,
-        role: 'admin',
+        role: 'subadmin',
         isAdmin: true,
       });
 
