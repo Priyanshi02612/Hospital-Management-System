@@ -21,18 +21,18 @@ const AddPopover = ({ handleTabChange }) => {
     <Popover isOpen={isOpen} onClose={onClose} placement='top-end'>
       <PopoverTrigger>
         <Flex
-          bg='#f3f3f3'
+          bg='#205ca4'
           w='fit-content'
           p='12px'
           borderRadius='50%'
           position='absolute'
-          bottom='112px'
-          right='20px'
+          bottom='16%'
+          right='8%'
           zIndex='99'
           onClick={onOpen}
           cursor='pointer'
         >
-          <Icon as={HiOutlinePlus} w='32px' h='32px' color='#205ca6' />
+          <Icon as={HiOutlinePlus} w='32px' h='32px' color='white' />
         </Flex>
       </PopoverTrigger>
 
