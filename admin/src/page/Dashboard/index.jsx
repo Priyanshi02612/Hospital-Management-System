@@ -1,16 +1,66 @@
-import React from 'react';
-import { Box, Flex, Image, Text } from '@chakra-ui/react';
+import React, { useContext, useEffect, useState } from 'react';
+import { Box, Flex, Image, Text, useToast } from '@chakra-ui/react';
 import doctorImage from '../../assets/doc.png';
 import {
   DashboardHorizontalTable,
   DashboardVerticalTable,
 } from '../../components';
+import { UserService } from '../../service/user.service';
+import { AuthContext } from '../../context/AuthContext';
 
 const Dashboard = () => {
   const isTabletSize = window.innerWidth <= 768;
+  const { user, token } = useContext(AuthContext);
+  const [appointments, setAppointments] = useState();
+  const [status, setStatus] = useState('');
+
+  const toast = useToast();
+
+  useEffect(() => {
+    const fetchAllAppointments = async () => {
+      try {
+        const response = await UserService.getAllAppointments(token);
+        setAppointments(response.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchAllAppointments();
+  }, [status]);
+
+  const handleStatusUpdate = async (status, appointmentId) => {
+    setStatus(status);
+
+    try {
+      const response = await UserService.updateStatus(
+        token,
+        status,
+        appointmentId
+      );
+      toast({
+        title: response.message,
+        status: 'success',
+        duration: 2000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: error.response.data.message,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+  };
 
   return (
-    <Box p={{ base: '20px 20px 44px', md: '56px' }} h='100%' overflow='auto'>
+    <Box
+      p={{ base: '20px 20px 44px', md: '56px' }}
+      h={{ base: 'auto', md: '100vh' }}
+      overflow={{ base: 'auto', xl: 'hidden' }}
+      position='relative'
+    >
       <Flex gap='12px' flexDir={{ base: 'column', xl: 'row' }}>
         <Flex
           p={{ base: '20px 12px 0px', md: '20px 20px 0 20px' }}
@@ -30,7 +80,9 @@ const Dashboard = () => {
             <Flex gap='4px' fontSize='28px' fontWeight='900' flexWrap='wrap'>
               <Text>Hello,</Text>
 
-              <Text color='#205ca6'>Doctor!</Text>
+              <Text color='#205ca6'>
+                {user?.firstname} {user?.lastname}
+              </Text>
             </Flex>
 
             <Text>
@@ -56,7 +108,7 @@ const Dashboard = () => {
           >
             <Text>Total Appointments</Text>
 
-            <Text>100</Text>
+            <Text>{appointments?.length}</Text>
           </Flex>
 
           <Flex
@@ -83,15 +135,23 @@ const Dashboard = () => {
         bg='#ffffff'
         borderRadius='12px'
         p={{ base: '12px', md: '24px' }}
+        position='sticky !important'
+        top='12px'
       >
         <Text fontSize='24px' fontWeight='700'>
           Appointments
         </Text>
 
         {isTabletSize ? (
-          <DashboardVerticalTable />
+          <DashboardVerticalTable
+            appointments={appointments}
+            handleStatusUpdate={handleStatusUpdate}
+          />
         ) : (
-          <DashboardHorizontalTable />
+          <DashboardHorizontalTable
+            appointments={appointments}
+            handleStatusUpdate={handleStatusUpdate}
+          />
         )}
       </Box>
     </Box>

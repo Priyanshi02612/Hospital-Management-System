@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Table,
   Tbody,
@@ -10,93 +10,106 @@ import {
   Select,
 } from '@chakra-ui/react';
 import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
+import moment from 'moment';
 
-const DashboardVerticalTable = () => {
-  const [status, setStatus] = useState('pending');
+const DashboardVerticalTable = ({ appointments, handleStatusUpdate }) => {
 
   return (
-    <TableContainer mt='12px'>
-      <Table variant='striped'>
-        <Tbody>
-          <Tr>
-            <Th>Patient:</Th>
+    <TableContainer mt='12px' maxH='594px' overflowY='auto'>
+      {appointments?.map((appointment, index) => (
+        <Table mt='12px' key={index} bg='#f3f3f3' borderRadius='12px'>
+          <Tbody>
+            <Tr>
+              <Th>Patient:</Th>
 
-            <Td>John Doe</Td>
-          </Tr>
+              <Td>
+                {appointment.firstname} {appointment.lastname}
+              </Td>
+            </Tr>
 
-          <Tr>
-            <Th>Date:</Th>
+            <Tr>
+              <Th>Date:</Th>
 
-            <Td>2022-01-01</Td>
-          </Tr>
+              <Td>{moment(appointment.appointmentDate).format('L')}</Td>
+            </Tr>
 
-          <Tr>
-            <Th>Doctor:</Th>
+            <Tr>
+              <Th>Doctor:</Th>
 
-            <Td>Dr. Smith</Td>
-          </Tr>
+              <Td>
+                {appointment.doctor.firstname} {appointment.doctor.lastname}
+              </Td>
+            </Tr>
 
-          <Tr>
-            <Th>Department:</Th>
+            <Tr>
+              <Th>Department:</Th>
 
-            <Td>Cardiology</Td>
-          </Tr>
+              <Td>{appointment.department}</Td>
+            </Tr>
 
-          <Tr>
-            <Th>Status:</Th>
+            <Tr>
+              <Th>Status:</Th>
 
-            <Td px='0'>
-              <Select
-                border='0'
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                color={
-                  status === 'pending'
-                    ? '#ff7d00'
-                    : status === 'accepted'
-                    ? 'green'
-                    : 'red'
-                }
-                fontSize='18px'
-                fontWeight='600'
-                _focusVisible={{
-                  border: '0',
-                }}
-                cursor='pointer'
-              >
-                <option
-                  value='pending'
-                  style={{ color: '#4a4a4a', fontWeight: '600' }}
+              <Td px='0'>
+                <Select
+                  border='0'
+                  defaultValue={appointment.status}
+                  onChange={(e) =>
+                    handleStatusUpdate(e.target.value, appointment._id)
+                  }
+                  color={
+                    appointment.status === 'pending'
+                      ? '#ff7d00'
+                      : appointment.status === 'accepted'
+                      ? 'green'
+                      : 'red'
+                  }
+                  fontSize='18px'
+                  fontWeight='600'
+                  _focusVisible={{
+                    border: '0',
+                  }}
+                  cursor='pointer'
                 >
-                  Pending
-                </option>
-                <option
-                  value='accepted'
-                  style={{ color: '#4a4a4a', fontWeight: '600' }}
-                >
-                  Accepted
-                </option>
-                <option
-                  value='rejected'
-                  style={{ color: '#4a4a4a', fontWeight: '600' }}
-                >
-                  Rejected
-                </option>
-              </Select>
-            </Td>
-          </Tr>
+                  <option
+                    value='pending'
+                    style={{ color: '#4a4a4a', fontWeight: '600' }}
+                  >
+                    Pending
+                  </option>
+                  <option
+                    value='accepted'
+                    style={{ color: '#4a4a4a', fontWeight: '600' }}
+                  >
+                    Accepted
+                  </option>
+                  <option
+                    value='rejected'
+                    style={{ color: '#4a4a4a', fontWeight: '600' }}
+                  >
+                    Rejected
+                  </option>
+                </Select>
+              </Td>
+            </Tr>
 
-          <Tr>
-            <Th>Visited:</Th>
+            <Tr>
+              <Th borderBottom='0'>Visited:</Th>
 
-            <Td>
-              <Icon as={RiCheckboxCircleFill} color='green' />
-
-              <Icon as={RiCloseCircleFill} color='red' />
-            </Td>
-          </Tr>
-        </Tbody>
-      </Table>
+              <Td borderBottom='0'>
+                <Icon
+                  as={
+                    appointment.hasVisited === true
+                      ? RiCheckboxCircleFill
+                      : RiCloseCircleFill
+                  }
+                  color={appointment.hasVisited === true ? 'green' : 'red'}
+                />
+              </Td>
+            </Tr>
+          </Tbody>
+        </Table>
+      ))}
     </TableContainer>
   );
 };
