@@ -9,21 +9,24 @@ import {
   Login,
   Messages,
 } from './page';
+import AuthProvider from './context/AuthContext';
 
 const App = () => {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path='/doctor/new' element={<AddNewDoctor />} />
-          <Route path='/admin/new' element={<AddNewAdmin />} />
-          <Route path='/messages' element={<Messages />} />
-          <Route path='/doctors' element={<Doctors />} />
-        </Route>
-        <Route path='/login' element={<Login />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path='/doctor/new' element={<AddNewDoctor />} />
+            <Route path='/admin/new' element={<AddNewAdmin />} />
+            <Route path='/messages' element={<Messages />} />
+            <Route path='/doctors' element={<Doctors />} />
+          </Route>
+          <Route path='/login' element={<Login />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 };
 

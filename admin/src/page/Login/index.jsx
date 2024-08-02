@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Box,
   Button,
@@ -19,6 +19,7 @@ import logo from '../../assets/logo.png';
 import { useNavigate } from 'react-router';
 import { PiEyeDuotone, PiEyeClosedDuotone } from 'react-icons/pi';
 import { AuthService } from '../../service/auth.service';
+import { AuthContext } from '../../context/AuthContext';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -33,6 +34,8 @@ const Login = () => {
   const [loginingUser, setLoginingUser] = useState(false);
   const toast = useToast();
 
+  const { setUserId } = useContext(AuthContext);
+
   const handleSignIn = async () => {
     if (loginData.reference && loginData.reference.length < 8) {
       return toast({
@@ -46,6 +49,7 @@ const Login = () => {
     try {
       setLoginingUser(true);
       const response = await AuthService.login(loginData);
+      setUserId(response.data._id);
       localStorage.setItem('userId', response.data._id);
       localStorage.setItem('token', response.token);
 
