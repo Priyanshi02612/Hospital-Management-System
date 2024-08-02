@@ -27,4 +27,11 @@ export class UserService {
     );
     return response.data;
   }
+
+  static async getAllMessages(token) {
+    const response = await axios.post(`${API_BASE_URL}/api/messages/`, {
+      token,
+    });
+    return response.data;
+  }
 }

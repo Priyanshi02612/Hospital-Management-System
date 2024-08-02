@@ -5,6 +5,6 @@ const { verifyAdmin } = require('../utils/authentication');
 const router = express.Router();
 
 router.post('/send-message', messageController.sendMessage);
-router.get('/', verifyAdmin, messageController.getAllMessages);
+router.post('/', verifyAdmin, messageController.getAllMessages);
 
 module.exports = router;
