@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Box, Flex, Image, Text, useToast } from '@chakra-ui/react';
+import { Box, Flex, Image, Spinner, Text, useToast } from '@chakra-ui/react';
 import doctorImage from '../../assets/doc.png';
 import {
   DashboardHorizontalTable,
@@ -7,11 +7,13 @@ import {
 } from '../../components';
 import { UserService } from '../../service/user.service';
 import { AuthContext } from '../../context/AuthContext';
+import noData from '../../assets/no-data.png';
 
 const Dashboard = () => {
   const isTabletSize = window.innerWidth <= 768;
   const { user, token } = useContext(AuthContext);
-  const [appointments, setAppointments] = useState();
+  const [appointments, setAppointments] = useState([]);
+  const [fetchingAppointments, setFetchingAppointments] = useState(false);
   const [status, setStatus] = useState('');
 
   const toast = useToast();
@@ -19,10 +21,23 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchAllAppointments = async () => {
       try {
+        setFetchingAppointments(true);
+
         const response = await UserService.getAllAppointments(token);
         setAppointments(response.data);
       } catch (error) {
         console.error(error);
+        toast({
+          title: 'Error',
+          description: 'Failed to fetch appointments',
+          status: 'error',
+          duration: 2000,
+          isClosable: true,
+        });
+      } finally {
+        setTimeout(() => {
+          setFetchingAppointments(false);
+        }, [1000]);
       }
     };
 
@@ -108,7 +123,15 @@ const Dashboard = () => {
           >
             <Text>Total Appointments</Text>
 
-            <Text>{appointments?.length}</Text>
+            {fetchingAppointments ? (
+              <Spinner
+                size='sm'
+                borderBottomColor='#3dacbe'
+                borderLeftColor='#3dacbe'
+              />
+            ) : (
+              <Text>{appointments?.length}</Text>
+            )}
           </Flex>
 
           <Flex
@@ -130,30 +153,53 @@ const Dashboard = () => {
         </Flex>
       </Flex>
 
-      <Box
-        mt='20px'
-        bg='#ffffff'
-        borderRadius='12px'
-        p={{ base: '12px', md: '24px' }}
-        position='sticky !important'
-        top='12px'
-      >
-        <Text fontSize='24px' fontWeight='700'>
-          Appointments
-        </Text>
+      {fetchingAppointments ? (
+        <Flex h='60%' alignItems='center' justifyContent='center'>
+          <Spinner
+            size='lg'
+            borderBottomColor='#205ca6'
+            borderLeftColor='#205ca6'
+          />
+        </Flex>
+      ) : appointments?.length === 0 ? (
+        <Flex
+          alignItems='center'
+          justifyContent='center'
+          h='60%'
+          flexDir='column'
+        >
+          <Image src={noData} />
 
-        {isTabletSize ? (
-          <DashboardVerticalTable
-            appointments={appointments}
-            handleStatusUpdate={handleStatusUpdate}
-          />
-        ) : (
-          <DashboardHorizontalTable
-            appointments={appointments}
-            handleStatusUpdate={handleStatusUpdate}
-          />
-        )}
-      </Box>
+          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
+            No Appointments found!
+          </Text>
+        </Flex>
+      ) : (
+        <Box
+          mt='20px'
+          bg='#ffffff'
+          borderRadius='12px'
+          p={{ base: '12px', md: '24px' }}
+          position='sticky !important'
+          top='12px'
+        >
+          <Text fontSize='24px' fontWeight='700'>
+            Appointments
+          </Text>
+
+          {isTabletSize ? (
+            <DashboardVerticalTable
+              appointments={appointments}
+              handleStatusUpdate={handleStatusUpdate}
+            />
+          ) : (
+            <DashboardHorizontalTable
+              appointments={appointments}
+              handleStatusUpdate={handleStatusUpdate}
+            />
+          )}
+        </Box>
+      )}
     </Box>
   );
 };

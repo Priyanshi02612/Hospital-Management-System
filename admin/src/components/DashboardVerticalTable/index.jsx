@@ -81,6 +81,7 @@ const DashboardVerticalTable = ({ appointments, handleStatusUpdate }) => {
                   >
                     Pending
                   </option>
+
                   <option
                     value='accepted'
                     style={{ color: '#4a4a4a', fontWeight: '600' }}
@@ -88,6 +89,7 @@ const DashboardVerticalTable = ({ appointments, handleStatusUpdate }) => {
                   >
                     Accepted
                   </option>
+                  
                   <option
                     value='rejected'
                     style={{ color: '#4a4a4a', fontWeight: '600' }}

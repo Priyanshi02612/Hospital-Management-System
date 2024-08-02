@@ -19,6 +19,7 @@ const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
       mt='12px'
       maxH={{ base: 'auto', lg: '684px', xl: '290px', '2xl': '380px' }}
       overflowY='auto'
+      style={{ scrollbarWidth: 'thin' }}
     >
       <Table variant='striped'>
         <Thead>
@@ -31,18 +32,22 @@ const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
             <Th>Visited</Th>
           </Tr>
         </Thead>
-        
+
         <Tbody>
           {appointments?.map((appointment, index) => (
             <Tr key={index}>
               <Td>
                 {appointment.firstname} {appointment.lastname}
               </Td>
+
               <Td>{moment(appointment.appointmentDate).format('L')}</Td>
+
               <Td>
                 {appointment.doctor.firstname} {appointment.doctor.lastname}
               </Td>
+
               <Td>{appointment.department}</Td>
+
               <Td>
                 <Select
                   border='0'
@@ -74,6 +79,7 @@ const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
                   >
                     Pending
                   </option>
+
                   <option
                     value='accepted'
                     style={{ color: '#4a4a4a', fontWeight: '600' }}
@@ -81,6 +87,7 @@ const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
                   >
                     Accepted
                   </option>
+
                   <option
                     value='rejected'
                     style={{ color: '#4a4a4a', fontWeight: '600' }}
@@ -89,6 +96,7 @@ const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
                   </option>
                 </Select>
               </Td>
+
               <Td>
                 <Icon
                   as={
