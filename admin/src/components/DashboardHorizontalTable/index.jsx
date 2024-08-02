@@ -67,12 +67,17 @@ const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
                   <option
                     value='pending'
                     style={{ color: '#4a4a4a', fontWeight: '600' }}
+                    disabled={
+                      appointment.status === 'accepted' ||
+                      appointment.status === 'rejected'
+                    }
                   >
                     Pending
                   </option>
                   <option
                     value='accepted'
                     style={{ color: '#4a4a4a', fontWeight: '600' }}
+                    disabled={appointment.status === 'rejected'}
                   >
                     Accepted
                   </option>
