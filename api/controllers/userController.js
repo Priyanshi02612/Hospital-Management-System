@@ -1,6 +1,7 @@
 const UserModel = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const { isEmail } = require('validator');
+const cloudinary = require('cloudinary');
 
 class UserController {
   getAllDoctors = async (req, res) => {
@@ -134,13 +135,6 @@ class UserController {
     try {
       const user = req.body;
 
-      if (!req.file) {
-        return res.status(400).json({
-          success: false,
-          error: 'Doctor avtar is required!',
-        });
-      }
-
       const requiredFields = [
         'firstname',
         'lastname',
@@ -177,6 +171,29 @@ class UserController {
         });
       }
 
+      if (!req.files || Object.keys(req.files).length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Doctor avtar is required!',
+        });
+      }
+
+      const { docAvtar } = req.files;
+
+      const validFormats = [
+        'image/png',
+        'image/jpeg',
+        'image/jpg',
+        'image/webp',
+      ];
+
+      if (!validFormats.includes(docAvtar.mimetype)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid file format',
+        });
+      }
+
       // Check if user already exists
       const existingUser = await UserModel.findOne({ email: user.email });
 
@@ -192,9 +209,23 @@ class UserController {
 
       user.password = hash;
 
+      const cloudinaryResponse = await cloudinary.uploader.upload(
+        docAvtar.tempFilePath
+      );
+
+      if (!cloudinaryResponse || cloudinaryResponse.error) {
+        return res.status(500).json({
+          success: false,
+          message: 'Something went wrong',
+        });
+      }
+
       const newUser = await UserModel.create({
         ...user,
-        doctorAvtar: req.file.filename,
+        doctorAvtar: {
+          public_id: cloudinaryResponse.public_id,
+          url: cloudinaryResponse.secure_url,
+        },
         role: 'doctor',
         isAdmin: false,
       });

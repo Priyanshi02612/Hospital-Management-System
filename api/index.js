@@ -4,6 +4,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const fileUpload = require('express-fileupload');
+const cloudinary = require('cloudinary');
 
 
 //App config
@@ -34,8 +36,19 @@ app.get('/health_check', (req, res) => {
   res.send({ success: true });
 });
 
-const path = require('path');
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+app.use(
+  fileUpload({
+    useTempFiles: true,
+    tempFileDir: '/tmp/',
+  })
+);
+
+cloudinary.v2.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 //API routes
 const messageRouter = require('./routes/message.route');

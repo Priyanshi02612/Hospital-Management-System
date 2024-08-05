@@ -89,7 +89,7 @@ const Doctors = () => {
               <CardBody>
                 <Flex flexDir='column' alignItems='center' gap='12px'>
                   <Image
-                    src={`${API_BASE_URL}/uploads/${doctor.doctorAvtar}`}
+                    src={doctor.doctorAvtar.url}
                     w='200px'
                     h='200px'
                     p='2px'
