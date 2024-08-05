@@ -84,6 +84,7 @@ const Login = () => {
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (res) => {
       try {
+        setLoginingUser(true);
         const response = await axios.get(
           'https://www.googleapis.com/oauth2/v3/userinfo',
           {
@@ -98,9 +99,23 @@ const Login = () => {
         localStorage.setItem('userId', userData.data._id);
         localStorage.setItem('token', userData.token);
 
+        toast({
+          title: userData.message,
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+
         navigate('/');
       } catch (error) {
-        console.log(error);
+        toast({
+          title: error.response.data.message,
+          status: 'error',
+          duration: 2000,
+          isClosable: true,
+        });
+      } finally {
+        setLoginingUser(false);
       }
     },
     onError: (err) => {
@@ -333,6 +348,7 @@ const Login = () => {
                 letterSpacing='2px'
                 gap='4px'
                 alignItems='center'
+                isLoading={loginingUser}
                 onClick={handleGoogleLogin}
               >
                 <Icon as={FcGoogle} />

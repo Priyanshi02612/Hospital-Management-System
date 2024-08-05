@@ -15,6 +15,7 @@ import { UserService } from '../../service/user.service';
 const AddNewDoctor = () => {
   const [imagePreview, setImagePreview] = useState('');
   const [docAvtar, setDocAvtar] = useState();
+  const [addingDoctor, setAddingDoctor] = useState(false);
   const toast = useToast();
 
   const [doctorData, setDoctorData] = useState({
@@ -42,6 +43,7 @@ const AddNewDoctor = () => {
 
   const handleRegisterDoctor = async () => {
     try {
+      setAddingDoctor(true);
       const formData = new FormData();
 
       const fields = [
@@ -65,6 +67,19 @@ const AddNewDoctor = () => {
 
       const response = await UserService.addNewDoctor(formData);
 
+      setDoctorData({
+        firstname: '',
+        lastname: '',
+        email: '',
+        phone: '',
+        gender: '',
+        dob: '',
+        nic: '',
+        doctorDepartment: '',
+      });
+
+      setImagePreview(null);
+
       toast({
         title: response.message,
         status: 'success',
@@ -78,6 +93,8 @@ const AddNewDoctor = () => {
         duration: 2000,
         isClosable: true,
       });
+    } finally {
+      setAddingDoctor(false);
     }
   };
 
@@ -116,11 +133,12 @@ const AddNewDoctor = () => {
               src={imagePreview ? imagePreview : uploadImage}
               w={{ base: '200px', xl: '400px' }}
               h={{ base: '200px', xl: '400px' }}
+              objectFit='cover'
             />
 
             <Input
               type='file'
-              w='224px'
+              w='256px'
               id='docAvtar'
               name='docAvtar'
               border='0'
@@ -133,6 +151,7 @@ const AddNewDoctor = () => {
             doctorData={doctorData}
             setDoctorData={setDoctorData}
             handleRegisterDoctor={handleRegisterDoctor}
+            addingDoctor={addingDoctor}
           />
         </CardBody>
       </Card>

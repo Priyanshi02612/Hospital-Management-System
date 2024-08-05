@@ -98,9 +98,10 @@ const Doctors = () => {
                     borderRadius='50%'
                     objectFit='cover'
                     _hover={{
-                      outline: '4px solid',
                       outlineColor: '#205ca6',
+                      padding: '4px',
                     }}
+                    boxShadow='xl'
                   />
 
                   <Text color='#4a5567' fontSize='20px' fontWeight='600'>

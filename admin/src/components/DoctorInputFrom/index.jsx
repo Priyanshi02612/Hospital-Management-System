@@ -25,6 +25,7 @@ const DoctorInputForm = ({
   doctorData,
   setDoctorData,
   handleRegisterDoctor,
+  addingDoctor,
 }) => {
   return (
     <Box flex='1'>
@@ -220,6 +221,7 @@ const DoctorInputForm = ({
           _hover={{
             bg: 'black',
           }}
+          isLoading={addingDoctor}
           onClick={handleRegisterDoctor}
         >
           Register new doctor
