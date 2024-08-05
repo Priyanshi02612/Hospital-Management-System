@@ -2,36 +2,30 @@ import axios from 'axios';
 import { API_BASE_URL } from '../config';
 
 export class UserService {
-  static async getAllAppointments(token) {
-    const response = await axios.post(`${API_BASE_URL}/api/appointments/all`, {
-      token,
-    });
+  static async getAllAppointments() {
+    const response = await axios.get(`${API_BASE_URL}/api/appointments/`);
     return response.data;
   }
 
-  static async updateStatus(token, status, appointmentId) {
+  static async updateStatus(status, appointmentId) {
     const response = await axios.put(
       `${API_BASE_URL}/api/appointments/${appointmentId}`,
       {
-        token,
         status,
       }
     );
     return response.data;
   }
 
-  static async getUserDetails(userId, token) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/users/admin/${userId}`,
-      { token }
+  static async getUserDetails(userId) {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/users/admin/${userId}`
     );
     return response.data;
   }
 
-  static async getAllMessages(token) {
-    const response = await axios.post(`${API_BASE_URL}/api/messages/`, {
-      token,
-    });
+  static async getAllMessages() {
+    const response = await axios.get(`${API_BASE_URL}/api/messages/`);
     return response.data;
   }
 
