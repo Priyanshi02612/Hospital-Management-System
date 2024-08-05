@@ -46,4 +46,11 @@ export class UserService {
     );
     return response.data;
   }
+
+  static async addNewAdmin( adminData) {
+    const response = await axios.post(`${API_BASE_URL}/api/users/admin/`, {
+      data: adminData,
+    });
+    return response.data;
+  }
 }

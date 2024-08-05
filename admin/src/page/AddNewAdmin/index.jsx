@@ -1,8 +1,59 @@
-import React from 'react';
-import { Card, CardBody, CardHeader, Flex } from '@chakra-ui/react';
+import React, { useState } from 'react';
+import { Card, CardBody, CardHeader, Flex, useToast } from '@chakra-ui/react';
 import AdminInputForm from '../../components/AdminInputForm';
+import { UserService } from '../../service/user.service';
 
 const AddNewAdmin = () => {
+  const [adminData, setAdminData] = useState({
+    firstname: '',
+    lastname: '',
+    email: '',
+    phone: '',
+    nic: '',
+    password: '',
+    gender: '',
+    dob: '',
+  });
+
+  const [addingAdmin, setAddingAdmin] = useState(false);
+
+  const toast = useToast();
+
+  const handleRegisterAdmin = async () => {
+    try {
+      setAddingAdmin(true);
+
+      const response = await UserService.addNewAdmin( adminData);
+
+      setAdminData({
+        firstname: '',
+        lastname: '',
+        email: '',
+        phone: '',
+        nic: '',
+        password: '',
+        gender: '',
+        dob: '',
+      });
+
+      toast({
+        title: response.message,
+        status: 'success',
+        duration: 2000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: error.response.data.error,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    } finally {
+      setAddingAdmin(false);
+    }
+  };
+
   return (
     <Flex
       p={{ base: '20px 20px 44px', md: '56px' }}
@@ -31,7 +82,12 @@ const AddNewAdmin = () => {
         </CardHeader>
 
         <CardBody>
-          <AdminInputForm />
+          <AdminInputForm
+            adminData={adminData}
+            setAdminData={setAdminData}
+            addingAdmin={addingAdmin}
+            handleRegisterAdmin={handleRegisterAdmin}
+          />
         </CardBody>
       </Card>
     </Flex>

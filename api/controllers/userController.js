@@ -2,6 +2,18 @@ const UserModel = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const { isEmail } = require('validator');
 const cloudinary = require('cloudinary');
+const nodemailer = require('nodemailer');
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.USER,
+    pass: process.env.APP_PASSWORD,
+  },
+});
 
 class UserController {
   getAllDoctors = async (req, res) => {
@@ -114,14 +126,47 @@ class UserController {
       const newUser = await UserModel.create({
         ...user,
         role: 'subadmin',
-        isAdmin: true,
       });
 
-      res.status(201).json({
-        success: true,
-        data: newUser,
-        message: 'Admin added successfully!',
-      });
+      if (newUser) {
+        const { generate: generateReferralCode } = await import(
+          'referral-codes'
+        );
+
+        const reference = generateReferralCode({
+          length: 8,
+          count: 1,
+          charset: '0123456789',
+        });
+
+        transporter.sendMail({
+          from: '<piyuklsrya26@gmail.com>',
+          to: newUser.email,
+          subject: 'ZeeCare Medico Admin Panel Access',
+          html: `<h2>ZeeCare Medico Admin Panel Access</h2>
+                <p>Hello ${newUser.firstname} ${newUser.lastname},</p>
+                <p>We are pleased to inform you that you have been added as a sub-administrator to the ZeeCare Medico admin panel. This role grants you access to manage various administrative functions.</p>
+                <p>Please use the following reference code to sign in:</p>
+                <p><strong>${reference[0]}</strong></p>
+                <p>And your password will be</p>
+                <ol><li>First 3 characters of your firstname.</li>
+                <li>Last 4 letters of your phone.</li></ol>
+                <p>For example: zee1234</p>
+                <p>If you have any questions or need further assistance, please do not hesitate to contact us.</p>
+                <p>Best regards,<br><b>ZeeCare Medico Team</b></p>`,
+        });
+
+        const updatedUser = await UserModel.findByIdAndUpdate(
+          newUser._id,
+          { reference: reference[0] },
+          { new: true }
+        );
+        res.status(201).json({
+          success: true,
+          data: updatedUser,
+          message: 'Admin added successfully!',
+        });
+      }
     } catch (error) {
       console.log(error);
       res.status(500).json({
@@ -227,7 +272,6 @@ class UserController {
           url: cloudinaryResponse.secure_url,
         },
         role: 'doctor',
-        isAdmin: false,
       });
 
       res.status(201).json({

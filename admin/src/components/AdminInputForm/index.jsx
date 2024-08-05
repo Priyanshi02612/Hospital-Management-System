@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Box,
   Button,
   Flex,
   FormControl,
   FormLabel,
-  Icon,
   Input,
-  InputGroup,
-  InputRightElement,
   Select,
 } from '@chakra-ui/react';
-import { PiEyeClosedDuotone, PiEyeDuotone } from 'react-icons/pi';
 
-const AdminInputForm = () => {
-  const [showPass, setShowPass] = useState(false);
-
+const AdminInputForm = ({
+  adminData,
+  setAdminData,
+  handleRegisterAdmin,
+  addingAdmin,
+}) => {
   return (
     <Box>
       <Flex
@@ -36,6 +35,10 @@ const AdminInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={adminData.firstname}
+            onChange={(e) =>
+              setAdminData({ ...adminData, firstname: e.target.value })
+            }
           />
         </FormControl>
 
@@ -52,6 +55,10 @@ const AdminInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={adminData.lastname}
+            onChange={(e) =>
+              setAdminData({ ...adminData, lastname: e.target.value })
+            }
           />
         </FormControl>
       </Flex>
@@ -74,6 +81,10 @@ const AdminInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={adminData.email}
+            onChange={(e) =>
+              setAdminData({ ...adminData, email: e.target.value })
+            }
           />
         </FormControl>
 
@@ -90,6 +101,10 @@ const AdminInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={adminData.phone}
+            onChange={(e) =>
+              setAdminData({ ...adminData, phone: e.target.value })
+            }
           />
         </FormControl>
       </Flex>
@@ -112,6 +127,10 @@ const AdminInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={adminData.nic}
+            onChange={(e) =>
+              setAdminData({ ...adminData, nic: e.target.value })
+            }
           />
         </FormControl>
 
@@ -127,6 +146,10 @@ const AdminInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={adminData.dob}
+            onChange={(e) =>
+              setAdminData({ ...adminData, dob: e.target.value })
+            }
           />
         </FormControl>
       </Flex>
@@ -146,6 +169,10 @@ const AdminInputForm = () => {
               borderColor: '#3dacbe',
               boxShadow: '0 0 0 1px #3dacbe',
             }}
+            value={adminData.gender}
+            onChange={(e) =>
+              setAdminData({ ...adminData, gender: e.target.value })
+            }
           >
             <option value=''>Select gender</option>
             <option value='male'>Male</option>
@@ -158,27 +185,19 @@ const AdminInputForm = () => {
             Password
           </FormLabel>
 
-          <InputGroup>
-            <Input
-              type={showPass ? 'text' : 'password'}
-              placeholder='Enter password'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
-            />
-
-            <InputRightElement width='4.5rem'>
-              <Icon
-                as={showPass ? PiEyeDuotone : PiEyeClosedDuotone}
-                cursor='pointer'
-                w='20px'
-                h='20px'
-                onClick={() => setShowPass(!showPass)}
-              />
-            </InputRightElement>
-          </InputGroup>
+          <Input
+            type='text'
+            placeholder='Enter password'
+            borderWidth='0px 0px 2px 0px'
+            borderRadius='0'
+            _focusVisible={{
+              borderBottomColor: '#3dacbe',
+            }}
+            value={adminData.password}
+            onChange={(e) =>
+              setAdminData({ ...adminData, password: e.target.value })
+            }
+          />
         </FormControl>
       </Flex>
 
@@ -194,6 +213,8 @@ const AdminInputForm = () => {
           _hover={{
             bg: 'black',
           }}
+          isLoading={addingAdmin}
+          onClick={handleRegisterAdmin}
         >
           Add admin
         </Button>
