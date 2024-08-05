@@ -16,10 +16,11 @@ import {
   Tr,
   useToast,
 } from '@chakra-ui/react';
-import doctorImage from '../../assets/doc1.jpg';
 import '../../index.css';
 import { UserService } from '../../service/user.service';
 import noData from '../../assets/no_doctors.png';
+import { API_BASE_URL } from '../../config';
+import moment from 'moment';
 
 const Doctors = () => {
   const [doctors, setDoctors] = useState([]);
@@ -32,10 +33,14 @@ const Doctors = () => {
         setFetchingDoctors(true);
 
         const response = await UserService.getAllDoctors();
-        console.log(response);
         setDoctors(response.data);
       } catch (error) {
-        console.log(error);
+        toast({
+          title: 'Error',
+          status: 'error',
+          duration: 2000,
+          isClosable: true,
+        });
       } finally {
         setTimeout(() => {
           setFetchingDoctors(false);
@@ -79,74 +84,83 @@ const Doctors = () => {
           columns={{ base: '1', md: '2', lg: '3', xl: '4', '2xl': '5' }}
           spacing='4'
         >
-          <Card>
-            <CardBody>
-              <Flex flexDir='column' alignItems='center' gap='12px'>
-                <Image
-                  src={doctorImage}
-                  w='200px'
-                  h='200px'
-                  p='2px'
-                  outline='3px solid'
-                  outlineColor='#3dacbe'
-                  borderRadius='50%'
-                  objectFit='cover'
-                />
+          {doctors.map((doctor, index) => (
+            <Card key={index} cursor='default'>
+              <CardBody>
+                <Flex flexDir='column' alignItems='center' gap='12px'>
+                  <Image
+                    src={`${API_BASE_URL}/uploads/${doctor.doctorAvtar}`}
+                    w='200px'
+                    h='200px'
+                    p='2px'
+                    outline='3px solid'
+                    outlineColor='#3dacbe'
+                    borderRadius='50%'
+                    objectFit='cover'
+                    _hover={{
+                      outline: '4px solid',
+                      outlineColor: '#205ca6',
+                    }}
+                  />
 
-                <Text color='#4a5567' fontSize='20px' fontWeight='600'>
-                  Name
-                </Text>
-              </Flex>
+                  <Text color='#4a5567' fontSize='20px' fontWeight='600'>
+                    {doctor.firstname} {doctor.lastname}
+                  </Text>
+                </Flex>
 
-              <TableContainer>
-                <Table variant='unstyled'>
-                  <Tbody>
-                    <Tr>
-                      <Th>Email</Th>
+                <TableContainer overflow='hidden'>
+                  <Table variant='unstyled'>
+                    <Tbody>
+                      <Tr>
+                        <Th>Email</Th>
 
-                      <Td
-                        maxW='128px'
-                        overflowX='scroll'
-                        style={{ scrollbarWidth: 'none' }}
-                      >
-                        abc@gmail.com
-                      </Td>
-                    </Tr>
+                        <Td>
+                          <abbr
+                            title={doctor.email}
+                            style={{
+                              textDecoration: 'none',
+                            }}
+                          >
+                            {doctor.email}
+                          </abbr>
+                        </Td>
+                      </Tr>
 
-                    <Tr>
-                      <Th>Phone</Th>
+                      <Tr>
+                        <Th>Phone</Th>
 
-                      <Td>1234567890</Td>
-                    </Tr>
+                        <Td>{doctor.phone}</Td>
+                      </Tr>
 
-                    <Tr>
-                      <Th>Date of Birth</Th>
+                      <Tr>
+                        <Th>Date of Birth</Th>
 
-                      <Td>DD/MM/YYYY</Td>
-                    </Tr>
+                        <Td>{moment(doctor.dob).format('L')}</Td>
+                      </Tr>
 
-                    <Tr>
-                      <Th>Department</Th>
+                      <Tr>
+                        <Th>Department</Th>
 
-                      <Td>hbgdsgydhv</Td>
-                    </Tr>
+                        <Td>{doctor.doctorDepartment}</Td>
+                      </Tr>
 
-                    <Tr>
-                      <Th>NIC</Th>
+                      <Tr>
+                        <Th>NIC</Th>
 
-                      <Td>12345674574</Td>
-                    </Tr>
+                        <Td>{doctor.nic}</Td>
+                      </Tr>
 
-                    <Tr>
-                      <Th>Gender</Th>
+                      <Tr>
+                        <Th>Gender</Th>
 
-                      <Td>female</Td>
-                    </Tr>
-                  </Tbody>
-                </Table>
-              </TableContainer>
-            </CardBody>
-          </Card>
+                        <Td>{doctor.gender}</Td>
+                      </Tr>
+                    </Tbody>
+                  </Table>
+                </TableContainer>
+              </CardBody>
+            </Card>
+          ))}
         </SimpleGrid>
       )}
     </Box>
