@@ -21,7 +21,11 @@ const departments = [
   'ent',
 ];
 
-const DoctorInputForm = () => {
+const DoctorInputForm = ({
+  doctorData,
+  setDoctorData,
+  handleRegisterDoctor,
+}) => {
   return (
     <Box flex='1'>
       <Flex
@@ -42,6 +46,10 @@ const DoctorInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={doctorData.firstname}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, firstname: e.target.value })
+            }
           />
         </FormControl>
 
@@ -58,6 +66,10 @@ const DoctorInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={doctorData.lastname}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, lastname: e.target.value })
+            }
           />
         </FormControl>
       </Flex>
@@ -80,6 +92,10 @@ const DoctorInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={doctorData.email}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, email: e.target.value })
+            }
           />
         </FormControl>
 
@@ -96,6 +112,10 @@ const DoctorInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={doctorData.phone}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, phone: e.target.value })
+            }
           />
         </FormControl>
       </Flex>
@@ -118,6 +138,10 @@ const DoctorInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={doctorData.nic}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, nic: e.target.value })
+            }
           />
         </FormControl>
 
@@ -133,6 +157,10 @@ const DoctorInputForm = () => {
             _focusVisible={{
               borderBottomColor: '#3dacbe',
             }}
+            value={doctorData.dob}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, dob: e.target.value })
+            }
           />
         </FormControl>
       </Flex>
@@ -147,7 +175,12 @@ const DoctorInputForm = () => {
             Gender
           </FormLabel>
 
-          <Select>
+          <Select
+            value={doctorData.gender}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, gender: e.target.value })
+            }
+          >
             <option value=''>Select gender</option>
             <option value='male'>Male</option>
             <option value='female'>Female</option>
@@ -159,7 +192,12 @@ const DoctorInputForm = () => {
             Department
           </FormLabel>
 
-          <Select>
+          <Select
+            value={doctorData.doctorDepartment}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, doctorDepartment: e.target.value })
+            }
+          >
             <option value=''>Select department</option>
             {departments.map((department, index) => (
               <option value={department} key={index}>
@@ -182,6 +220,7 @@ const DoctorInputForm = () => {
           _hover={{
             bg: 'black',
           }}
+          onClick={handleRegisterDoctor}
         >
           Register new doctor
         </Button>

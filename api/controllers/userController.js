@@ -1,7 +1,6 @@
 const UserModel = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const { isEmail } = require('validator');
-const cloudinary = require('cloudinary');
 
 class UserController {
   getAllDoctors = async (req, res) => {
@@ -11,7 +10,7 @@ class UserController {
       if (!doctors.length) {
         return res.status(404).json({
           success: false,
-          message: 'No doctors found!',
+          error: 'No doctors found!',
         });
       }
 
@@ -24,7 +23,7 @@ class UserController {
       console.log(error);
       res.status(500).json({
         success: false,
-        message: 'Error while fetching doctors!',
+        error: 'Error while fetching doctors!',
       });
     }
   };
@@ -38,7 +37,7 @@ class UserController {
       if (!user) {
         return res.status(404).json({
           success: false,
-          message: 'User not found!',
+          error: 'User not found!',
         });
       }
 
@@ -76,7 +75,7 @@ class UserController {
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: 'All fields are required.',
+          error: 'All fields are required.',
         });
       }
 
@@ -84,7 +83,7 @@ class UserController {
       if (!isEmail(user.email)) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid email format',
+          error: 'Invalid email format',
         });
       }
 
@@ -92,7 +91,7 @@ class UserController {
       if (isNaN(new Date(user.dob).getTime())) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid date of birth',
+          error: 'Invalid date of birth',
         });
       }
 
@@ -102,7 +101,7 @@ class UserController {
       if (existingUser) {
         return res.status(409).json({
           success: false,
-          message: 'User already exists!',
+          error: 'User already exists!',
         });
       }
 
@@ -135,12 +134,18 @@ class UserController {
     try {
       const user = req.body;
 
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          error: 'Doctor avtar is required!',
+        });
+      }
+
       const requiredFields = [
         'firstname',
         'lastname',
         'email',
         'phone',
-        'password',
         'gender',
         'dob',
         'nic',
@@ -152,7 +157,7 @@ class UserController {
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: 'All fields are required.',
+          error: 'All fields are required.',
         });
       }
 
@@ -160,7 +165,7 @@ class UserController {
       if (!isEmail(user.email)) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid email format',
+          error: 'Invalid email format',
         });
       }
 
@@ -168,30 +173,7 @@ class UserController {
       if (isNaN(new Date(user.dob).getTime())) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid date of birth',
-        });
-      }
-
-      if (!req.files || Object.keys(req.files).length === 0) {
-        return res.status(400).json({
-          success: false,
-          message: 'Doctor avtar is required!',
-        });
-      }
-
-      const { docAvtar } = req.files;
-
-      const validFormats = [
-        'image/png',
-        'image/jpeg',
-        'image/jpg',
-        'image/webp',
-      ];
-
-      if (!validFormats.includes(docAvtar.mimetype)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid file format',
+          error: 'Invalid date of birth',
         });
       }
 
@@ -201,33 +183,19 @@ class UserController {
       if (existingUser) {
         return res.status(409).json({
           success: false,
-          message: 'Doctor already exists!',
+          error: 'Doctor already exists!',
         });
       }
 
       const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync(user.password, salt);
+      const hash = bcrypt.hashSync('random#1234', salt);
 
       user.password = hash;
 
-      const cloudinaryResponse = await cloudinary.uploader.upload(
-        docAvtar.tempFilePath
-      );
-
-      if (!cloudinaryResponse || cloudinaryResponse.error) {
-        return res.status(500).json({
-          success: false,
-          message: 'Something went wrong',
-        });
-      }
-
       const newUser = await UserModel.create({
         ...user,
+        doctorAvtar: req.file.filename,
         role: 'doctor',
-        doctorAvtar: {
-          public_id: cloudinaryResponse.public_id,
-          url: cloudinaryResponse.secure_url,
-        },
         isAdmin: false,
       });
 
@@ -266,7 +234,7 @@ class UserController {
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: 'All fields are required.',
+          error: 'All fields are required.',
         });
       }
 
@@ -274,7 +242,7 @@ class UserController {
       if (isNaN(new Date(objectToBeUpdated.dob).getTime())) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid date of birth',
+          error: 'Invalid date of birth',
         });
       }
 

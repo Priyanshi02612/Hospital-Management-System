@@ -39,4 +39,17 @@ export class UserService {
     const response = await axios.get(`${API_BASE_URL}/api/users/doctors/`);
     return response.data;
   }
+
+  static async addNewDoctor(formData) {
+    const response = await axios.post(
+      `${API_BASE_URL}/api/users/doctor/`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  }
 }

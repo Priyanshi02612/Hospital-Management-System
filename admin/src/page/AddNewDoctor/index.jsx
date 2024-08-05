@@ -6,21 +6,79 @@ import {
   Flex,
   Image,
   Input,
+  useToast,
 } from '@chakra-ui/react';
-import uploadeImage from '../../assets/docHolder.jpg';
+import uploadImage from '../../assets/docHolder.jpg';
 import DoctorInputForm from '../../components/DoctorInputFrom';
+import { UserService } from '../../service/user.service';
 
 const AddNewDoctor = () => {
   const [imagePreview, setImagePreview] = useState('');
+  const [docAvtar, setDocAvtar] = useState();
+  const toast = useToast();
+
+  const [doctorData, setDoctorData] = useState({
+    firstname: '',
+    lastname: '',
+    email: '',
+    phone: '',
+    gender: '',
+    dob: '',
+    nic: '',
+    doctorDepartment: '',
+  });
 
   const handleImagePreview = (e) => {
+    const file = e.target.files[0];
     const reader = new FileReader();
+    reader.readAsDataURL(file);
     reader.onload = () => {
       if (reader.readyState === 2) {
         setImagePreview(reader.result);
+        setDocAvtar(file);
       }
     };
-    reader.readAsDataURL(e.target.files[0]);
+  };
+
+  const handleRegisterDoctor = async () => {
+    try {
+      const formData = new FormData();
+
+      const fields = [
+        'firstname',
+        'lastname',
+        'email',
+        'phone',
+        'gender',
+        'dob',
+        'nic',
+        'doctorDepartment',
+      ];
+
+      fields.forEach((field) => {
+        formData.append(field, doctorData[field]);
+      });
+
+      if (docAvtar) {
+        formData.append('docAvtar', docAvtar);
+      }
+
+      const response = await UserService.addNewDoctor(formData);
+
+      toast({
+        title: response.message,
+        status: 'success',
+        duration: 2000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: error.response.data.error,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
   };
 
   return (
@@ -55,7 +113,7 @@ const AddNewDoctor = () => {
         >
           <Flex flexDir='column' gap='20px' alignItems='center'>
             <Image
-              src={imagePreview ? imagePreview : uploadeImage}
+              src={imagePreview ? imagePreview : uploadImage}
               w={{ base: '200px', xl: '400px' }}
               h={{ base: '200px', xl: '400px' }}
             />
@@ -63,13 +121,19 @@ const AddNewDoctor = () => {
             <Input
               type='file'
               w='224px'
+              id='docAvtar'
+              name='docAvtar'
               border='0'
               cursor='pointer'
               onChange={(e) => handleImagePreview(e)}
             />
           </Flex>
 
-          <DoctorInputForm />
+          <DoctorInputForm
+            doctorData={doctorData}
+            setDoctorData={setDoctorData}
+            handleRegisterDoctor={handleRegisterDoctor}
+          />
         </CardBody>
       </Card>
     </Flex>

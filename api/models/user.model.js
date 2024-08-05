@@ -21,8 +21,7 @@ const UserSchema = new mongoose.Schema({
   },
   doctorDepartment: { type: String },
   doctorAvtar: {
-    public_id: String,
-    url: String,
+    type: String,
   },
   isAdmin: { type: Boolean, default: false },
   reference: { type: String },
