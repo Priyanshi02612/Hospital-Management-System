@@ -2,18 +2,17 @@ import axios from 'axios';
 import { API_BASE_URL } from '../config';
 
 export class UserService {
-  static async getUserDetails(userId, token) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/users/patient/${userId}`,
-      { token }
+  static async getUserDetails(userId) {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/users/patient/${userId}`
     );
     return response.data;
   }
 
-  static async updateUser(userId, token, accountData) {
+  static async updateUser(userId, accountData) {
     const response = await axios.put(
       `${API_BASE_URL}/api/users/patient/${userId}`,
-      { token, accountData }
+      { accountData }
     );
     return response.data;
   }

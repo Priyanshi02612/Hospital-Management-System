@@ -8,12 +8,9 @@ export class MessageService {
   }
 
   static async sendMessage(messageData) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/messages/send-message`,
-      {
-        data: messageData,
-      }
-    );
+    const response = await axios.post(`${API_BASE_URL}/api/messages/`, {
+      data: messageData,
+    });
     return response.data;
   }
 }

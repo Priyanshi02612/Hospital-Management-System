@@ -11,7 +11,7 @@ import noData from '../../assets/no-data.png';
 
 const Dashboard = () => {
   const isTabletSize = window.innerWidth <= 768;
-  const { user, token } = useContext(AuthContext);
+  const { user } = useContext(AuthContext);
   const [appointments, setAppointments] = useState([]);
   const [fetchingAppointments, setFetchingAppointments] = useState(false);
   const [status, setStatus] = useState('');
@@ -23,7 +23,7 @@ const Dashboard = () => {
       try {
         setFetchingAppointments(true);
 
-        const response = await UserService.getAllAppointments(token);
+        const response = await UserService.getAllAppointments();
         setAppointments(response.data);
       } catch (error) {
         console.error(error);
@@ -49,7 +49,6 @@ const Dashboard = () => {
 
     try {
       const response = await UserService.updateStatus(
-        token,
         status,
         appointmentId
       );

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Card,
@@ -18,14 +18,12 @@ import {
 } from '@chakra-ui/react';
 import userImage from '../../assets/user_avatar.png';
 import { UserService } from '../../service/user.service';
-import { AuthContext } from '../../context/AuthContext';
 import noData from '../../assets/No_Messages.png';
 
 const Messages = () => {
   const [messages, setMessages] = useState([]);
   const [fetchingMessages, setFetchingMessages] = useState(false);
 
-  const { token } = useContext(AuthContext);
   const toast = useToast();
 
   useEffect(() => {
@@ -33,7 +31,7 @@ const Messages = () => {
       try {
         setFetchingMessages(true);
 
-        const response = await UserService.getAllMessages(token);
+        const response = await UserService.getAllMessages();
         setMessages(response.messages);
       } catch (error) {
         toast({

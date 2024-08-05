@@ -21,7 +21,7 @@ import { useNavigate } from 'react-router';
 import { UserService } from '../../services/user.service';
 
 const MyAccount = () => {
-  const { user, handleLogoutUser, userId, token } = useContext(AuthContext);
+  const { user, handleLogoutUser, userId } = useContext(AuthContext);
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -65,7 +65,7 @@ const MyAccount = () => {
     try {
       setUpdatingUser(true);
 
-      const response = await UserService.updateUser(userId, token, accountData);
+      const response = await UserService.updateUser(userId, accountData);
 
       if (response.success === true) {
         toast({

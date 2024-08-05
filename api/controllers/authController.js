@@ -139,7 +139,7 @@ class AuthController {
       const token = jwt.sign(
         {
           id: existingUser._id,
-          isAdmin: existingUser.isAdmin,
+          role: existingUser.role,
         },
         process.env.JWT_SECRET_KEY,
         {
@@ -147,7 +147,7 @@ class AuthController {
         }
       );
 
-      const { password, isAdmin, ...otherDetails } = existingUser._doc;
+      const { password, role, ...otherDetails } = existingUser._doc;
 
       res.status(200).json({
         success: true,
@@ -181,7 +181,7 @@ class AuthController {
         const token = jwt.sign(
           {
             id: existingUser._id,
-            isAdmin: existingUser.isAdmin,
+            role: existingUser.role,
           },
           process.env.JWT_SECRET_KEY,
           {
@@ -189,7 +189,7 @@ class AuthController {
           }
         );
 
-        const { password, isAdmin, ...otherDetails } = existingUser._doc;
+        const { password, role, ...otherDetails } = existingUser._doc;
 
         return res.status(200).json({
           success: true,
@@ -210,7 +210,7 @@ class AuthController {
       const token = jwt.sign(
         {
           id: newUser._id,
-          isAdmin: newUser.isAdmin,
+          role: newUser.role,
         },
         process.env.JWT_SECRET_KEY,
         {
@@ -218,7 +218,7 @@ class AuthController {
         }
       );
 
-      const { password, isAdmin, ...otherDetails } = newUser._doc;
+      const { password, role, ...otherDetails } = newUser._doc;
 
       res.status(200).json({
         success: true,

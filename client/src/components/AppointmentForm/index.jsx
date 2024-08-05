@@ -106,7 +106,6 @@ const AppointmentForm = () => {
 
       const response = await AppointmentService.postAppointment(
         appointmentData,
-        token
       );
 
       if (response.success === true) {

@@ -25,7 +25,6 @@ const UserSchema = new mongoose.Schema({
     url: String,
     type: Object,
   },
-  isAdmin: { type: Boolean, default: false },
   reference: { type: String },
 });
 
