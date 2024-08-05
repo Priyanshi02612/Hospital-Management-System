@@ -39,7 +39,6 @@ class messageController {
       return res.status(501).json({
         success: false,
         message: 'Error while sending message!',
-        newMessage,
       });
     }
   };
@@ -56,7 +55,6 @@ class messageController {
       return res.status(501).json({
         success: false,
         message: 'Error while fetching messages!',
-        newMessage,
       });
     }
   };
