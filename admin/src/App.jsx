@@ -10,18 +10,21 @@ import {
   Messages,
 } from './page';
 import AuthProvider from './context/AuthContext';
+import PrivateRoute from './PrivateRoute';
 
 const App = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route element={<AppLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path='/doctor/new' element={<AddNewDoctor />} />
-            <Route path='/admin/new' element={<AddNewAdmin />} />
-            <Route path='/messages' element={<Messages />} />
-            <Route path='/doctors' element={<Doctors />} />
+          <Route element={<PrivateRoute />}>
+            <Route element={<AppLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path='/doctor/new' element={<AddNewDoctor />} />
+              <Route path='/admin/new' element={<AddNewAdmin />} />
+              <Route path='/messages' element={<Messages />} />
+              <Route path='/doctors' element={<Doctors />} />
+            </Route>
           </Route>
           <Route path='/login' element={<Login />} />
         </Routes>
