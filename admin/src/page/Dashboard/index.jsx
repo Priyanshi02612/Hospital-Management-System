@@ -150,27 +150,19 @@ const Dashboard = () => {
       </Flex>
 
       {fetchingAppointments ? (
-        <Flex h='60%' alignItems='center' justifyContent='center'>
+        <Flex
+          h='60%'
+          alignItems='center'
+          justifyContent='center'
+          display={{ base: 'none', md: 'flex' }}
+        >
           <Spinner
             size='lg'
             borderBottomColor='#205ca6'
             borderLeftColor='#205ca6'
           />
         </Flex>
-      ) : appointments?.length === 0 ? (
-        <Flex
-          alignItems='center'
-          justifyContent='center'
-          h='60%'
-          flexDir='column'
-        >
-          <Image src={noData} />
-
-          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
-            No Appointments found!
-          </Text>
-        </Flex>
-      ) : (
+      ) : appointments ? (
         <Box
           mt='20px'
           bg='#ffffff'
@@ -195,7 +187,20 @@ const Dashboard = () => {
             />
           )}
         </Box>
-      )}
+      ) : appointments?.length === 0 ? (
+        <Flex
+          alignItems='center'
+          justifyContent='center'
+          h='60%'
+          flexDir='column'
+        >
+          <Image src={noData} />
+
+          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
+            No Appointments found!
+          </Text>
+        </Flex>
+      ) : null}
     </Box>
   );
 };

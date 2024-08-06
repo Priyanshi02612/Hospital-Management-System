@@ -15,6 +15,13 @@ const AdminInputForm = ({
   handleRegisterAdmin,
   addingAdmin,
 }) => {
+
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      handleRegisterAdmin();
+    }
+  };
+
   return (
     <Box>
       <Flex
@@ -39,6 +46,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, firstname: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
 
@@ -59,6 +67,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, lastname: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
@@ -85,6 +94,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, email: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
 
@@ -105,6 +115,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, phone: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
@@ -131,6 +142,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, nic: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
 
@@ -150,6 +162,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, dob: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
@@ -173,6 +186,7 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, gender: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           >
             <option value=''>Select gender</option>
             <option value='male'>Male</option>
@@ -197,11 +211,12 @@ const AdminInputForm = ({
             onChange={(e) =>
               setAdminData({ ...adminData, password: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
 
-      <Box textAlign='end' mt='64px'>
+      <Box textAlign={{ base: 'center', md: 'end' }} mt='64px'>
         <Button
           borderRadius='20px'
           border='none'
@@ -214,6 +229,7 @@ const AdminInputForm = ({
             bg: 'black',
           }}
           isLoading={addingAdmin}
+          onKeyDown={(event) => handleKeyPress(event)}
           onClick={handleRegisterAdmin}
         >
           Add admin

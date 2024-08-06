@@ -99,11 +99,7 @@ const AddNewDoctor = () => {
   };
 
   return (
-    <Flex
-      p={{ base: '20px 20px 44px', md: '56px' }}
-      h={{ base: `calc(${window.innerHeight}px - 84px)`, md: '100%' }}
-      overflow='auto'
-    >
+    <Flex p={{ base: '20px 20px 0px', md: '56px' }} h='100%' overflow='auto'>
       <Card
         flex='1'
         boxShadow='lg'

@@ -56,8 +56,8 @@ const AddNewAdmin = () => {
 
   return (
     <Flex
-      p={{ base: '20px 20px 44px', md: '56px' }}
-      h={{ base: `calc(${window.innerHeight}px - 84px)`, md: '100%' }}
+      p={{ base: '20px 20px 0px', md: '56px' }}
+      h='100%'
       alignItems='center'
       justifyContent='center'
       overflow='auto'

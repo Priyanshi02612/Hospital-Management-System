@@ -27,6 +27,11 @@ const DoctorInputForm = ({
   handleRegisterDoctor,
   addingDoctor,
 }) => {
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      handleRegisterDoctor();
+    }
+  };
   return (
     <Box flex='1'>
       <Flex
@@ -51,6 +56,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, firstname: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
 
@@ -71,6 +77,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, lastname: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
@@ -97,6 +104,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, email: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
 
@@ -117,6 +125,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, phone: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
@@ -143,6 +152,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, nic: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
 
@@ -162,6 +172,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, dob: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           />
         </FormControl>
       </Flex>
@@ -181,6 +192,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, gender: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           >
             <option value=''>Select gender</option>
             <option value='male'>Male</option>
@@ -198,6 +210,7 @@ const DoctorInputForm = ({
             onChange={(e) =>
               setDoctorData({ ...doctorData, doctorDepartment: e.target.value })
             }
+            onKeyDown={(event) => handleKeyPress(event)}
           >
             <option value=''>Select department</option>
             {departments.map((department, index) => (
@@ -209,7 +222,7 @@ const DoctorInputForm = ({
         </FormControl>
       </Flex>
 
-      <Box textAlign='end' mt='64px'>
+      <Box textAlign={{ base: 'center', md: 'end' }} mt='64px'>
         <Button
           borderRadius='20px'
           border='none'
@@ -223,6 +236,7 @@ const DoctorInputForm = ({
           }}
           isLoading={addingDoctor}
           onClick={handleRegisterDoctor}
+          onKeyDown={(event) => handleKeyPress(event)}
         >
           Register new doctor
         </Button>

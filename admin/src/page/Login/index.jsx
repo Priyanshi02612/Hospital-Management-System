@@ -65,13 +65,19 @@ const Login = () => {
       }
     } catch (error) {
       toast({
-        title: error.response.data.message,
+        title: error.response.data.error,
         status: 'error',
         duration: 2000,
         isClosable: true,
       });
     } finally {
       setLoginingUser(false);
+    }
+  };
+
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      handleSignIn();
     }
   };
 
@@ -89,7 +95,7 @@ const Login = () => {
         alignItems='center'
       >
         <Card
-          w={{ base: '334px', md: 'fit-content', '2xl': '800px' }}
+          w={{ base: '334px', md: 'fit-content', lg: '620px', xl: '800px' }}
           height={{
             base: '540px',
             md: 'auto',
@@ -131,6 +137,7 @@ const Login = () => {
                 onChange={(e) =>
                   setLoginData({ ...loginData, email: e.target.value })
                 }
+                onKeyDown={(event) => handleKeyPress(event)}
               />
             </FormControl>
 
@@ -152,6 +159,7 @@ const Login = () => {
                   onChange={(e) =>
                     setLoginData({ ...loginData, password: e.target.value })
                   }
+                  onKeyDown={(event) => handleKeyPress(event)}
                 />
 
                 <InputRightElement width='4.5rem'>
@@ -195,6 +203,7 @@ const Login = () => {
                 onChange={(e) =>
                   setLoginData({ ...loginData, reference: e.target.value })
                 }
+                onKeyDown={(event) => handleKeyPress(event)}
               />
             </FormControl>
 
@@ -224,6 +233,7 @@ const Login = () => {
                 }}
                 isLoading={loginingUser}
                 onClick={handleSignIn}
+                onKeyDown={(event) => handleKeyPress(event)}
               >
                 Sign in
               </Button>

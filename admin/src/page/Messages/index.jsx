@@ -65,22 +65,9 @@ const Messages = () => {
             borderLeftColor='#205ca6'
           />
         </Flex>
-      ) : messages?.length === 0 ? (
-        <Flex
-          alignItems='center'
-          justifyContent='center'
-          h='90%'
-          flexDir='column'
-        >
-          <Image src={noData} />
-
-          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
-            No Messages found!
-          </Text>
-        </Flex>
-      ) : (
+      ) : messages ? (
         <SimpleGrid mt='20px' columns={{ base: '1', xl: '2' }} spacing='4'>
-          {messages?.map((message, index) => (
+          {messages.map((message, index) => (
             <Card flex='1' key={index}>
               <CardBody>
                 <Flex justifyContent='space-between' alignItems='center'>
@@ -137,7 +124,20 @@ const Messages = () => {
             </Card>
           ))}
         </SimpleGrid>
-      )}
+      ) : messages?.length === 0 ? (
+        <Flex
+          alignItems='center'
+          justifyContent='center'
+          h='90%'
+          flexDir='column'
+        >
+          <Image src={noData} />
+
+          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
+            No Messages found!
+          </Text>
+        </Flex>
+      ) : null}
     </Box>
   );
 };

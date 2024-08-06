@@ -19,7 +19,6 @@ import {
 import '../../index.css';
 import { UserService } from '../../service/user.service';
 import noData from '../../assets/no_doctors.png';
-import { API_BASE_URL } from '../../config';
 import moment from 'moment';
 
 const Doctors = () => {
@@ -65,20 +64,7 @@ const Doctors = () => {
             borderLeftColor='#205ca6'
           />
         </Flex>
-      ) : doctors?.length === 0 ? (
-        <Flex
-          alignItems='center'
-          justifyContent='center'
-          h='90%'
-          flexDir='column'
-        >
-          <Image src={noData} w='99px' />
-
-          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
-            No Doctors found!
-          </Text>
-        </Flex>
-      ) : (
+      ) : doctors ? (
         <SimpleGrid
           mt='20px'
           columns={{ base: '1', md: '2', lg: '3', xl: '4', '2xl': '5' }}
@@ -163,7 +149,20 @@ const Doctors = () => {
             </Card>
           ))}
         </SimpleGrid>
-      )}
+      ) : doctors?.length === 0 ? (
+        <Flex
+          alignItems='center'
+          justifyContent='center'
+          h='90%'
+          flexDir='column'
+        >
+          <Image src={noData} w='99px' />
+
+          <Text fontSize='24px' color='#205ca6' fontWeight='600'>
+            No Doctors found!
+          </Text>
+        </Flex>
+      ) : null}
     </Box>
   );
 };
