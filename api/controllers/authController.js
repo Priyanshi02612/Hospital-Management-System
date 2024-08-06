@@ -24,7 +24,7 @@ class AuthController {
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: 'All fields are required.',
+          error: 'All fields are required.',
         });
       }
 
@@ -32,7 +32,7 @@ class AuthController {
       if (!isEmail(user.email)) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid email format',
+          error: 'Invalid email format',
         });
       }
 
@@ -40,7 +40,7 @@ class AuthController {
       if (isNaN(new Date(user.dob).getTime())) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid date of birth',
+          error: 'Invalid date of birth',
         });
       }
 
@@ -50,7 +50,7 @@ class AuthController {
       if (existingUser) {
         return res.status(409).json({
           success: false,
-          message: 'User already exists!',
+          error: 'User already exists!',
         });
       }
 
@@ -86,7 +86,7 @@ class AuthController {
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: 'All fields are required.',
+          error: 'All fields are required.',
         });
       }
 
@@ -94,14 +94,14 @@ class AuthController {
       if (!isEmail(user.email)) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid email format',
+          error: 'Invalid email format',
         });
       }
 
       if (user.reference === '') {
         return res.status(401).json({
           success: false,
-          message: 'Reference code is required.',
+          error: 'Reference code is required.',
         });
       }
 
@@ -113,14 +113,14 @@ class AuthController {
       if (!existingUser) {
         return res.status(400).json({
           success: false,
-          message: 'User with this email does not exist.',
+          error: 'User with this email does not exist.',
         });
       }
 
       if (existingUser.reference !== user.reference) {
         return res.status(401).json({
           success: false,
-          message: 'Reference code is invalid.',
+          error: 'Reference code is invalid.',
         });
       }
 
@@ -132,7 +132,7 @@ class AuthController {
       if (!isPassword || user.email !== existingUser.email) {
         return res.status(400).json({
           success: false,
-          message: 'Incorrect credentials.',
+          error: 'Incorrect credentials.',
         });
       }
 
@@ -159,7 +159,7 @@ class AuthController {
       console.log(error);
       res.status(500).json({
         success: false,
-        message: 'Error while logining user!',
+        error: 'Error while logining user!',
       });
     }
   };
@@ -172,6 +172,16 @@ class AuthController {
       const existingUser = await UserModel.findOne({
         email: user.email,
       });
+
+      if (
+        existingUser.role === 'subadmin' ||
+        existingUser.role === 'mainadmin'
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: 'Admin cannot login via google.',
+        });
+      }
 
       const salt = bcrypt.genSaltSync(10);
       const hash = bcrypt.hashSync('random@123', salt);
