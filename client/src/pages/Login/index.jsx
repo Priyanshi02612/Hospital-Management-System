@@ -38,6 +38,7 @@ const Login = () => {
   const [reEnteredPassword, setReEnteredPassword] = useState('');
 
   const [loginingUser, setLoginingUser] = useState(false);
+  const [logining, setLogining] = useState(false);
   const toast = useToast();
 
   const { setUserId } = useContext(AuthContext);
@@ -71,7 +72,7 @@ const Login = () => {
       }
     } catch (error) {
       toast({
-        title: error.response.data.message,
+        title: error.response.data.error,
         status: 'error',
         duration: 2000,
         isClosable: true,
@@ -84,7 +85,7 @@ const Login = () => {
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (res) => {
       try {
-        setLoginingUser(true);
+        setLogining(true);
         const response = await axios.get(
           'https://www.googleapis.com/oauth2/v3/userinfo',
           {
@@ -109,19 +110,25 @@ const Login = () => {
         navigate('/');
       } catch (error) {
         toast({
-          title: error.response.data.message,
+          title: error.response.data.error,
           status: 'error',
           duration: 2000,
           isClosable: true,
         });
       } finally {
-        setLoginingUser(false);
+        setLogining(false);
       }
     },
     onError: (err) => {
       console.log(err);
     },
   });
+
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      handleSignIn();
+    }
+  };
 
   return (
     <Flex h='100vh' overflow='hidden'>
@@ -241,6 +248,7 @@ const Login = () => {
                 onChange={(e) =>
                   setLoginData({ ...loginData, email: e.target.value })
                 }
+                onKeyDown={(event) => handleKeyPress(event)}
               />
             </FormControl>
 
@@ -262,6 +270,7 @@ const Login = () => {
                   onChange={(e) =>
                     setLoginData({ ...loginData, password: e.target.value })
                   }
+                  onKeyDown={(event) => handleKeyPress(event)}
                 />
 
                 <InputRightElement width='4.5rem'>
@@ -292,6 +301,7 @@ const Login = () => {
                   }}
                   value={reEnteredPassword}
                   onChange={(e) => setReEnteredPassword(e.target.value)}
+                  onKeyDown={(event) => handleKeyPress(event)}
                 />
 
                 <InputRightElement width='4.5rem'>
@@ -332,6 +342,7 @@ const Login = () => {
                 }}
                 isLoading={loginingUser}
                 onClick={handleSignIn}
+                onKeyDown={(event) => handleKeyPress(event)}
               >
                 Sign in
               </Button>
@@ -348,7 +359,7 @@ const Login = () => {
                 letterSpacing='2px'
                 gap='4px'
                 alignItems='center'
-                isLoading={loginingUser}
+                isLoading={logining}
                 onClick={handleGoogleLogin}
               >
                 <Icon as={FcGoogle} />

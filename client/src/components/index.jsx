@@ -4,6 +4,7 @@ import Biography from './Biography';
 import Departments from './Departments';
 import Footer from './Footer';
 import Hero from './Hero';
+import LoginModal from './LoginModal';
 import MessageForm from './MessageForm';
 import Navbar from './Navbar';
 
@@ -16,4 +17,5 @@ export {
   AppLayout,
   Footer,
   AppointmentForm,
+  LoginModal,
 };

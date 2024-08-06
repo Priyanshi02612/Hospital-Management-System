@@ -9,6 +9,7 @@ import {
   Input,
   Select,
   Textarea,
+  useDisclosure,
   useToast,
 } from '@chakra-ui/react';
 import React, { useContext, useEffect, useState } from 'react';
@@ -16,7 +17,7 @@ import appointmentImage from '../../assets/services.png';
 import { AppointmentService } from '../../services/appointment.service';
 import { AuthContext } from '../../context/AuthContext';
 import { UserService } from '../../services/user.service';
-import { useNavigate } from 'react-router';
+import LoginModal from '../LoginModal';
 
 const departments = [
   'pediatrics',
@@ -32,7 +33,6 @@ const departments = [
 
 const AppointmentForm = () => {
   const { user, token } = useContext(AuthContext);
-  const navigate = useNavigate();
 
   const [appointmentData, setAppointmentData] = useState({
     firstname: '',
@@ -70,6 +70,8 @@ const AppointmentForm = () => {
   const toast = useToast();
   const [doctors, setDoctors] = useState([]);
 
+  const { onOpen, isOpen, onClose } = useDisclosure();
+
   useEffect(() => {
     const fetchAllDoctors = async () => {
       try {
@@ -89,6 +91,12 @@ const AppointmentForm = () => {
   }, []);
 
   const handleGetAppointment = async () => {
+    if (!token) {
+      setGettingAppointment(true);
+      onOpen();
+      return;
+    }
+
     const appointmentDate = new Date(appointmentData.appointmentDate);
     const now = new Date();
 
@@ -105,7 +113,7 @@ const AppointmentForm = () => {
       setGettingAppointment(true);
 
       const response = await AppointmentService.postAppointment(
-        appointmentData,
+        appointmentData
       );
 
       if (response.success === true) {
@@ -141,10 +149,6 @@ const AppointmentForm = () => {
       });
     } finally {
       setGettingAppointment(false);
-    }
-
-    if (!token) {
-      navigate('/login');
     }
   };
 
@@ -450,6 +454,12 @@ const AppointmentForm = () => {
           </Button>
         </Box>
       </Box>
+
+      <LoginModal
+        isOpen={isOpen}
+        onClose={onClose}
+        setGettingAppointment={setGettingAppointment}
+      />
     </Flex>
   );
 };
