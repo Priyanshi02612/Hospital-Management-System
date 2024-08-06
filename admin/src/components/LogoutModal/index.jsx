@@ -9,20 +9,23 @@ import {
   Button,
   useDisclosure,
 } from '@chakra-ui/react';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { RiLogoutBoxFill } from 'react-icons/ri';
-import { useNavigate } from 'react-router';
+import { AuthContext } from '../../context/AuthContext';
 
 const LogoutModal = ({ isModalOpen, setIsModalOpen }) => {
   const { onClose } = useDisclosure();
   const [loggingOutUser, setLoggingOutUser] = useState(false);
-  const navigate = useNavigate();
+  const { setUserId } = useContext(AuthContext);
 
   const handleLogOutUser = () => {
     setLoggingOutUser(true);
 
     setTimeout(() => {
-      navigate('/login');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('token');
+      setUserId(null);
+
       setLoggingOutUser(false);
     }, [2000]);
   };
@@ -30,6 +33,7 @@ const LogoutModal = ({ isModalOpen, setIsModalOpen }) => {
   return (
     <Modal isOpen={isModalOpen} onClose={onClose} isCentered>
       <ModalOverlay />
+
       <ModalContent bg='transparent !important' boxShadow='none'>
         <ModalBody
           className='arsenal-sc'
