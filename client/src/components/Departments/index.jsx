@@ -1,5 +1,5 @@
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import React from 'react';
+import React, { useContext, useState } from 'react';
 import Carousel from 'react-multi-carousel';
 import 'react-multi-carousel/lib/styles.css';
 import pediaImage from '../../assets/departments/pedia.jpg';
@@ -11,6 +11,8 @@ import neuroImage from '../../assets/departments/neuro.jpg';
 import therapyImage from '../../assets/departments/therapy.jpg';
 import dermaImage from '../../assets/departments/derma.jpg';
 import entImage from '../../assets/departments/ent.jpg';
+import { useNavigate } from 'react-router-dom';
+import { UserContext } from '../../context/UserContext';
 
 const departmentImages = [
   {
@@ -78,7 +80,18 @@ const Departments = () => {
       items: 1,
     },
   };
-  
+
+  const { fetchDoctors } = useContext(UserContext);
+  const navigate = useNavigate();
+
+  const handleDepartmentClick = (departmentName) => {
+    navigate('/featured-doctors', {
+      state: departmentName.toLowerCase(),
+    });
+
+    fetchDoctors(departmentName.toLowerCase());
+  };
+
   return (
     <Box>
       <Text
@@ -106,6 +119,8 @@ const Departments = () => {
             key={index}
             gap='20px'
             position='relative'
+            cursor='pointer'
+            onClick={() => handleDepartmentClick(department.name)}
           >
             <Image
               src={department.imageUrl}

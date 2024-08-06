@@ -340,6 +340,33 @@ class UserController {
       });
     }
   };
+
+  getDoctorsByDepartment = async (req, res) => {
+    try {
+      const department = req.query.department;
+
+      const doctors = await UserModel.find({ doctorDepartment: department });
+
+      if (!doctors.length) {
+        return res.status(404).json({
+          success: false,
+          error: 'No doctors found!',
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        data: doctors,
+        message: 'Doctors fetched successfully!',
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        success: false,
+        error: 'Error while fetching doctors!',
+      });
+    }
+  };
 }
 
 module.exports = new UserController();

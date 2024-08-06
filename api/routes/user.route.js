@@ -9,5 +9,6 @@ router.get('/admin/:id',  userController.getUserDetails);
 router.post('/admin/',  userController.addAdmin);
 router.post('/doctor/', userController.addNewDoctor);
 router.put('/patient/:id', userController.updateUser);
+router.post('/doctors',userController.getDoctorsByDepartment)
 
 module.exports = router;

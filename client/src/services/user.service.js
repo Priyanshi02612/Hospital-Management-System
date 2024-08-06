@@ -21,4 +21,11 @@ export class UserService {
     const response = await axios.get(`${API_BASE_URL}/api/users/doctors`);
     return response.data;
   }
+
+  static async getDoctorsByDepartment(department) {
+    const response = await axios.post(
+      `${API_BASE_URL}/api/users/doctors?department=${department}`
+    );
+    return response.data;
+  }
 }
