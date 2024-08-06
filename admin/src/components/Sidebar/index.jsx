@@ -103,13 +103,9 @@ const Sidebar = () => {
         <Flex
           display={{ base: 'none', xl: 'flex' }}
           flexDir='column'
-          h='100%'
           justifyContent='center'
-          color='white'
-          p='12px'
           gap='20px'
-          bg='transparent'
-          w='fit-content'
+          h='100%'
         >
           {navItems.map((item, index) => (
             <Flex
