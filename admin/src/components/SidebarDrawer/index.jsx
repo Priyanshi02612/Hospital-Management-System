@@ -8,10 +8,11 @@ import {
   Icon,
   Text,
 } from '@chakra-ui/react';
-import React from 'react';
+import React, { useContext, useState } from 'react';
 import { RiLogoutBoxFill } from 'react-icons/ri';
-import { useNavigate } from 'react-router';
 import '../../index.css';
+import { AuthContext } from '../../context/AuthContext';
+import LogoutModal from '../LogoutModal';
 
 const SidebarDrawer = ({
   isOpen,
@@ -20,7 +21,8 @@ const SidebarDrawer = ({
   handleTabChange,
   activePage,
 }) => {
-  const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <Drawer isOpen={isOpen} placement='left' onClose={onClose}>
@@ -45,6 +47,11 @@ const SidebarDrawer = ({
                 alignItems='center'
                 justifyContent='center'
                 p='12px'
+                display={
+                  user?.role === 'subadmin' && item.text === 'admin'
+                    ? 'none'
+                    : 'flex'
+                }
                 bg={activePage === item.text ? '#e5e5e5' : 'transparent'}
                 borderRadius='8px'
                 cursor='pointer'
@@ -67,7 +74,7 @@ const SidebarDrawer = ({
               bg='transparent'
               borderRadius='8px'
               cursor='pointer'
-              onClick={() => navigate('/login')}
+              onClick={() => setIsModalOpen(true)}
             >
               <Icon as={RiLogoutBoxFill} w='50px' h='50px' color='white' />
 
@@ -76,6 +83,11 @@ const SidebarDrawer = ({
               </Text>
             </Flex>
           </Flex>
+
+          <LogoutModal
+            isModalOpen={isModalOpen}
+            setIsModalOpen={setIsModalOpen}
+          />
         </DrawerBody>
       </DrawerContent>
     </Drawer>

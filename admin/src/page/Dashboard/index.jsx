@@ -48,10 +48,7 @@ const Dashboard = () => {
     setStatus(status);
 
     try {
-      const response = await UserService.updateStatus(
-        status,
-        appointmentId
-      );
+      const response = await UserService.updateStatus(status, appointmentId);
       toast({
         title: response.message,
         status: 'success',
