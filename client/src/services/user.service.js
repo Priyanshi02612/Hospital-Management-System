@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../config';
 export class UserService {
   static async getUserDetails(userId) {
     const response = await axios.get(
-      `${API_BASE_URL}/api/users/patient/${userId}`
+      `${API_BASE_URL}/api/users/${userId}`
     );
     return response.data;
   }

@@ -19,7 +19,7 @@ export class UserService {
 
   static async getUserDetails(userId) {
     const response = await axios.get(
-      `${API_BASE_URL}/api/users/admin/${userId}`
+      `${API_BASE_URL}/api/users/${userId}`
     );
     return response.data;
   }

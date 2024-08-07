@@ -23,7 +23,7 @@ const AuthProvider = ({ children }) => {
     const fetchUserDetails = async () => {
       if (userId && token) {
         try {
-          const response = await UserService.getUserDetails(userId, token);
+          const response = await UserService.getUserDetails(userId);
           setUser(response.data);
         } catch (error) {
           console.error('Failed to fetch user details', error);
