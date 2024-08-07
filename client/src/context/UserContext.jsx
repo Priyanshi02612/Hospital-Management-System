@@ -5,21 +5,44 @@ export const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
   const [doctors, setDoctors] = useState([]);
+  const [department, setDepartment] = useState(
+    localStorage.getItem('department') || ''
+  );
+  const [gender, setGender] = useState(localStorage.getItem('gender') || '');
+  const [fetchingDoctors, setFetchingDoctors] = useState(false);
 
-  const fetchDoctors = async (department) => {
-    try {
-      const response = await UserService.getDoctorsByDepartment(department);
-      setDoctors(response.data);
-    } catch (error) {
-      console.log(error);
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        setFetchingDoctors(true);
+        const response = await UserService.getDoctorsByDepartment(
+          department,
+          gender
+        );
+        setDoctors(response.data);
+      } catch (error) {
+        setDoctors();
+      } finally {
+        setTimeout(() => {
+          setFetchingDoctors(false);
+        }, [500]);
+      }
+    };
+
+    if (department || gender) {
+      fetchDoctors();
     }
-  };
+  }, [department, gender]);
 
   return (
     <UserContext.Provider
       value={{
         doctors,
-        fetchDoctors,
+        department,
+        setDepartment,
+        gender,
+        setGender,
+        fetchingDoctors,
       }}
     >
       {children}

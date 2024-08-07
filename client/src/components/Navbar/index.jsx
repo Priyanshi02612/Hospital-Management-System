@@ -14,14 +14,12 @@ import {
   DrawerBody,
   VStack,
   Box,
-  Select,
 } from '@chakra-ui/react';
 import logo from '../../assets/logo.png';
 import { useLocation, useNavigate } from 'react-router';
 import { TfiMenu } from 'react-icons/tfi';
 import { AuthContext } from '../../context/AuthContext';
 import { FaUserLarge } from 'react-icons/fa6';
-import { UserContext } from '../../context/UserContext';
 
 const navItems = [
   {
@@ -38,29 +36,14 @@ const navItems = [
   },
 ];
 
-const departments = [
-  'pediatrics',
-  'orthopedics',
-  'cardiology',
-  'neurology',
-  'oncology',
-  'radiology',
-  'physical Therapy',
-  'dermatology',
-  'ent',
-];
-
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { userId, handleLogoutUser, user } = useContext(AuthContext);
-  const { fetchDoctors } = useContext(UserContext);
 
   let defaultTab = '/home';
-  if (location.pathname.includes('featured')) {
-    defaultTab = 'Search';
-  } else if (location.pathname.includes('about')) {
+  if (location.pathname.includes('about')) {
     defaultTab = 'About Us';
   } else if (location.pathname.includes('appointment')) {
     defaultTab = 'Appointment';
@@ -70,10 +53,6 @@ const Navbar = () => {
   const [activePage, setActivePage] = useState(defaultTab);
 
   useEffect(() => {
-    if (location.pathname.includes('featured')) {
-      return setActivePage('Search');
-    }
-
     if (location.pathname.includes('about')) {
       return setActivePage('About Us');
     }
@@ -92,6 +71,8 @@ const Navbar = () => {
   const handleTabChange = (tab, name) => {
     navigate(tab);
     setActivePage(name);
+    localStorage.removeItem('department');
+    localStorage.removeItem('gender');
   };
 
   return (
@@ -99,7 +80,7 @@ const Navbar = () => {
       bg='#cccccc'
       alignItems='center'
       justifyContent='space-between'
-      p={{ base: '8px 32px', md: '16px 100px' }}
+      p={{ base: '8px 32px', md: '16px 40px', xl: '16px 100px' }}
       position='sticky'
       top='0'
       zIndex='1'
@@ -111,7 +92,10 @@ const Navbar = () => {
         onClick={() => navigate('/')}
       />
 
-      <HStack spacing='12' display={{ base: 'none', lg: 'flex' }}>
+      <HStack
+        spacing={{ base: '6', xl: '12' }}
+        display={{ base: 'none', lg: 'flex' }}
+      >
         {navItems.map((item, index) => (
           <Text
             key={index}
@@ -128,27 +112,16 @@ const Navbar = () => {
             {item.name}
           </Text>
         ))}
-
-        <Select
-          disabled={location.pathname !== '/featured-doctors'}
-          border='2px solid'
-          borderColor='#205ca6'
-          _hover={{
-            borderColor: '#205ca6',
-          }}
-          defaultValue={location.state}
-          onChange={(e) => fetchDoctors(e.target.value)}
-        >
-          <option value='' disabled>
-            Specialization
-          </option>
-          {departments.map((department, index) => (
-            <option value={department} key={index}>
-              {department}
-            </option>
-          ))}
-        </Select>
       </HStack>
+
+      <Icon
+        as={TfiMenu}
+        w='32px'
+        h='32px'
+        display={{ base: 'block', lg: 'none' }}
+        cursor='pointer'
+        onClick={onOpen}
+      />
 
       {userId ? (
         <Box
@@ -187,15 +160,6 @@ const Navbar = () => {
         </Button>
       )}
 
-      <Icon
-        as={TfiMenu}
-        w='32px'
-        h='32px'
-        display={{ base: 'block', lg: 'none' }}
-        cursor='pointer'
-        onClick={onOpen}
-      />
-
       <Drawer isOpen={isOpen} placement='left' onClose={onClose} size='xs'>
         <DrawerOverlay />
         <DrawerContent>
@@ -218,6 +182,8 @@ const Navbar = () => {
                     onClick={() => {
                       navigate(item.path);
                       onClose();
+                      localStorage.removeItem('department');
+                      localStorage.removeItem('gender');
                     }}
                   >
                     {item.name}
@@ -231,6 +197,8 @@ const Navbar = () => {
                     onClick={() => {
                       navigate('/my-account');
                       onClose();
+                      localStorage.removeItem('department');
+                      localStorage.removeItem('gender');
                     }}
                   >
                     My Account

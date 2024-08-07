@@ -42,6 +42,7 @@ const Login = () => {
   const toast = useToast();
 
   const { setUserId } = useContext(AuthContext);
+  const department = localStorage.getItem('department');
 
   const handleSignIn = async () => {
     if (reEnteredPassword !== loginData.password) {
@@ -68,7 +69,11 @@ const Login = () => {
           isClosable: true,
         });
 
-        navigate('/');
+        if (department) {
+          navigate('/doctors');
+        } else {
+          navigate('/');
+        }
       }
     } catch (error) {
       toast({
@@ -107,7 +112,11 @@ const Login = () => {
           isClosable: true,
         });
 
-        navigate('/');
+        if (department) {
+          navigate('/doctors');
+        } else {
+          navigate('/');
+        }
       } catch (error) {
         toast({
           title: error.response.data.error,

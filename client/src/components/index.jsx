@@ -7,6 +7,7 @@ import Hero from './Hero';
 import LoginModal from './LoginModal';
 import MessageForm from './MessageForm';
 import Navbar from './Navbar';
+import SearchBar from './SearchBar';
 
 export {
   Biography,
@@ -17,5 +18,6 @@ export {
   AppLayout,
   Footer,
   AppointmentForm,
+  SearchBar,
   LoginModal,
 };

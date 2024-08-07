@@ -1,5 +1,5 @@
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import Carousel from 'react-multi-carousel';
 import 'react-multi-carousel/lib/styles.css';
 import pediaImage from '../../assets/departments/pedia.jpg';
@@ -81,15 +81,13 @@ const Departments = () => {
     },
   };
 
-  const { fetchDoctors } = useContext(UserContext);
+  const { setDepartment } = useContext(UserContext);
   const navigate = useNavigate();
 
   const handleDepartmentClick = (departmentName) => {
-    navigate('/featured-doctors', {
-      state: departmentName.toLowerCase(),
-    });
-
-    fetchDoctors(departmentName.toLowerCase());
+    navigate('/doctors');
+    setDepartment(departmentName.toLowerCase());
+    localStorage.setItem('department', departmentName.toLowerCase());
   };
 
   return (

@@ -344,8 +344,29 @@ class UserController {
   getDoctorsByDepartment = async (req, res) => {
     try {
       const department = req.query.department;
+      const gender = req.query.gender;
 
-      const doctors = await UserModel.find({ doctorDepartment: department });
+      if (department && gender === '') {
+        const doctors = await UserModel.find({ doctorDepartment: department });
+
+        if (!doctors.length) {
+          return res.status(404).json({
+            success: false,
+            error: 'No doctors found!',
+          });
+        }
+
+        return res.status(200).json({
+          success: true,
+          data: doctors,
+          message: 'Doctors fetched successfully!',
+        });
+      }
+
+      const doctors = await UserModel.find({
+        doctorDepartment: department,
+        gender: gender,
+      });
 
       if (!doctors.length) {
         return res.status(404).json({
