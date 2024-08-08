@@ -88,6 +88,7 @@ const Departments = () => {
     navigate('/doctors');
     setDepartment(departmentName.toLowerCase());
     localStorage.setItem('department', departmentName.toLowerCase());
+    localStorage.removeItem('appointmentData');
   };
 
   return (

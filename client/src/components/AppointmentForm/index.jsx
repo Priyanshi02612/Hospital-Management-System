@@ -14,10 +14,10 @@ import {
 } from '@chakra-ui/react';
 import React, { useContext, useEffect, useState } from 'react';
 import appointmentImage from '../../assets/services.png';
-import { AppointmentService } from '../../services/appointment.service';
 import { AuthContext } from '../../context/AuthContext';
 import { UserService } from '../../services/user.service';
 import LoginModal from '../LoginModal';
+import { useNavigate } from 'react-router';
 
 const departments = [
   'pediatrics',
@@ -72,6 +72,10 @@ const AppointmentForm = () => {
 
   const { onOpen, isOpen, onClose } = useDisclosure();
 
+  const navigate = useNavigate();
+
+  const [doctorId, setDoctorId] = useState('');
+
   useEffect(() => {
     const fetchAllDoctors = async () => {
       try {
@@ -97,6 +101,34 @@ const AppointmentForm = () => {
       return;
     }
 
+    const requiredFields = [
+      'firstname',
+      'lastname',
+      'email',
+      'phone',
+      'gender',
+      'dob',
+      'nic',
+      'appointmentDate',
+      'department',
+      'doctor_firstname',
+      'doctor_lastname',
+      'address',
+    ];
+
+    const missingFields = requiredFields.filter(
+      (field) => !appointmentData[field]
+    );
+
+    if (missingFields.length > 0) {
+      return toast({
+        title: 'All fields are required.',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
     const appointmentDate = new Date(appointmentData.appointmentDate);
     const now = new Date();
 
@@ -109,47 +141,11 @@ const AppointmentForm = () => {
       });
     }
 
-    try {
-      setGettingAppointment(true);
+    localStorage.setItem('appointmentData', JSON.stringify(appointmentData));
 
-      const response = await AppointmentService.postAppointment(
-        appointmentData
-      );
-
-      if (response.success === true) {
-        toast({
-          title: response.message,
-          status: 'success',
-          duration: 2000,
-          isClosable: true,
-        });
-      }
-
-      setAppointmentData({
-        firstname: '',
-        lastname: '',
-        email: '',
-        phone: '',
-        gender: '',
-        dob: '',
-        nic: '',
-        appointmentDate: '',
-        department: '',
-        doctor_firstname: '',
-        doctor_lastname: '',
-        hasVisited: false,
-        address: '',
-      });
-    } catch (error) {
-      toast({
-        title: error.response.data.message,
-        status: 'error',
-        duration: 2000,
-        isClosable: true,
-      });
-    } finally {
-      setGettingAppointment(false);
-    }
+    navigate(
+      `/booking/${appointmentData.doctor_firstname}-${appointmentData.doctor_lastname}:${doctorId}`
+    );
   };
 
   return (
@@ -374,8 +370,8 @@ const AppointmentForm = () => {
             <Select
               value={`${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
               onChange={(e) => {
-                const [firstName, lastName] = e.target.value.split(' ');
-
+                const [id, firstName, lastName] = e.target.value.split(' ');
+                setDoctorId(id);
                 setAppointmentData({
                   ...appointmentData,
                   doctor_firstname: firstName,
@@ -392,7 +388,7 @@ const AppointmentForm = () => {
                 )
                 .map((doctor, index) => (
                   <option
-                    value={`${doctor.firstname} ${doctor.lastname}`}
+                    value={`${doctor._id} ${doctor.firstname} ${doctor.lastname}`}
                     key={index}
                   >
                     {` Dr. ${doctor.firstname} ${doctor.lastname}`}

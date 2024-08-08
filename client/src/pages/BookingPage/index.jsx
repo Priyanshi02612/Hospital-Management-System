@@ -16,6 +16,8 @@ const BookingPage = () => {
 
   const navigate = useNavigate();
 
+  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
+
   useEffect(() => {
     const fetchDoctor = async () => {
       try {
@@ -65,7 +67,7 @@ const BookingPage = () => {
         <Flex mx='80px' gap='40px'>
           <DoctorCard doctor={doctor} />
 
-          <BookingCard />
+          <BookingCard appointmentData={appointmentData} doctor={doctor} />
         </Flex>
       ) : null}
     </Box>

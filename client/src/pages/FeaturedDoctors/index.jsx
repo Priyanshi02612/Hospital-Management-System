@@ -98,12 +98,19 @@ const FeaturedDoctors = () => {
                     <Text fontWeight='800'>
                       Dr. {doctor.firstname} {doctor.lastname}
                     </Text>
-                    <Flex gap='8px' fontWeight='600' color='#7f8d95'>
-                      <Text>{doctor.doctorDepartment}</Text>|
-                      <Text>NIC: {doctor.nic}</Text>
-                    </Flex>
+
+                    <Text fontWeight='600' color='#7f8d95'>
+                      {doctor.doctorDepartment}
+                    </Text>
+
+                    <Text fontWeight='600' color='#7f8d95'>
+                      NIC: {doctor.nic}
+                    </Text>
+
                     <Text>{doctor.email}</Text>
+
                     <Text>+91 {doctor.phone}</Text>
+                    
                     <Button
                       mt='12px'
                       size='sm'
