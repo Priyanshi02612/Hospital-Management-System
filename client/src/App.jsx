@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import {
   AboutUs,
   Appointment,
+  BookingPage,
   FeaturedDoctors,
   Home,
   Login,
@@ -23,6 +24,7 @@ const App = () => {
             <Route path='/about' element={<AboutUs />} />
             <Route path='/my-account' element={<MyAccount />} />
             <Route path='/doctors' element={<FeaturedDoctors />} />
+            <Route path='/booking/:id' element={<BookingPage />} />
           </Route>
           <Route path='/login' element={<Login />} />
           <Route path='/register' element={<Register />} />

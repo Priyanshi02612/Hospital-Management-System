@@ -28,4 +28,11 @@ export class UserService {
     );
     return response.data;
   }
+
+  static async getDoctorById(doctorId) {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/users/${doctorId}`
+    );
+    return response.data;
+  }
 }

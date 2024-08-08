@@ -1,5 +1,6 @@
 import AboutUs from './AboutUs';
 import Appointment from './Appointment';
+import BookingPage from './BookingPage';
 import FeaturedDoctors from './FeaturedDoctors';
 import Home from './Home';
 import Login from './Login';
@@ -14,4 +15,5 @@ export {
   Register,
   MyAccount,
   FeaturedDoctors,
+  BookingPage,
 };

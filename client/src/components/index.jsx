@@ -1,7 +1,9 @@
 import AppLayout from './AppLayout';
 import AppointmentForm from './AppointmentForm';
 import Biography from './Biography';
+import BookingCard from './BookingCard';
 import Departments from './Departments';
+import DoctorCard from './DoctorCard';
 import Footer from './Footer';
 import Hero from './Hero';
 import LoginModal from './LoginModal';
@@ -20,4 +22,6 @@ export {
   AppointmentForm,
   SearchBar,
   LoginModal,
+  DoctorCard,
+  BookingCard,
 };
