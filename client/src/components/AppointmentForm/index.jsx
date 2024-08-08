@@ -113,7 +113,6 @@ const AppointmentForm = () => {
       'department',
       'doctor_firstname',
       'doctor_lastname',
-      'address',
     ];
 
     const missingFields = requiredFields.filter(

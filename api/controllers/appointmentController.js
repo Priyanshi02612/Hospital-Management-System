@@ -6,6 +6,7 @@ class AppoinmentController {
   postAppointment = async (req, res) => {
     try {
       const appointmentData = req.body.data;
+      const userId = req.body.userId;
 
       const requiredFields = [
         'firstname',
@@ -19,7 +20,6 @@ class AppoinmentController {
         'department',
         'doctor_firstname',
         'doctor_lastname',
-        'address',
       ];
 
       const missingFields = requiredFields.filter(
@@ -72,8 +72,7 @@ class AppoinmentController {
       }
 
       const doctorId = existingDoctors[0]._id;
-
-      const patientId = req.user.id;
+      const patientId = userId;
 
       const appointment = await AppointmentModel.create({
         ...appointmentData,

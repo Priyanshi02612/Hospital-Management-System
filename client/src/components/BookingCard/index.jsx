@@ -14,6 +14,9 @@ import {
 import React, { useContext, useEffect, useState } from 'react';
 import { AppointmentService } from '../../services/appointment.service';
 import { AuthContext } from '../../context/AuthContext';
+import { PaymentService } from '../../services/payment.service';
+import { loadStripe } from '@stripe/stripe-js';
+import { PUBLIC_KEY } from '../../config';
 
 const BookingCard = ({ appointmentData, doctor }) => {
   const [appointmentDate, setAppointmentDate] = useState(
@@ -55,6 +58,8 @@ const BookingCard = ({ appointmentData, doctor }) => {
   }, [appointmentDate, hasVisited]);
 
   const handleBookAppointment = async () => {
+    const stripe = await loadStripe(PUBLIC_KEY);
+
     if (!appointmentDate) {
       return toast({
         title: 'Please select a appointment date.',
@@ -80,16 +85,16 @@ const BookingCard = ({ appointmentData, doctor }) => {
       setBookingAppointment(true);
 
       const response = await AppointmentService.postAppointment(
-        appointmentDetails
+        appointmentDetails,
+        user._id
       );
 
-      if (response.success === true) {
-        toast({
-          title: response.message,
-          status: 'success',
-          duration: 2000,
-          isClosable: true,
-        });
+      const session = await PaymentService.sendPayment(fees);
+
+      const result = await stripe.redirectToCheckout({ sessionId: session.id });
+
+      if (result.error) {
+        console.error(result.error);
       }
     } catch (error) {
       console.log(error);

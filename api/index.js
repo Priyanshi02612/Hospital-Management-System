@@ -55,8 +55,10 @@ const messageRouter = require('./routes/message.route');
 const authRouter = require('./routes/auth.route');
 const userRouter = require('./routes/user.route');
 const appointmentRouter = require('./routes/appointment.route');
+const paymentRouter = require('./routes/payment.route.js');
 
 app.use('/api/messages', messageRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/appointments', appointmentRouter);
+app.use('/api/payments', paymentRouter);
