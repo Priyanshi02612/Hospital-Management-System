@@ -367,9 +367,10 @@ const AppointmentForm = () => {
             </FormLabel>
 
             <Select
-              value={`${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
+              value={`${doctorId} ${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
               onChange={(e) => {
                 const [id, firstName, lastName] = e.target.value.split(' ');
+
                 setDoctorId(id);
                 setAppointmentData({
                   ...appointmentData,
@@ -390,7 +391,7 @@ const AppointmentForm = () => {
                     value={`${doctor._id} ${doctor.firstname} ${doctor.lastname}`}
                     key={index}
                   >
-                    {` Dr. ${doctor.firstname} ${doctor.lastname}`}
+                    {` Dr. ${doctor.firstname} ${doctor.lastname} `}
                   </option>
                 ))}
             </Select>
