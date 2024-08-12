@@ -184,6 +184,8 @@ const Navbar = () => {
                       onClose();
                       localStorage.removeItem('department');
                       localStorage.removeItem('gender');
+                      localStorage.removeItem('appointmentData');
+                      localStorage.removeItem('appointmentId');
                     }}
                   >
                     {item.name}
@@ -199,6 +201,8 @@ const Navbar = () => {
                       onClose();
                       localStorage.removeItem('department');
                       localStorage.removeItem('gender');
+                      localStorage.removeItem('appointmentData');
+                      localStorage.removeItem('appointmentId');
                     }}
                   >
                     My Account

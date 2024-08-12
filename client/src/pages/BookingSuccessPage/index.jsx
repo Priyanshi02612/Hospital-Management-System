@@ -1,0 +1,99 @@
+import {
+  Box,
+  Button,
+  Flex,
+  Image,
+  Table,
+  TableContainer,
+  Tbody,
+  Td,
+  Text,
+  Th,
+  Thead,
+  Tr,
+} from '@chakra-ui/react';
+import React from 'react';
+import bookedImage from '../../assets/booked.png';
+import { useNavigate } from 'react-router';
+import moment from 'moment';
+
+const BookingSuccessPage = () => {
+  const navigate = useNavigate();
+  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
+
+  return (
+    <Flex
+      flexDir='column'
+      alignItems='center'
+      justifyContent='center'
+      gap='20px'
+      p={{ base: '80px 40px', lg: '100px' }}
+    >
+      <Image src={bookedImage} w={{ base: '80px', lg: '150px' }} />
+
+      <Box>
+        <Text
+          textAlign='center'
+          fontWeight='900'
+          fontSize={{ base: '28px', lg: '32px' }}
+          color='#205ca6'
+        >
+          Your appointment booked successfully!
+        </Text>
+
+        <Text
+          textAlign='center'
+          fontSize={{ base: '20px', lg: '24px' }}
+          color='#6b6b6b'
+        >
+          We have sent your booking information to your email address.
+        </Text>
+      </Box>
+
+      <Button
+        borderRadius='20px'
+        border='none'
+        fontWeight='bold'
+        fontSize='20px'
+        letterSpacing='2px'
+        bg='#282828'
+        color='white'
+        _hover={{
+          bg: 'black',
+        }}
+        onClick={() => {
+          navigate('/');
+          localStorage.removeItem('appointmentData');
+          localStorage.removeItem('appointmentId');
+        }}
+      >
+        Continue
+      </Button>
+
+      <TableContainer>
+        <Table>
+          <Thead>
+            <Tr>
+              <Th>Doctor:</Th>
+              <Th>Date:</Th>
+              <Th>Patient:</Th>
+            </Tr>
+          </Thead>
+          <Tbody>
+            <Tr>
+              <Td>
+                {` ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname}`}
+              </Td>
+              <Td>{moment(appointmentData.appointmentDate).format('L')}</Td>
+              <Td>
+                {appointmentData.firstname} {appointmentData.lastname}
+              </Td>
+            </Tr>
+          </Tbody>
+        </Table>
+      </TableContainer>
+    </Flex>
+  );
+};
+
+export default BookingSuccessPage;

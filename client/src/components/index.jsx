@@ -9,6 +9,8 @@ import Hero from './Hero';
 import LoginModal from './LoginModal';
 import MessageForm from './MessageForm';
 import Navbar from './Navbar';
+import PatientCard from './PatientCard';
+import PatientModal from './PatientModal';
 import SearchBar from './SearchBar';
 
 export {
@@ -24,4 +26,6 @@ export {
   LoginModal,
   DoctorCard,
   BookingCard,
+  PatientCard,
+  PatientModal,
 };

@@ -1,26 +1,52 @@
 import React, { useEffect } from 'react';
-import { Box, Text, useToast } from '@chakra-ui/react';
+import { Box, Flex, Image, Text, useToast } from '@chakra-ui/react';
 import signinImage from '../../assets/signin.png';
 import { AppointmentForm, Hero } from '../../components';
 import { useLocation, useNavigate } from 'react-router';
+import { PaymentService } from '../../services/payment.service';
+import appointmentImage from '../../assets/services.png';
 
 const Appointment = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const splitArray = location.search.split(':');
+  const appointmentId = splitArray[1];
+
   const toast = useToast();
 
   useEffect(() => {
-    if (location.search.includes('success')) {
-      toast({
-        title: 'Appointment booked successfully',
-        status: 'success',
-        duration: 2000,
-        isClosable: true,
-      });
-      
-      navigate('/');
-    }
+    const verifyPayment = async () => {
+      if (location.search.includes('success')) {
+        const response = await PaymentService.updatePaymentStatus(
+          appointmentId,
+          true
+        );
+        toast({
+          title: 'Appointment booked successfully',
+          status: 'success',
+          duration: 2000,
+          isClosable: true,
+        });
+
+        localStorage.setItem('appointmentData', JSON.stringify(response.data));
+
+        navigate('/booking');
+      } else if (location.search.includes('canceled')) {
+        toast({
+          title: 'Attention:',
+          description:
+            'Your appointment fees are still pending. Kindly make the payment at your earliest convenience.',
+          status: 'warning',
+          duration: 5000,
+          isClosable: true,
+        });
+
+        navigate('/my-account');
+      }
+    };
+
+    verifyPayment();
   }, []);
 
   return (
@@ -46,7 +72,30 @@ const Appointment = () => {
         Appointment
       </Text>
 
-      <AppointmentForm />
+      <Text
+        p={{ base: '0px 40px', xl: '0px 100px' }}
+        fontSize='20px'
+        fontWeight='500'
+        color='#7f8d96'
+      >
+        Add patient details to get appointment.
+      </Text>
+
+      <Flex
+        gap={{ base: '0px', xl: '50px' }}
+        alignItems={{ base: 'normal', xl: 'center' }}
+        flexDir={{ base: 'column-reverse', xl: 'row' }}
+        mt='20px'
+      >
+        <Image
+          src={appointmentImage}
+          className='animated-image'
+          width='500px'
+          alignSelf='center'
+        />
+
+        <AppointmentForm />
+      </Flex>
     </Box>
   );
 };

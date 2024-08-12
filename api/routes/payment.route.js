@@ -1,16 +1,18 @@
 const express = require('express');
+const appointmentController = require('../controllers/appointmentController');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const router = express.Router();
 
 const Frontend_URL =
-  process.env.ENV === 'production'
+  process.env.ENV !== 'production'
     ? 'https://zeecare-medico.netlify.app'
     : 'http://localhost:5173';
 
 router.post('/create-checkout-session', async (req, res) => {
   try {
-    const { fees } = req.body;
+    const fees = req.body.fees;
+    const appointmentId = req.body.appointmentId;
 
     const session = await stripe.checkout.sessions.create({
       line_items: [
@@ -26,8 +28,8 @@ router.post('/create-checkout-session', async (req, res) => {
         },
       ],
       mode: 'payment',
-      success_url: `${Frontend_URL}/appointment?success=true`,
-      cancel_url: `${Frontend_URL}/appointment?canceled=true`,
+      success_url: `${Frontend_URL}/appointment?success=true:${appointmentId}`,
+      cancel_url: `${Frontend_URL}/appointment?canceled=true:${appointmentId}`,
     });
 
     res.json({ id: session.id });
@@ -37,4 +39,5 @@ router.post('/create-checkout-session', async (req, res) => {
   }
 });
 
+router.put('/:id', appointmentController.updatePaymentStatus);
 module.exports = router;

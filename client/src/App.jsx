@@ -4,6 +4,7 @@ import {
   AboutUs,
   Appointment,
   BookingPage,
+  BookingSuccessPage,
   FeaturedDoctors,
   Home,
   Login,
@@ -24,7 +25,8 @@ const App = () => {
             <Route path='/about' element={<AboutUs />} />
             <Route path='/my-account' element={<MyAccount />} />
             <Route path='/doctors' element={<FeaturedDoctors />} />
-            <Route path='/booking/:id' element={<BookingPage />} />
+            <Route path='/doctor/:id' element={<BookingPage />} />
+            <Route path='/booking' element={<BookingSuccessPage />} />
           </Route>
           <Route path='/login' element={<Login />} />
           <Route path='/register' element={<Register />} />

@@ -10,31 +10,94 @@ import {
   SimpleGrid,
   Spinner,
   Text,
-  useDisclosure,
+  useToast,
 } from '@chakra-ui/react';
 import SearchBar from '../../components/SearchBar';
 import noDoctor from '../../assets/no_doctors.png';
-import { AuthContext } from '../../context/AuthContext';
 import LoginModal from '../../components/LoginModal';
 import { useNavigate } from 'react-router';
+import { AppointmentContext } from '../../context/AppointmentContext';
+import PatientModal from '../../components/PatientModal';
 
 const FeaturedDoctors = () => {
   const { doctors, fetchingDoctors } = useContext(UserContext);
-  const { token } = useContext(AuthContext);
   const navigate = useNavigate();
+  const {
+    handleBookAppointment,
+    isLoginModalOpen,
+    setIsLoginModalOpen,
+    appointmentData,
+    setAppointmentData,
+  } = useContext(AppointmentContext);
 
-  const [gettingAppointment, setGettingAppointment] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const toast = useToast();
 
-  const { onOpen, isOpen, onClose } = useDisclosure();
+  const handleGetPatientDetails = async (
+    doctorId,
+    firstname,
+    lastname,
+    department
+  ) => {
+    setIsOpen(true);
 
-  const handleGetAppointment = async (doctorId, firstname, lastname) => {
-    if (!token) {
-      setGettingAppointment(true);
-      onOpen();
-      return;
+    setAppointmentData({
+      ...appointmentData,
+      doctor_firstname: firstname,
+      doctor_lastname: lastname,
+      doctor_id: doctorId,
+      department: department,
+      appointmentDate: new Date(
+        +new Date().setHours(0, 0, 0, 0) + 86400000
+      ).toLocaleDateString('fr-CA'),
+    });
+  };
+
+  const handleGetAppointment = async () => {
+    const requiredFields = [
+      'firstname',
+      'lastname',
+      'email',
+      'phone',
+      'gender',
+      'dob',
+      'nic',
+      'appointmentDate',
+      'department',
+      'doctor_firstname',
+      'doctor_lastname',
+    ];
+
+    const missingFields = requiredFields.filter(
+      (field) => !appointmentData[field]
+    );
+
+    if (missingFields.length > 0) {
+      return toast({
+        title: 'All fields are required.',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
     }
 
-    navigate(`/booking/${firstname}-${lastname}:${doctorId}`);
+    const date = new Date(appointmentData.appointmentDate);
+    const now = new Date();
+
+    if (date.getTime() - now.getTime() < 0) {
+      return toast({
+        title: 'Appointment date cannot be in the past',
+        status: 'warning',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
+    handleBookAppointment();
+
+    navigate(
+      `/doctor/${appointmentData.doctor_firstname}-${appointmentData.doctor_lastname}:${appointmentData.doctor_id}`
+    );
   };
 
   return (
@@ -110,7 +173,7 @@ const FeaturedDoctors = () => {
                     <Text>{doctor.email}</Text>
 
                     <Text>+91 {doctor.phone}</Text>
-                    
+
                     <Button
                       mt='12px'
                       size='sm'
@@ -123,12 +186,12 @@ const FeaturedDoctors = () => {
                       _hover={{
                         bg: '#1a60ac',
                       }}
-                      isLoading={gettingAppointment}
                       onClick={() =>
-                        handleGetAppointment(
+                        handleGetPatientDetails(
                           doctor._id,
                           doctor.firstname,
-                          doctor.lastname
+                          doctor.lastname,
+                          doctor.doctorDepartment
                         )
                       }
                     >
@@ -160,9 +223,14 @@ const FeaturedDoctors = () => {
       </Box>
 
       <LoginModal
-        isOpen={isOpen}
-        onClose={onClose}
-        setGettingAppointment={setGettingAppointment}
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      <PatientModal
+        isModalOpen={isOpen}
+        setIsModalOpen={setIsOpen}
+        handleSavePatient={handleGetAppointment}
       />
     </Box>
   );

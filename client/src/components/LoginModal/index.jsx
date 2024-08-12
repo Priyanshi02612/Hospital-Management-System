@@ -7,12 +7,14 @@ import {
   ModalOverlay,
   Text,
 } from '@chakra-ui/react';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { AppointmentContext } from '../../context/AppointmentContext';
 
-const LoginModal = ({ isOpen, onClose, setGettingAppointment }) => {
+const LoginModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const [navigating, setNavigating] = useState(false);
+  const { setGettingAppointment } = useContext(AppointmentContext);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size='lg' isCentered>

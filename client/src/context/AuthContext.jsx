@@ -15,6 +15,7 @@ const AuthProvider = ({ children }) => {
     localStorage.removeItem('department');
     localStorage.removeItem('gender');
     localStorage.removeItem('appointmentData');
+    localStorage.removeItem('appointmentId');
     setUserId(null);
     onClose();
   };

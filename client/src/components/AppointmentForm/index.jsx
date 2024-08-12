@@ -5,19 +5,16 @@ import {
   Flex,
   FormControl,
   FormLabel,
-  Image,
   Input,
   Select,
   Textarea,
-  useDisclosure,
   useToast,
 } from '@chakra-ui/react';
 import React, { useContext, useEffect, useState } from 'react';
-import appointmentImage from '../../assets/services.png';
-import { AuthContext } from '../../context/AuthContext';
 import { UserService } from '../../services/user.service';
 import LoginModal from '../LoginModal';
 import { useNavigate } from 'react-router';
+import { AppointmentContext } from '../../context/AppointmentContext';
 
 const departments = [
   'pediatrics',
@@ -32,49 +29,20 @@ const departments = [
 ];
 
 const AppointmentForm = () => {
-  const { user, token } = useContext(AuthContext);
-
-  const [appointmentData, setAppointmentData] = useState({
-    firstname: '',
-    lastname: '',
-    email: '',
-    phone: '',
-    gender: '',
-    dob: '',
-    nic: '',
-    appointmentDate: '',
-    department: '',
-    doctor_firstname: '',
-    doctor_lastname: '',
-    hasVisited: false,
-    address: '',
-  });
-
-  useEffect(() => {
-    if (user) {
-      setAppointmentData({
-        ...appointmentData,
-        firstname: user.firstname || '',
-        lastname: user.lastname || '',
-        email: user.email || '',
-        nic: user.nic || '',
-        phone: user.phone || '',
-        dob: user.dob || '',
-        gender: user.gender || '',
-      });
-    }
-  }, [user]);
-
-  const [gettingAppointment, setGettingAppointment] = useState(false);
+  const {
+    handleBookAppointment,
+    isLoginModalOpen,
+    setIsLoginModalOpen,
+    gettingAppointment,
+    setGettingAppointment,
+    appointmentData,
+    setAppointmentData,
+  } = useContext(AppointmentContext);
 
   const toast = useToast();
   const [doctors, setDoctors] = useState([]);
 
-  const { onOpen, isOpen, onClose } = useDisclosure();
-
   const navigate = useNavigate();
-
-  const [doctorId, setDoctorId] = useState('');
 
   useEffect(() => {
     const fetchAllDoctors = async () => {
@@ -95,12 +63,6 @@ const AppointmentForm = () => {
   }, []);
 
   const handleGetAppointment = async () => {
-    if (!token) {
-      setGettingAppointment(true);
-      onOpen();
-      return;
-    }
-
     const requiredFields = [
       'firstname',
       'lastname',
@@ -128,10 +90,10 @@ const AppointmentForm = () => {
       });
     }
 
-    const appointmentDate = new Date(appointmentData.appointmentDate);
+    const date = new Date(appointmentData.appointmentDate);
     const now = new Date();
 
-    if (appointmentDate.getTime() - now.getTime() < 0) {
+    if (date.getTime() - now.getTime() < 0) {
       return toast({
         title: 'Appointment date cannot be in the past',
         status: 'warning',
@@ -140,26 +102,15 @@ const AppointmentForm = () => {
       });
     }
 
-    localStorage.setItem('appointmentData', JSON.stringify(appointmentData));
+    handleBookAppointment();
 
     navigate(
-      `/booking/${appointmentData.doctor_firstname}-${appointmentData.doctor_lastname}:${doctorId}`
+      `/doctor/${appointmentData.doctor_firstname}-${appointmentData.doctor_lastname}:${appointmentData.doctor_id}`
     );
   };
 
   return (
-    <Flex
-      gap={{ base: '0px', xl: '50px' }}
-      alignItems={{ base: 'normal', xl: 'center' }}
-      flexDir={{ base: 'column-reverse', xl: 'row' }}
-    >
-      <Image
-        src={appointmentImage}
-        className='animated-image'
-        width='500px'
-        alignSelf='center'
-      />
-
+    <>
       <Box flex='1'>
         <Flex
           gap={{ base: '0', md: '8px' }}
@@ -271,7 +222,9 @@ const AppointmentForm = () => {
           </FormControl>
 
           <FormControl px='12px'>
-            <FormLabel htmlFor='dob'>Date of Birth</FormLabel>
+            <FormLabel htmlFor='dob' fontSize='20px'>
+              Date of Birth
+            </FormLabel>
 
             <Input
               type='date'
@@ -367,15 +320,15 @@ const AppointmentForm = () => {
             </FormLabel>
 
             <Select
-              value={`${doctorId} ${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
+              value={`${appointmentData.doctor_id} ${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
               onChange={(e) => {
                 const [id, firstName, lastName] = e.target.value.split(' ');
 
-                setDoctorId(id);
                 setAppointmentData({
                   ...appointmentData,
                   doctor_firstname: firstName,
                   doctor_lastname: lastName,
+                  doctor_id: id,
                 });
               }}
               disabled={!appointmentData.department}
@@ -452,11 +405,11 @@ const AppointmentForm = () => {
       </Box>
 
       <LoginModal
-        isOpen={isOpen}
-        onClose={onClose}
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
         setGettingAppointment={setGettingAppointment}
       />
-    </Flex>
+    </>
   );
 };
 
