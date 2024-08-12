@@ -29,7 +29,7 @@ class AppoinmentController {
       if (missingFields.length > 0) {
         return res.status(400).json({
           success: false,
-          message: 'All fields are required.',
+          error: 'All fields are required.',
         });
       }
 
@@ -37,7 +37,7 @@ class AppoinmentController {
       if (!isEmail(appointmentData.email)) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid email format',
+          error: 'Invalid email format',
         });
       }
 
@@ -45,7 +45,7 @@ class AppoinmentController {
       if (isNaN(new Date(appointmentData.dob).getTime())) {
         return res.status(400).json({
           success: false,
-          message: 'Invalid date of birth',
+          error: 'Invalid date of birth',
         });
       }
 
@@ -60,14 +60,14 @@ class AppoinmentController {
       if (existingDoctors.length === 0) {
         return res.status(404).json({
           success: false,
-          message: 'Doctor not found!',
+          error: 'Doctor not found!',
         });
       }
 
       if (existingDoctors.length > 1) {
         return res.status(400).json({
           success: false,
-          message: 'Doctors Conflict! Please Contact Through Email Or Phone!',
+          error: 'Doctors Conflict! Please Contact Through Email Or Phone!',
         });
       }
 
@@ -79,6 +79,7 @@ class AppoinmentController {
         doctor: {
           firstname: appointmentData.doctor_firstname,
           lastname: appointmentData.doctor_lastname,
+          id: appointmentData.doctor_id,
         },
         doctorId,
         patientId,
@@ -93,7 +94,7 @@ class AppoinmentController {
       console.log(error);
       return res.status(500).json({
         success: false,
-        message: 'Internal server error!',
+        error: 'Internal server error!',
       });
     }
   };
@@ -110,7 +111,7 @@ class AppoinmentController {
       console.log(error);
       return res.status(500).json({
         success: false,
-        message: 'Internal server error',
+        error: 'Internal server error',
       });
     }
   };
@@ -124,7 +125,7 @@ class AppoinmentController {
       if (!appointment) {
         return res.status(404).json({
           success: false,
-          message: 'Appointment not found',
+          error: 'Appointment not found',
         });
       }
 
@@ -143,7 +144,7 @@ class AppoinmentController {
       console.log(error);
       return res.status(500).json({
         success: false,
-        message: 'Internal server error',
+        error: 'Internal server error',
       });
     }
   };
@@ -157,7 +158,7 @@ class AppoinmentController {
       if (!appointment) {
         return res.status(404).json({
           success: false,
-          message: 'Appointment not found',
+          error: 'Appointment not found',
         });
       }
 
@@ -165,13 +166,87 @@ class AppoinmentController {
 
       return res.status(200).json({
         success: true,
-        message: 'Appointment deleted successfully',
+        error: 'Appointment deleted successfully',
       });
     } catch (error) {
       console.log(error);
       return res.status(500).json({
         success: false,
-        message: 'Internal server error',
+        error: 'Internal server error',
+      });
+    }
+  };
+
+  updatePaymentStatus = async (req, res) => {
+    try {
+      const appointmentId = req.params.id;
+      const paymentStatus = req.body.isPaid;
+
+      const existAppointment = await AppointmentModel.findById(appointmentId);
+
+      if (!existAppointment) {
+        return res.status(404).json({
+          success: false,
+          error: 'Appointment not found',
+        });
+      }
+
+      const appointment = await AppointmentModel.findByIdAndUpdate(
+        appointmentId,
+        {
+          isPaid: paymentStatus,
+        }
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: 'Payment status updated successfully',
+        data: appointment,
+      });
+    } catch (error) {
+      console.log(error);
+      return res.status(500).json({
+        success: false,
+        error: 'Internal server error',
+      });
+    }
+  };
+
+  updateAppointment = async (req, res) => {
+    try {
+      const appointmentId = req.params.id;
+      const appointmentData = req.body;
+      
+      console.log(req);
+      console.log(appointmentData);
+
+      const existAppointment = await AppointmentModel.findById(appointmentId);
+
+      if (!existAppointment) {
+        return res.status(404).json({
+          success: false,
+          error: 'Appointment not found',
+        });
+      }
+
+      const appointment = await AppointmentModel.findByIdAndUpdate(
+        appointmentId,
+        appointmentData,
+        {
+          new: true,
+          runValidators: true,
+        }
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: 'Patient details updated successfully',
+        data: appointment,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: 'Internal server error',
       });
     }
   };

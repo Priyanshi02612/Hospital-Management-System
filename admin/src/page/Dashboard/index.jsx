@@ -57,7 +57,7 @@ const Dashboard = () => {
       });
     } catch (error) {
       toast({
-        title: error.response.data.message,
+        title: error.response.data.error,
         status: 'error',
         duration: 2000,
         isClosable: true,

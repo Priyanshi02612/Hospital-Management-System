@@ -47,11 +47,13 @@ const AppointmentSchema = new mongoose.Schema({
       type: String,
       required: true,
     },
+    id: {
+      type: String,
+    },
   },
   hasVisited: {
     type: Boolean,
     default: false,
-    required: true,
   },
   doctorId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -68,6 +70,10 @@ const AppointmentSchema = new mongoose.Schema({
     type: String,
     enum: ['pending', 'accepted', 'rejected'],
     default: 'pending',
+  },
+  isPaid: {
+    type: Boolean,
+    default: false,
   },
 });
 

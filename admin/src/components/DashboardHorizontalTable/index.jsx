@@ -9,17 +9,24 @@ import {
   TableContainer,
   Icon,
   Select,
+  useMediaQuery,
 } from '@chakra-ui/react';
 import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 import moment from 'moment';
 
 const DashboardHorizontalTable = ({ appointments, handleStatusUpdate }) => {
+  const [isLargestScreen] = useMediaQuery('(min-width: 2560px)');
   return (
     <TableContainer
       mt='12px'
-      maxH={{ base: 'auto', lg: '684px', xl: '290px', '2xl': '380px' }}
+      maxH={{
+        base: 'auto',
+        lg: '684px',
+        xl: '290px',
+        '2xl': '480px',
+      }}
       overflowY='auto'
-      style={{ scrollbarWidth: 'thin' }}
+      style={{ scrollbarWidth: 'thin', maxHeight: isLargestScreen && '800px' }}
     >
       <Table variant='striped'>
         <Thead>
