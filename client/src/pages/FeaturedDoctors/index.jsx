@@ -18,9 +18,11 @@ import LoginModal from '../../components/LoginModal';
 import { useNavigate } from 'react-router';
 import { AppointmentContext } from '../../context/AppointmentContext';
 import PatientModal from '../../components/PatientModal';
+import { AuthContext } from '../../context/AuthContext';
 
 const FeaturedDoctors = () => {
   const { doctors, fetchingDoctors } = useContext(UserContext);
+  const { token } = useContext(AuthContext);
   const navigate = useNavigate();
   const {
     handleBookAppointment,
@@ -28,6 +30,8 @@ const FeaturedDoctors = () => {
     setIsLoginModalOpen,
     appointmentData,
     setAppointmentData,
+    gettingAppointment,
+    setGettingAppointment,
   } = useContext(AppointmentContext);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -39,6 +43,12 @@ const FeaturedDoctors = () => {
     lastname,
     department
   ) => {
+    if (!token) {
+      setGettingAppointment(true);
+      setIsLoginModalOpen(true);
+      return;
+    }
+
     setIsOpen(true);
 
     setAppointmentData({
@@ -126,7 +136,11 @@ const FeaturedDoctors = () => {
                 border='1px solid'
                 borderColor='#e3e8ee'
               >
-                <Flex flexDir={{ base: 'column', lg: 'row' }} alignItems='center' justifyContent='center'>
+                <Flex
+                  flexDir={{ base: 'column', lg: 'row' }}
+                  alignItems='center'
+                  justifyContent='center'
+                >
                   <Image
                     src={doctor.doctorAvtar.url}
                     w='150px'
@@ -170,6 +184,7 @@ const FeaturedDoctors = () => {
                       _hover={{
                         bg: '#1a60ac',
                       }}
+                      isLoading={gettingAppointment}
                       onClick={() =>
                         handleGetPatientDetails(
                           doctor._id,

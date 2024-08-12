@@ -23,7 +23,7 @@ const AppointmentProvider = ({ children }) => {
     address: '',
   });
 
-  const { token, user } = useContext(AuthContext);
+  const { user } = useContext(AuthContext);
 
   const [gettingAppointment, setGettingAppointment] = useState(false);
 
@@ -33,12 +33,6 @@ const AppointmentProvider = ({ children }) => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const handleBookAppointment = async () => {
-    if (!token) {
-      setGettingAppointment(true);
-      setIsLoginModalOpen(true);
-      return;
-    }
-
     try {
       setGettingAppointment(true);
 

@@ -15,6 +15,7 @@ import { UserService } from '../../services/user.service';
 import LoginModal from '../LoginModal';
 import { useNavigate } from 'react-router';
 import { AppointmentContext } from '../../context/AppointmentContext';
+import { AuthContext } from '../../context/AuthContext';
 
 const departments = [
   'pediatrics',
@@ -38,6 +39,7 @@ const AppointmentForm = () => {
     appointmentData,
     setAppointmentData,
   } = useContext(AppointmentContext);
+  const { token } = useContext(AuthContext);
 
   const toast = useToast();
   const [doctors, setDoctors] = useState([]);
@@ -63,6 +65,12 @@ const AppointmentForm = () => {
   }, []);
 
   const handleGetAppointment = async () => {
+    if (!token) {
+      setGettingAppointment(true);
+      setIsLoginModalOpen(true);
+      return;
+    }
+    
     const requiredFields = [
       'firstname',
       'lastname',
