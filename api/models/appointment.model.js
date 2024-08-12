@@ -32,7 +32,6 @@ const AppointmentSchema = new mongoose.Schema({
   },
   appointmentDate: {
     type: Date,
-    required: true,
   },
   department: {
     type: String,

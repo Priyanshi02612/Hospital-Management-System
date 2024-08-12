@@ -47,9 +47,6 @@ const FeaturedDoctors = () => {
       doctor_lastname: lastname,
       doctor_id: doctorId,
       department: department,
-      appointmentDate: new Date(
-        +new Date().setHours(0, 0, 0, 0) + 86400000
-      ).toLocaleDateString('fr-CA'),
     });
   };
 
@@ -62,7 +59,6 @@ const FeaturedDoctors = () => {
       'gender',
       'dob',
       'nic',
-      'appointmentDate',
       'department',
       'doctor_firstname',
       'doctor_lastname',
@@ -76,18 +72,6 @@ const FeaturedDoctors = () => {
       return toast({
         title: 'All fields are required.',
         status: 'error',
-        duration: 2000,
-        isClosable: true,
-      });
-    }
-
-    const date = new Date(appointmentData.appointmentDate);
-    const now = new Date();
-
-    if (date.getTime() - now.getTime() < 0) {
-      return toast({
-        title: 'Appointment date cannot be in the past',
-        status: 'warning',
         duration: 2000,
         isClosable: true,
       });

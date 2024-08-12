@@ -16,7 +16,6 @@ class AppoinmentController {
         'gender',
         'dob',
         'nic',
-        'appointmentDate',
         'department',
         'doctor_firstname',
         'doctor_lastname',
