@@ -1,13 +1,23 @@
-import { Box, Button, Card, Divider, Flex, Text } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  Card,
+  Divider,
+  Flex,
+  Text,
+  useToast,
+} from '@chakra-ui/react';
 import React, { useState } from 'react';
 import { AppointmentService } from '../../services/appointment.service';
 import PatientModal from '../PatientModal';
 
 const PatientCard = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
 
-  const appointmentId = '';
+  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
+  const appointmentId = localStorage.getItem('appointmentId');
+
+  const toast = useToast();
 
   const handleUpdatePatient = async () => {
     try {
@@ -15,10 +25,20 @@ const PatientCard = () => {
         appointmentData,
         appointmentId
       );
-
-      console.log(response);
+      toast({
+        title: response.message,
+        status: 'success',
+        duration: 2000,
+        isClosable: true,
+      });
     } catch (error) {
       console.log(error);
+      toast({
+        title: error.response.data.error,
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
     }
   };
 
@@ -52,7 +72,7 @@ const PatientCard = () => {
       <Flex gap='8px' fontSize='18px'>
         <Text>Email:</Text>
 
-        <Text>{appointmentData.email}</Text>
+        <Text whiteSpace='break-spaces'>{appointmentData.email}</Text>
       </Flex>
 
       <Text mt='12px' textAlign='end' color='#205ca6' fontWeight='600'>

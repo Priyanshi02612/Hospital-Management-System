@@ -16,7 +16,12 @@ const DoctorCard = ({ doctor }) => {
       border='1px solid'
       borderColor='#e3e8ee'
     >
-      <Flex gap='20px' p='12px' flexDir={{ base: 'column', xl: 'row' }}>
+      <Flex
+        gap='20px'
+        p='12px'
+        flexDir={{ base: 'column', xl: 'row' }}
+        alignItems='center'
+      >
         <Image
           src={doctor.doctorAvtar.url}
           w='200px'
@@ -47,7 +52,7 @@ const DoctorCard = ({ doctor }) => {
 
             <Text>{doctor.doctorDepartment}</Text>
 
-            <Text>|</Text>
+            <Text display={{ base: 'none', md: 'block' }}>|</Text>
 
             <Text>NIC: {doctor.nic}</Text>
           </Flex>

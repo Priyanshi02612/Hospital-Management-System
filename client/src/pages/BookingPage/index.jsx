@@ -41,7 +41,7 @@ const BookingPage = () => {
         alignItems='center'
         cursor='pointer'
         onClick={() => navigate(-1)}
-        m='0 0 12px 80px'
+        m={{ base: '0 0 12px 20px', lg: '0 0 12px 80px' }}
         bg='transparent'
       >
         <Icon as={IoIosArrowRoundBack} w='40px' h='40px' />
@@ -62,7 +62,11 @@ const BookingPage = () => {
           />
         </Flex>
       ) : doctor ? (
-        <Flex mx='80px' gap='40px'>
+        <Flex
+          mx={{ base: '20px', lg: '80px' }}
+          gap='40px'
+          flexDir={{ base: 'column', lg: 'row' }}
+        >
           <DoctorCard doctor={doctor} />
 
           <BookingCard />

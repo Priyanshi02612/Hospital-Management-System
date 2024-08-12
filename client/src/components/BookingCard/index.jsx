@@ -129,7 +129,12 @@ const BookingCard = () => {
 
       <PatientCard />
 
-      <Modal isOpen={isOpen} onClose={onClose} size='lg' isCentered>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        size={{ base: 'xs', md: 'lg' }}
+        isCentered
+      >
         <ModalOverlay />
 
         <ModalContent>

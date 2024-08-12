@@ -131,7 +131,7 @@ const FeaturedDoctors = () => {
           <SimpleGrid
             p='20px'
             spacing='4'
-            columns={{ base: '1', lg: '2', xl: '3', '2xl': '4' }}
+            columns={{ base: '1', md: '2', xl: '3', '2xl': '4' }}
           >
             {doctors?.map((doctor, index) => (
               <Card
@@ -142,7 +142,7 @@ const FeaturedDoctors = () => {
                 border='1px solid'
                 borderColor='#e3e8ee'
               >
-                <Flex>
+                <Flex flexDir={{ base: 'column', lg: 'row' }} alignItems='center' justifyContent='center'>
                   <Image
                     src={doctor.doctorAvtar.url}
                     w='150px'

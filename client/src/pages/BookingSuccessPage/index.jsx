@@ -72,19 +72,21 @@ const BookingSuccessPage = () => {
 
       <TableContainer>
         <Table>
-          <Thead>
-            <Tr>
-              <Th>Doctor:</Th>
-              <Th>Date:</Th>
-              <Th>Patient:</Th>
-            </Tr>
-          </Thead>
           <Tbody>
             <Tr>
+              <Th>Doctor:</Th>
               <Td>
                 {` ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname}`}
               </Td>
+            </Tr>
+
+            <Tr>
+              <Th>Date:</Th>
               <Td>{moment(appointmentData.appointmentDate).format('L')}</Td>
+            </Tr>
+
+            <Tr>
+              <Th>Patient:</Th>
               <Td>
                 {appointmentData.firstname} {appointmentData.lastname}
               </Td>

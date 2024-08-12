@@ -22,7 +22,7 @@ const PatientModal = ({ isModalOpen, setIsModalOpen, handleSavePatient }) => {
     <Modal
       isOpen={isModalOpen}
       onClose={() => setIsModalOpen(false)}
-      size='xl'
+      size={{ base: 'xs', md: 'xl' }}
       isCentered
     >
       <ModalOverlay />
