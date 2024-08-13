@@ -10,12 +10,7 @@ const AuthProvider = ({ children }) => {
   const { onClose } = useDisclosure();
 
   const handleLogoutUser = () => {
-    localStorage.removeItem('userId');
-    localStorage.removeItem('token');
-    localStorage.removeItem('department');
-    localStorage.removeItem('gender');
-    localStorage.removeItem('appointmentData');
-    localStorage.removeItem('appointmentId');
+    localStorage.clear();
     setUserId(null);
     onClose();
   };

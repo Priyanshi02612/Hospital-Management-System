@@ -249,5 +249,29 @@ class AppoinmentController {
       });
     }
   };
+  getAppointments = async (req, res) => {
+    try {
+      const patientId = req.params.id;
+
+      const appointments = await AppointmentModel.find({ patientId });
+
+      if (!appointments.length) {
+        return res.status(404).json({
+          success: false,
+          error: 'Appointments not found!',
+        });
+      }
+
+      res.status(200).json({
+        success: true,
+        data: appointments,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: 'Internal server error!',
+      });
+    }
+  };
 }
 module.exports = new AppoinmentController();

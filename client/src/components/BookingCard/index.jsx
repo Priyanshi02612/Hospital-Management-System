@@ -21,6 +21,8 @@ import { PaymentService } from '../../services/payment.service';
 import { loadStripe } from '@stripe/stripe-js';
 import { PUBLIC_KEY } from '../../config';
 import PatientCard from '../PatientCard';
+import moment from 'moment';
+import './index.css';
 
 const BookingCard = () => {
   const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
@@ -28,6 +30,10 @@ const BookingCard = () => {
 
   const [appointmentDate, setAppointmentDate] = useState(
     appointmentData.appointmentDate
+      ? new Date(
+          new Date(appointmentData.appointmentDate).setHours(0, 0, 0, 0)
+        ).toLocaleDateString('fr-CA')
+      : ''
   );
 
   const [hasVisited, setHasVisited] = useState(appointmentData.hasVisited);
@@ -38,6 +44,19 @@ const BookingCard = () => {
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isPaying, setIsPaying] = useState(false);
+
+  const handleBookNow = () => {
+    if (!appointmentDate) {
+      return toast({
+        title: 'Please select an appointment date',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
+    onOpen();
+  };
 
   const handlePayment = async () => {
     const stripe = await loadStripe(PUBLIC_KEY);
@@ -62,6 +81,7 @@ const BookingCard = () => {
       setIsPaying(false);
     }
   };
+  console.log(appointmentData);
 
   return (
     <Box flex='1'>
@@ -120,9 +140,10 @@ const BookingCard = () => {
             _hover={{
               bg: '#3dacbe',
             }}
-            onClick={onOpen}
+            onClick={handleBookNow}
+            isDisabled={appointmentData.isPaid}
           >
-            Book Now
+            {appointmentData.isPaid ? 'Already booked' : 'Book Now'}
           </Button>
         </Box>
       </Card>
@@ -144,18 +165,39 @@ const BookingCard = () => {
             alignItems='center'
             justifyContent='center'
             flexDir='column'
-            gap='40px'
             p='32px 60px !important'
             bg='#f3f3f3'
             borderRadius='20px'
             boxShadow='lg'
           >
-            <Text fontSize='20px' fontWeight='600' textAlign='center'>
+            <Flex gap='8px' fontSize='18px'>
+              <Text fontWeight='600'>Patient:</Text>
+
+              <Text>
+                {appointmentData.firstname} {appointmentData.lastname}
+              </Text>
+            </Flex>
+
+            <Flex gap='8px' fontSize='18px'>
+              <Text fontWeight='600'>Doctor:</Text>
+
+              <Text>
+                {` ${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
+              </Text>
+            </Flex>
+
+            <Flex gap='8px' fontSize='18px'>
+              <Text fontWeight='600'>Date:</Text>
+
+              <Text>{moment(appointmentData.appointmentDate).format('L')}</Text>
+            </Flex>
+
+            <Text fontSize='20px' fontWeight='600' textAlign='center' mt='12px'>
               Your appointment has been booked successfully. To proceed, please
               pay the consultation fees here.
             </Text>
 
-            <Flex gap='20px'>
+            <Flex gap='20px' mt='20px'>
               <Button
                 flex='1'
                 border='none'

@@ -17,4 +17,11 @@ export class AppointmentService {
     );
     return response.data;
   }
+
+  static async getAppointments(patientId) {
+    const response = await axios.get(
+      `${API_BASE_URL}/api/appointments/patient/${patientId}`
+    );
+    return response.data;
+  }
 }
