@@ -55,6 +55,18 @@ const BookingCard = () => {
       });
     }
 
+    const date = new Date(appointmentDate);
+    const now = new Date();
+
+    if (date.getTime() - now.getTime() < 0) {
+      return toast({
+        title: 'Appointment date cannot be in the past',
+        status: 'warning',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
     onOpen();
   };
 
@@ -81,7 +93,7 @@ const BookingCard = () => {
       setIsPaying(false);
     }
   };
-  console.log(appointmentData);
+  console.log(appointmentDate);
 
   return (
     <Box flex='1'>
@@ -101,8 +113,12 @@ const BookingCard = () => {
 
           <Input
             type='date'
-            value={appointmentDate}
-            onChange={(e) => setAppointmentDate(e.target.value)}
+            value={new Date(
+              new Date(appointmentDate).setHours(0, 0, 0, 0)
+            ).toLocaleDateString('fr-CA')}
+            onChange={(e) =>
+              setAppointmentDate(new Date(e.target.value).toISOString())
+            }
           />
 
           <Checkbox
@@ -182,14 +198,20 @@ const BookingCard = () => {
               <Text fontWeight='600'>Doctor:</Text>
 
               <Text>
-                {` ${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
+                {` ${
+                  appointmentData.doctor_firstname ||
+                  appointmentData.doctor.firstname
+                } ${
+                  appointmentData.doctor_lastname ||
+                  appointmentData.doctor.lastname
+                }`}
               </Text>
             </Flex>
 
             <Flex gap='8px' fontSize='18px'>
               <Text fontWeight='600'>Date:</Text>
 
-              <Text>{moment(appointmentData.appointmentDate).format('L')}</Text>
+              <Text>{moment(appointmentDate).format('L')}</Text>
             </Flex>
 
             <Text fontSize='20px' fontWeight='600' textAlign='center' mt='12px'>

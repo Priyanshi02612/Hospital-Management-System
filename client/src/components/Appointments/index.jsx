@@ -71,6 +71,7 @@ const Appointments = ({ appointments, fetchingAppointments }) => {
                       'appointmentData',
                       JSON.stringify(appointment)
                     );
+                    localStorage.setItem('appointmentId', appointment._id);
                     navigate(
                       `/doctor/${appointment.doctor.firstname}-${appointment.doctor.lastname}:${appointment.doctor.id}`
                     );
