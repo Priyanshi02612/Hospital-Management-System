@@ -3,12 +3,14 @@ import {
   CardBody,
   CardHeader,
   Flex,
+  Icon,
   SimpleGrid,
   Spinner,
   Tag,
   Text,
 } from '@chakra-ui/react';
 import React from 'react';
+import { FcSurvey } from 'react-icons/fc';
 import { useNavigate } from 'react-router';
 
 const Appointments = ({ appointments, fetchingAppointments }) => {
@@ -34,7 +36,11 @@ const Appointments = ({ appointments, fetchingAppointments }) => {
           />
         </Flex>
       ) : (
-        <CardBody minH='300px'>
+        <CardBody
+          maxH='490px !important'
+          overflow='auto'
+          style={{ scrollbarWidth: 'thin' }}
+        >
           <Flex flexDir='column' gap='20px'>
             {appointments?.map((appointment, index) => (
               <SimpleGrid
@@ -46,7 +52,7 @@ const Appointments = ({ appointments, fetchingAppointments }) => {
                 borderRadius='12px'
                 justifyItems='center'
               >
-                <Text>{index + 1}</Text>
+                <Text display={{ base: 'none', lg: 'block' }}>{index + 1}</Text>
                 <Text>
                   {appointment.doctor.firstname} {appointment.doctor.lastname}
                 </Text>
@@ -58,27 +64,33 @@ const Appointments = ({ appointments, fetchingAppointments }) => {
                   whiteSpace='nowrap'
                 >
                   <Text fontSize='18px' fontWeight='600' letterSpacing='2px'>
-                    {appointment.isPaid ? 'Confirmed' : 'Awaiting Payment'}
+                    {appointment.isPaid ? 'Booked' : 'Pending'}
                   </Text>
                 </Tag>
 
-                <Text
-                  fontWeight='600'
-                  cursor='pointer'
-                  onClick={() => {
-                    localStorage.setItem('isBooked', true);
-                    localStorage.setItem(
-                      'appointmentData',
-                      JSON.stringify(appointment)
-                    );
-                    localStorage.setItem('appointmentId', appointment._id);
-                    navigate(
-                      `/doctor/${appointment.doctor.firstname}-${appointment.doctor.lastname}:${appointment.doctor.id}`
-                    );
-                  }}
-                >
-                  Doctor's Details
-                </Text>
+                <Flex alignItems='center' fontWeight='600'>
+                  <Icon
+                    as={FcSurvey}
+                    w='32px'
+                    h='32px'
+                    cursor='pointer'
+                    onClick={() => {
+                      localStorage.setItem('isBooked', true);
+                      localStorage.setItem(
+                        'appointmentData',
+                        JSON.stringify(appointment)
+                      );
+                      localStorage.setItem('appointmentId', appointment._id);
+                      navigate(
+                        `/doctor/${appointment.doctor.firstname}-${appointment.doctor.lastname}:${appointment.doctor.id}`
+                      );
+                    }}
+                  />
+
+                  <Text display={{ base: 'block', lg: 'none', xl: 'block' }}>
+                    Details
+                  </Text>
+                </Flex>
               </SimpleGrid>
             ))}
           </Flex>
