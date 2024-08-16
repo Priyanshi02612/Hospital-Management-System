@@ -288,7 +288,7 @@ const AppointmentForm = () => {
               onChange={(e) =>
                 setAppointmentData({
                   ...appointmentData,
-                  appointmentDate: e.target.value,
+                  appointmentDate: new Date(e.target.value).toISOString(),
                 })
               }
             />

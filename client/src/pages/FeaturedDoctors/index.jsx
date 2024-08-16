@@ -57,9 +57,7 @@ const FeaturedDoctors = () => {
       doctor_lastname: lastname,
       doctor_id: doctorId,
       department: department,
-      appointmentDate: new Date(
-        new Date().setHours(0, 0, 0, 0)
-      ).toLocaleDateString('fr-CA'),
+      appointmentDate: new Date(Date.now() + 86400000).toISOString(),
     });
   };
 

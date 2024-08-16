@@ -93,7 +93,6 @@ const BookingCard = () => {
       setIsPaying(false);
     }
   };
-  console.log(appointmentDate);
 
   return (
     <Box flex='1'>
