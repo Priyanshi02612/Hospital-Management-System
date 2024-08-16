@@ -33,8 +33,7 @@ const UserProvider = ({ children }) => {
 
   const toast = useToast();
 
-  const [appointmentId, setAppointmentId] = useState('');
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const { onOpen } = useDisclosure();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   useEffect(() => {
@@ -123,8 +122,6 @@ const UserProvider = ({ children }) => {
         appointmentData,
         user._id
       );
-
-      setAppointmentId(response.data._id);
 
       toast({
         title: response.message,

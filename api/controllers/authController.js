@@ -244,5 +244,46 @@ class AuthController {
       });
     }
   };
+
+  forgotPassword = async (req, res) => {
+    try {
+      const userId = req.body.userId;
+      const password = req.body.password;
+
+      const user = await UserModel.findById({ _id: userId });
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          error: 'User not found!',
+        });
+      }
+
+      const isPassword = await bcrypt.compareSync(password.old, user.password);
+
+      if (!isPassword) {
+        return res.status(400).json({
+          success: false,
+          error: 'Old password is incorrect!',
+        });
+      }
+
+      const salt = bcrypt.genSaltSync(10);
+      const hash = bcrypt.hashSync(password.new, salt);
+
+      await UserModel.findByIdAndUpdate({ _id: userId }, { password: hash });
+
+      res.status(200).json({
+        success: true,
+        message: 'Password updated successfully!',
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        success: false,
+        error: 'Error while forgot password!',
+      });
+    }
+  };
 }
 module.exports = new AuthController();

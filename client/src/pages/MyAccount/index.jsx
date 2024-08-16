@@ -19,8 +19,7 @@ import userAvatar from '../../assets/user_avatar.png';
 import { AuthContext } from '../../context/AuthContext';
 import { AppointmentService } from '../../services/appointment.service';
 import { useNavigate } from 'react-router';
-import Profile from '../../components/Profile';
-import Appointments from '../../components/Appointments';
+import { Profile, Appointments, Password } from '../../components';
 
 const MyAccount = () => {
   const navigate = useNavigate();
@@ -124,6 +123,7 @@ const MyAccount = () => {
           >
             <Tab>Profile</Tab>
             <Tab>Appointments</Tab>
+            <Tab>Password</Tab>
           </TabList>
 
           <Divider />
@@ -132,11 +132,15 @@ const MyAccount = () => {
             <TabPanel>
               <Profile />
             </TabPanel>
+
             <TabPanel>
               <Appointments
                 appointments={appointments}
                 fetchingAppointments={fetchingAppointments}
               />
+            </TabPanel>
+            <TabPanel>
+              <Password />
             </TabPanel>
           </TabPanels>
         </Tabs>

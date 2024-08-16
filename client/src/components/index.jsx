@@ -10,6 +10,7 @@ import Hero from './Hero';
 import LoginModal from './LoginModal';
 import MessageForm from './MessageForm';
 import Navbar from './Navbar';
+import Password from './Password';
 import PatientCard from './PatientCard';
 import PatientModal from './PatientModal';
 import Profile from './Profile';
@@ -32,4 +33,5 @@ export {
   PatientModal,
   Appointments,
   Profile,
+  Password,
 };
