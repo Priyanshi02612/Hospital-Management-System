@@ -44,16 +44,16 @@ const Dashboard = () => {
   }, []);
 
   const handleStatusUpdate = async (status, appointmentId) => {
+    setAppointments((prevAppointments) =>
+      prevAppointments.map((appointment) =>
+        appointment._id === appointmentId
+          ? { ...appointment, status: status }
+          : appointment
+      )
+    );
+    
     try {
       const response = await UserService.updateStatus(status, appointmentId);
-      
-      setAppointments((prevAppointments) =>
-        prevAppointments.map((appointment) =>
-          appointment._id === appointmentId
-            ? { ...appointment, status: status }
-            : appointment
-        )
-      );
 
       toast({
         title: response.message,
