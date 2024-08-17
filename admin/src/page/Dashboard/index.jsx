@@ -14,7 +14,6 @@ const Dashboard = () => {
   const { user } = useContext(AuthContext);
   const [appointments, setAppointments] = useState([]);
   const [fetchingAppointments, setFetchingAppointments] = useState(false);
-  const [status, setStatus] = useState('');
 
   const toast = useToast();
 
@@ -42,13 +41,20 @@ const Dashboard = () => {
     };
 
     fetchAllAppointments();
-  }, [status]);
+  }, []);
 
   const handleStatusUpdate = async (status, appointmentId) => {
-    setStatus(status);
-
     try {
       const response = await UserService.updateStatus(status, appointmentId);
+      
+      setAppointments((prevAppointments) =>
+        prevAppointments.map((appointment) =>
+          appointment._id === appointmentId
+            ? { ...appointment, status: status }
+            : appointment
+        )
+      );
+
       toast({
         title: response.message,
         status: 'success',
