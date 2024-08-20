@@ -174,8 +174,8 @@ class AuthController {
       });
 
       if (
-        existingUser.role === 'subadmin' ||
-        existingUser.role === 'mainadmin'
+        existingUser?.role === 'subadmin' ||
+        existingUser?.role === 'mainadmin'
       ) {
         return res.status(400).json({
           success: false,
