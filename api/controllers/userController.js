@@ -290,36 +290,8 @@ class UserController {
 
   updateUser = async (req, res) => {
     try {
-      const objectToBeUpdated = req.body.accountData;
+      const objectToBeUpdated = req.body.data;
       const userId = req.params.id;
-
-      const requiredFields = [
-        'firstname',
-        'lastname',
-        'phone',
-        'gender',
-        'dob',
-        'nic',
-      ];
-
-      const missingFields = requiredFields.filter(
-        (field) => !objectToBeUpdated[field]
-      );
-
-      if (missingFields.length > 0) {
-        return res.status(400).json({
-          success: false,
-          error: 'All fields are required.',
-        });
-      }
-
-      // Validate date of birth
-      if (isNaN(new Date(objectToBeUpdated.dob).getTime())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid date of birth',
-        });
-      }
 
       // Check if user already exists
       const updatedUser = await UserModel.findByIdAndUpdate(
@@ -327,6 +299,7 @@ class UserController {
         objectToBeUpdated,
         { new: true }
       );
+
       res.status(200).json({
         success: true,
         message: 'User updated successfully!',
@@ -385,6 +358,47 @@ class UserController {
       res.status(500).json({
         success: false,
         error: 'Error while fetching doctors!',
+      });
+    }
+  };
+
+  updatePassword = async (req, res) => {
+    try {
+      const userId = req.body.userId;
+      const password = req.body.password;
+
+      const user = await UserModel.findById({ _id: userId });
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          error: 'User not found!',
+        });
+      }
+
+      const isPassword = await bcrypt.compareSync(password.old, user.password);
+
+      if (!isPassword) {
+        return res.status(400).json({
+          success: false,
+          error: 'Old password is incorrect!',
+        });
+      }
+
+      const salt = bcrypt.genSaltSync(10);
+      const hash = bcrypt.hashSync(password.new, salt);
+
+      await UserModel.findByIdAndUpdate({ _id: userId }, { password: hash });
+
+      res.status(200).json({
+        success: true,
+        message: 'Password updated successfully!',
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        success: false,
+        error: 'Error while forgot password!',
       });
     }
   };

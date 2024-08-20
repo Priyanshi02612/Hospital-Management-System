@@ -3,16 +3,14 @@ import { API_BASE_URL } from '../config';
 
 export class UserService {
   static async getUserDetails(userId) {
-    const response = await axios.get(
-      `${API_BASE_URL}/api/users/${userId}`
-    );
+    const response = await axios.get(`${API_BASE_URL}/api/users/${userId}`);
     return response.data;
   }
 
   static async updateUser(userId, accountData) {
     const response = await axios.put(
       `${API_BASE_URL}/api/users/patient/${userId}`,
-      { accountData }
+      { data: accountData }
     );
     return response.data;
   }
@@ -30,9 +28,15 @@ export class UserService {
   }
 
   static async getDoctorById(doctorId) {
-    const response = await axios.get(
-      `${API_BASE_URL}/api/users/${doctorId}`
-    );
+    const response = await axios.get(`${API_BASE_URL}/api/users/${doctorId}`);
+    return response.data;
+  }
+
+  static async updatePassword(userId, password) {
+    const response = await axios.put(`${API_BASE_URL}/api/users/passwords`, {
+      userId,
+      password,
+    });
     return response.data;
   }
 }

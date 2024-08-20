@@ -7,7 +7,8 @@ router.get('/doctors/', userController.getAllDoctors);
 router.get('/:id', userController.getUserDetails);
 router.post('/admin/',  userController.addAdmin);
 router.post('/doctor/', userController.addNewDoctor);
-router.put('/patient/:id', userController.updateUser);
 router.post('/doctors',userController.getDoctorsByDepartment)
+router.put('/patient/:id', userController.updateUser);
+router.put('/passwords', userController.updatePassword);
 
 module.exports = router;

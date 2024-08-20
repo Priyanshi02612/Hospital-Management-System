@@ -13,7 +13,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useContext, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
-import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../services/user.service';
 
 const Password = () => {
   const { userId } = useContext(AuthContext);
@@ -59,7 +59,7 @@ const Password = () => {
     try {
       setUpdatingPassword(true);
 
-      const response = await AuthService.forgotPassword(userId, password);
+      const response = await UserService.updatePassword(userId, password);
 
       if (response.success === true) {
         toast({
@@ -168,9 +168,9 @@ const Password = () => {
           />
         </FormControl>
 
-        <Box textAlign='end' mt='12px'>
+        <Box mt='12px'>
           <Checkbox onChange={(e) => setShow(e.target.checked)}>
-            Show passwords
+            Show Passwords
           </Checkbox>
         </Box>
       </CardBody>

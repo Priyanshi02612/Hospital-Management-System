@@ -58,6 +58,28 @@ const Profile = () => {
   };
 
   const handleSaveChanges = async () => {
+    const requiredFields = [
+      'firstname',
+      'lastname',
+      'phone',
+      'gender',
+      'dob',
+      'nic',
+    ];
+
+    const missingFields = requiredFields.filter(
+      (field) => !accountData[field]
+    );
+
+    if (missingFields.length > 0) {
+      return toast({
+        title: 'All fields are required.',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
     try {
       setUpdatingUser(true);
 

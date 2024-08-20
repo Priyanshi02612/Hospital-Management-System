@@ -22,15 +22,4 @@ export class AuthService {
     });
     return response.data;
   }
-
-  static async forgotPassword(userId, password) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/auth/forgot-password`,
-      {
-        userId,
-        password,
-      }
-    );
-    return response.data;
-  }
 }
