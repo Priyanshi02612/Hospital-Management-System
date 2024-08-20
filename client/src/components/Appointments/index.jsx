@@ -4,6 +4,7 @@ import {
   CardHeader,
   Flex,
   Icon,
+  Image,
   SimpleGrid,
   Spinner,
   Tag,
@@ -12,6 +13,7 @@ import {
 import React from 'react';
 import { FcSurvey } from 'react-icons/fc';
 import { useNavigate } from 'react-router';
+import noAppointments from '../../assets/no-data.png';
 
 const Appointments = ({ appointments, fetchingAppointments }) => {
   const navigate = useNavigate();
@@ -35,7 +37,7 @@ const Appointments = ({ appointments, fetchingAppointments }) => {
             borderLeftColor='#205ca6'
           />
         </Flex>
-      ) : (
+      ) : appointments ? (
         <CardBody
           maxH='490px !important'
           overflow='auto'
@@ -95,6 +97,18 @@ const Appointments = ({ appointments, fetchingAppointments }) => {
             ))}
           </Flex>
         </CardBody>
+      ) : (
+        <Flex w='100%' alignItems='center' flexDir='column' p='20px'>
+          <Image src={noAppointments} w='200px' />
+
+          <Text
+            fontWeight='900'
+            fontSize={{ base: '28px', lg: '32px' }}
+            color='#5868b0'
+          >
+            No Appointments!
+          </Text>
+        </Flex>
       )}
     </Card>
   );
