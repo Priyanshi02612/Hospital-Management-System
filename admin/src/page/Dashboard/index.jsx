@@ -8,13 +8,14 @@ import {
 import { UserService } from '../../service/user.service';
 import { AuthContext } from '../../context/AuthContext';
 import noData from '../../assets/no-data.png';
+import { DoctorContext } from '../../context/DoctorContext';
 
 const Dashboard = () => {
   const isTabletSize = window.innerWidth <= 768;
   const { user } = useContext(AuthContext);
   const [appointments, setAppointments] = useState([]);
   const [fetchingAppointments, setFetchingAppointments] = useState(false);
-
+  const { doctors, fetchingDoctors } = useContext(DoctorContext);
   const toast = useToast();
 
   useEffect(() => {
@@ -51,7 +52,7 @@ const Dashboard = () => {
           : appointment
       )
     );
-    
+
     try {
       const response = await UserService.updateStatus(status, appointmentId);
 
@@ -150,7 +151,15 @@ const Dashboard = () => {
           >
             <Text>Registered Doctors</Text>
 
-            <Text>5</Text>
+            {fetchingDoctors ? (
+              <Spinner
+                size='sm'
+                borderBottomColor='#205ca6'
+                borderLeftColor='#205ca6'
+              />
+            ) : (
+              <Text>{doctors?.length}</Text>
+            )}
           </Flex>
         </Flex>
       </Flex>

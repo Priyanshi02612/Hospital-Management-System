@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   Box,
   Card,
@@ -14,41 +14,14 @@ import {
   Text,
   Th,
   Tr,
-  useToast,
 } from '@chakra-ui/react';
 import '../../index.css';
-import { UserService } from '../../service/user.service';
 import noData from '../../assets/no_doctors.png';
 import moment from 'moment';
+import { DoctorContext } from '../../context/DoctorContext';
 
 const Doctors = () => {
-  const [doctors, setDoctors] = useState([]);
-  const [fetchingDoctors, setFetchingDoctors] = useState(false);
-  const toast = useToast();
-
-  useEffect(() => {
-    const fetchAllDoctors = async () => {
-      try {
-        setFetchingDoctors(true);
-
-        const response = await UserService.getAllDoctors();
-        setDoctors(response.data);
-      } catch (error) {
-        toast({
-          title: 'Error',
-          status: 'error',
-          duration: 2000,
-          isClosable: true,
-        });
-      } finally {
-        setTimeout(() => {
-          setFetchingDoctors(false);
-        }, [1000]);
-      }
-    };
-
-    fetchAllDoctors();
-  }, []);
+  const { doctors, fetchingDoctors } = useContext(DoctorContext);
 
   return (
     <Box p={{ base: '20px 40px 44px', md: '56px' }} h='100%' overflow='auto'>
