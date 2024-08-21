@@ -40,11 +40,17 @@ const UserProvider = ({ children }) => {
     const fetchDoctors = async () => {
       try {
         setFetchingDoctors(true);
-        const response = await UserService.getDoctorsByDepartment(
-          department,
-          gender
-        );
-        setDoctors(response.data);
+
+        if (department === 'all' && gender === '') {
+          const response = await UserService.getAllDoctors();
+          setDoctors(response.data);
+        } else {
+          const response = await UserService.getDoctorsByDepartment(
+            department,
+            gender
+          );
+          setDoctors(response.data);
+        }
       } catch (error) {
         setDoctors();
       } finally {

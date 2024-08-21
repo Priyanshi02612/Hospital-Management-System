@@ -3,6 +3,7 @@ import { Flex, FormControl, FormLabel, Select } from '@chakra-ui/react';
 import { UserContext } from '../../context/UserContext';
 
 const departments = [
+  'all',
   'pediatrics',
   'orthopedics',
   'cardiology',
@@ -99,9 +100,6 @@ const SearchBar = () => {
             localStorage.setItem('department', e.target.value);
           }}
         >
-          <option value='' disabled>
-            Departments
-          </option>
           {departments.map((department, index) => (
             <option value={department} key={index}>
               {department}

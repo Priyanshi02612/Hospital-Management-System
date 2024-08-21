@@ -319,6 +319,26 @@ class UserController {
       const department = req.query.department;
       const gender = req.query.gender;
 
+      if (department === 'all') {
+        const doctors = await UserModel.find({
+          gender: gender,
+          role: 'doctor',
+        });
+
+        if (!doctors.length) {
+          return res.status(404).json({
+            success: false,
+            error: 'No doctors found!',
+          });
+        }
+
+        return res.status(200).json({
+          success: true,
+          data: doctors,
+          message: 'Doctors fetched successfully!',
+        });
+      }
+
       if (department && gender === '') {
         const doctors = await UserModel.find({ doctorDepartment: department });
 
