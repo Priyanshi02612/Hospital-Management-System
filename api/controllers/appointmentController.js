@@ -215,9 +215,6 @@ class AppoinmentController {
     try {
       const appointmentId = req.params.id;
       const appointmentData = req.body;
-      
-      console.log(req);
-      console.log(appointmentData);
 
       const existAppointment = await AppointmentModel.findById(appointmentId);
 
@@ -249,6 +246,7 @@ class AppoinmentController {
       });
     }
   };
+
   getAppointments = async (req, res) => {
     try {
       const patientId = req.params.id;

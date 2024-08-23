@@ -17,32 +17,50 @@ const Appointment = () => {
 
   useEffect(() => {
     const verifyPayment = async () => {
-      if (location.search.includes('success')) {
-        const response = await PaymentService.updatePaymentStatus(
-          appointmentId,
-          true
-        );
-        toast({
-          title: 'Appointment booked successfully',
-          status: 'success',
-          duration: 2000,
-          isClosable: true,
-        });
+      try {
+        if (location.search.includes('success')) {
+          const response = await PaymentService.updatePaymentStatus(
+            appointmentId,
+            true
+          );
 
-        localStorage.setItem('appointmentData', JSON.stringify(response.data));
+          if (response.success) {
+            // Send email with receipt
+            await PaymentService.sendMail(response.data);
 
-        navigate('/booking');
-      } else if (location.search.includes('canceled')) {
+            toast({
+              title: 'Appointment booked successfully',
+              status: 'success',
+              duration: 2000,
+              isClosable: true,
+            });
+
+            localStorage.setItem(
+              'appointmentData',
+              JSON.stringify(response.data)
+            );
+            // navigate('/booking');
+          }
+        } else if (location.search.includes('canceled')) {
+          toast({
+            title: 'Attention:',
+            description:
+              'Your appointment fees are still pending. Kindly make the payment at your earliest convenience.',
+            status: 'warning',
+            duration: 5000,
+            isClosable: true,
+          });
+
+          navigate('/my-account');
+        }
+      } catch (error) {
         toast({
-          title: 'Attention:',
-          description:
-            'Your appointment fees are still pending. Kindly make the payment at your earliest convenience.',
-          status: 'warning',
+          title: 'Error',
+          description: 'Failed to send receipt email.',
+          status: 'error',
           duration: 5000,
           isClosable: true,
         });
-
-        navigate('/my-account');
       }
     };
 

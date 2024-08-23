@@ -140,7 +140,7 @@ class UserController {
         });
 
         transporter.sendMail({
-          from: '<piyuklsrya26@gmail.com>',
+          from: process.env.USER,
           to: newUser.email,
           subject: 'ZeeCare Medico Admin Panel Access',
           html: `<h2>ZeeCare Medico Admin Panel Access</h2>

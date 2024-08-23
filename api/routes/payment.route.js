@@ -1,11 +1,12 @@
 const express = require('express');
 const appointmentController = require('../controllers/appointmentController');
+const ReceiptController = require('../controllers/ReceiptController');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const router = express.Router();
 
 const Frontend_URL =
-  process.env.ENV !== 'production'
+  process.env.ENV === 'production'
     ? 'https://zeecare-medico.netlify.app'
     : 'http://localhost:5173';
 
@@ -40,4 +41,7 @@ router.post('/create-checkout-session', async (req, res) => {
 });
 
 router.put('/:id', appointmentController.updatePaymentStatus);
+
+router.post('/send-mail', ReceiptController.generateReceipt);
+
 module.exports = router;

@@ -25,6 +25,7 @@
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.14",
     "path": "^0.12.7",
+    "pdfkit": "^0.15.0",
     "referral-codes": "^3.0.0",
     "stripe": "^16.6.0",
     "validator": "^13.12.0"
