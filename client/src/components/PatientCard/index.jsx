@@ -7,15 +7,15 @@ import {
   Text,
   useToast,
 } from '@chakra-ui/react';
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { AppointmentService } from '../../services/appointment.service';
 import PatientModal from '../PatientModal';
+import { AppointmentContext } from '../../context/AppointmentContext';
 
 const PatientCard = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
-  const appointmentId = localStorage.getItem('appointmentId');
+  const { appointmentData, appointmentId, setAppointmentData } =
+    useContext(AppointmentContext);
 
   const toast = useToast();
 
@@ -25,12 +25,17 @@ const PatientCard = () => {
         appointmentData,
         appointmentId
       );
+
+      setAppointmentData(response.data);
+      localStorage.setItem('appointmentData', JSON.stringify(appointmentData));
+
       toast({
         title: response.message,
         status: 'success',
         duration: 2000,
         isClosable: true,
       });
+      setIsModalOpen(false);
     } catch (error) {
       console.log(error);
       toast({

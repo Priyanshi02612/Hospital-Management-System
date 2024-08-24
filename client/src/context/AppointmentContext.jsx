@@ -6,22 +6,24 @@ import { AuthContext } from './AuthContext';
 export const AppointmentContext = createContext();
 
 const AppointmentProvider = ({ children }) => {
-  const [appointmentData, setAppointmentData] = useState({
-    firstname: '',
-    lastname: '',
-    email: '',
-    phone: '',
-    gender: '',
-    dob: '',
-    nic: '',
-    appointmentDate: '',
-    department: '',
-    doctor_firstname: '',
-    doctor_lastname: '',
-    doctor_id: '',
-    hasVisited: false,
-    address: '',
-  });
+  const [appointmentData, setAppointmentData] = useState(
+    JSON.parse(localStorage.getItem('appointmentData')) || {
+      firstname: '',
+      lastname: '',
+      email: '',
+      phone: '',
+      gender: '',
+      dob: '',
+      nic: '',
+      appointmentDate: '',
+      department: '',
+      doctor_firstname: '',
+      doctor_lastname: '',
+      doctor_id: '',
+      hasVisited: false,
+      address: '',
+    }
+  );
 
   const { user } = useContext(AuthContext);
 
@@ -29,7 +31,9 @@ const AppointmentProvider = ({ children }) => {
 
   const toast = useToast();
 
-  const [appointmentId, setAppointmentId] = useState('');
+  const [appointmentId, setAppointmentId] = useState(
+    localStorage.getItem('appointmentId') || ''
+  );
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const handleBookAppointment = async () => {
@@ -41,9 +45,11 @@ const AppointmentProvider = ({ children }) => {
         user._id
       );
 
+      setAppointmentData(response.data);
       localStorage.setItem('appointmentData', JSON.stringify(appointmentData));
-      localStorage.setItem('appointmentId', response.data._id);
+
       setAppointmentId(response.data._id);
+      localStorage.setItem('appointmentId', response.data._id);
 
       toast({
         title: response.message,

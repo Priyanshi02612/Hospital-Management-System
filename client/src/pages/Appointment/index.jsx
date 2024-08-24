@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Box, Flex, Image, Text, useToast } from '@chakra-ui/react';
 import signinImage from '../../assets/signin.png';
 import { AppointmentForm, Hero } from '../../components';
 import { useLocation, useNavigate } from 'react-router';
 import { PaymentService } from '../../services/payment.service';
 import appointmentImage from '../../assets/services.png';
+import { AppointmentContext } from '../../context/AppointmentContext';
 
 const Appointment = () => {
   const location = useLocation();
@@ -12,6 +13,8 @@ const Appointment = () => {
 
   const splitArray = location.search.split(':');
   const appointmentId = splitArray[1];
+
+  const { setAppointmentData } = useContext(AppointmentContext);
 
   const toast = useToast();
 
@@ -24,6 +27,8 @@ const Appointment = () => {
             true
           );
 
+          navigate('/booking');
+
           if (response.success) {
             // Send email with receipt
             await PaymentService.sendMail(response.data);
@@ -35,11 +40,11 @@ const Appointment = () => {
               isClosable: true,
             });
 
+            setAppointmentData(response.data);
             localStorage.setItem(
               'appointmentData',
               JSON.stringify(response.data)
             );
-            // navigate('/booking');
           }
         } else if (location.search.includes('canceled')) {
           toast({

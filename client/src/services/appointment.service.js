@@ -13,7 +13,7 @@ export class AppointmentService {
   static async updatePatient(appointmentData, appointmentId) {
     const response = await axios.put(
       `${API_BASE_URL}/api/appointments/patient/${appointmentId}`,
-      { appointmentData }
+      appointmentData
     );
     return response.data;
   }

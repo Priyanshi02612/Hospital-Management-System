@@ -9,17 +9,17 @@ import {
   Td,
   Text,
   Th,
-  Thead,
   Tr,
 } from '@chakra-ui/react';
-import React from 'react';
+import React, { useContext } from 'react';
 import bookedImage from '../../assets/booked.png';
 import { useNavigate } from 'react-router';
 import moment from 'moment';
+import { AppointmentContext } from '../../context/AppointmentContext';
 
 const BookingSuccessPage = () => {
   const navigate = useNavigate();
-  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
+  const { appointmentData } = useContext(AppointmentContext);
 
   return (
     <Flex

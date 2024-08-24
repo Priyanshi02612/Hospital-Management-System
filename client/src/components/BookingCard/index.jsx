@@ -16,27 +16,29 @@ import {
   useDisclosure,
   useToast,
 } from '@chakra-ui/react';
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { PaymentService } from '../../services/payment.service';
 import { loadStripe } from '@stripe/stripe-js';
 import { PUBLIC_KEY } from '../../config';
 import PatientCard from '../PatientCard';
 import moment from 'moment';
 import './index.css';
+import { AppointmentService } from '../../services/appointment.service';
+import { AppointmentContext } from '../../context/AppointmentContext';
 
 const BookingCard = () => {
-  const appointmentData = JSON.parse(localStorage.getItem('appointmentData'));
-  const appointmentId = localStorage.getItem('appointmentId');
+  const { appointmentData, appointmentId, setAppointmentData } =
+    useContext(AppointmentContext);
 
   const [appointmentDate, setAppointmentDate] = useState(
-    appointmentData.appointmentDate
+    appointmentData?.appointmentDate
       ? new Date(
-          new Date(appointmentData.appointmentDate).setHours(0, 0, 0, 0)
+          new Date(appointmentData?.appointmentDate).setHours(0, 0, 0, 0)
         ).toLocaleDateString('fr-CA')
       : ''
   );
 
-  const [hasVisited, setHasVisited] = useState(appointmentData.hasVisited);
+  const [hasVisited, setHasVisited] = useState(appointmentData?.hasVisited);
 
   const toast = useToast();
 
@@ -45,7 +47,15 @@ const BookingCard = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isPaying, setIsPaying] = useState(false);
 
-  const handleBookNow = () => {
+  useEffect(() => {
+    setAppointmentData({
+      ...appointmentData,
+      appointmentDate: appointmentDate,
+      hasVisited: hasVisited,
+    });
+  }, [hasVisited]);
+
+  const handleBookNow = async () => {
     if (!appointmentDate) {
       return toast({
         title: 'Please select an appointment date',
@@ -65,6 +75,12 @@ const BookingCard = () => {
         duration: 2000,
         isClosable: true,
       });
+    }
+
+    try {
+      await AppointmentService.updatePatient(appointmentData, appointmentId);
+    } catch (error) {
+      console.log(error);
     }
 
     onOpen();
@@ -156,9 +172,9 @@ const BookingCard = () => {
               bg: '#3dacbe',
             }}
             onClick={handleBookNow}
-            isDisabled={appointmentData.isPaid}
+            isDisabled={appointmentData?.isPaid}
           >
-            {appointmentData.isPaid ? 'Already booked' : 'Book Now'}
+            {appointmentData?.isPaid ? 'Already booked' : 'Book Now'}
           </Button>
         </Box>
       </Card>
@@ -189,7 +205,7 @@ const BookingCard = () => {
               <Text fontWeight='600'>Patient:</Text>
 
               <Text>
-                {appointmentData.firstname} {appointmentData.lastname}
+                {appointmentData?.firstname} {appointmentData?.lastname}
               </Text>
             </Flex>
 
@@ -198,11 +214,11 @@ const BookingCard = () => {
 
               <Text>
                 {` ${
-                  appointmentData.doctor_firstname ||
-                  appointmentData.doctor.firstname
+                  appointmentData?.doctor_firstname ||
+                  appointmentData?.doctor.firstname
                 } ${
-                  appointmentData.doctor_lastname ||
-                  appointmentData.doctor.lastname
+                  appointmentData?.doctor_lastname ||
+                  appointmentData?.doctor.lastname
                 }`}
               </Text>
             </Flex>
