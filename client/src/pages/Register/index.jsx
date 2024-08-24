@@ -137,7 +137,7 @@ const Register = () => {
             <Flex justifyContent='center'>
               <Image
                 src={logo}
-                w='160px'
+                w='100px'
                 cursor='pointer'
                 onClick={() => navigate('/')}
               />

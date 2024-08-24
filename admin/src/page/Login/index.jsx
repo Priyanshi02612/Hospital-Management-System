@@ -104,7 +104,7 @@ const Login = () => {
         >
           <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
             <Flex justifyContent='center'>
-              <Image src={logo} w='160px' />
+              <Image src={logo} w='100px' />
             </Flex>
 
             <Text
