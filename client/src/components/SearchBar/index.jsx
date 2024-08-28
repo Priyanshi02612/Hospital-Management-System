@@ -10,7 +10,7 @@ const departments = [
   'neurology',
   'oncology',
   'radiology',
-  'physical Therapy',
+  'physical therapy',
   'dermatology',
   'ent',
 ];
