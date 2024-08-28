@@ -29,22 +29,22 @@ const Appointment = () => {
 
           navigate('/booking');
 
+          toast({
+            title: 'Appointment booked successfully',
+            status: 'success',
+            duration: 2000,
+            isClosable: true,
+          });
+
+          setAppointmentData(response.data);
+          localStorage.setItem(
+            'appointmentData',
+            JSON.stringify(response.data)
+          );
+
           if (response.success) {
             // Send email with receipt
             await PaymentService.sendMail(response.data);
-
-            toast({
-              title: 'Appointment booked successfully',
-              status: 'success',
-              duration: 2000,
-              isClosable: true,
-            });
-
-            setAppointmentData(response.data);
-            localStorage.setItem(
-              'appointmentData',
-              JSON.stringify(response.data)
-            );
           }
         } else if (location.search.includes('canceled')) {
           toast({
