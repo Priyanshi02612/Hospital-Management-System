@@ -165,7 +165,7 @@ class AppoinmentController {
 
       return res.status(200).json({
         success: true,
-        error: 'Appointment deleted successfully',
+        message: 'Appointment deleted successfully',
       });
     } catch (error) {
       console.log(error);

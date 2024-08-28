@@ -193,11 +193,13 @@ const Dashboard = () => {
           {isTabletSize ? (
             <DashboardVerticalTable
               appointments={appointments}
+              setAppointments={setAppointments}
               handleStatusUpdate={handleStatusUpdate}
             />
           ) : (
             <DashboardHorizontalTable
               appointments={appointments}
+              setAppointments={setAppointments}
               handleStatusUpdate={handleStatusUpdate}
             />
           )}

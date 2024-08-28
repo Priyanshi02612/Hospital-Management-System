@@ -18,9 +18,7 @@ export class UserService {
   }
 
   static async getUserDetails(userId) {
-    const response = await axios.get(
-      `${API_BASE_URL}/api/users/${userId}`
-    );
+    const response = await axios.get(`${API_BASE_URL}/api/users/${userId}`);
     return response.data;
   }
 
@@ -47,10 +45,17 @@ export class UserService {
     return response.data;
   }
 
-  static async addNewAdmin( adminData) {
+  static async addNewAdmin(adminData) {
     const response = await axios.post(`${API_BASE_URL}/api/users/admin/`, {
       data: adminData,
     });
+    return response.data;
+  }
+
+  static async deleteAppointment(appointmentId) {
+    const response = await axios.delete(
+      `${API_BASE_URL}/api/appointments/${appointmentId}`
+    );
     return response.data;
   }
 }
