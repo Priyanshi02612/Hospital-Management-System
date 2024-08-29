@@ -42,8 +42,6 @@ const BookingCard = () => {
 
   const toast = useToast();
 
-  const fees = 200;
-
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [isPaying, setIsPaying] = useState(false);
 
@@ -88,11 +86,15 @@ const BookingCard = () => {
 
   const handlePayment = async () => {
     const stripe = await loadStripe(PUBLIC_KEY);
+    const totalFees = appointmentData.consultation + 100;
 
     try {
       setIsPaying(true);
 
-      const session = await PaymentService.sendPayment(fees, appointmentId);
+      const session = await PaymentService.sendPayment(
+        totalFees,
+        appointmentId
+      );
       const result = await stripe.redirectToCheckout({ sessionId: session.id });
       if (result.error) {
         console.error(result.error);
@@ -154,7 +156,19 @@ const BookingCard = () => {
         >
           <Text>Consultation fees:</Text>
 
-          <Text>₹{fees}</Text>
+          <Text>₹{appointmentData.consultation}</Text>
+        </Flex>
+
+        <Flex
+          gap='8px'
+          justifyContent='end'
+          mt='20px'
+          color='#205ca6'
+          fontWeight='600'
+        >
+          <Text>Service fees:</Text>
+
+          <Text>₹100</Text>
         </Flex>
 
         <Box textAlign='end'>
@@ -213,11 +227,7 @@ const BookingCard = () => {
               <Text fontWeight='600'>Doctor:</Text>
 
               <Text>
-                {` ${
-                  appointmentData?.doctor.firstname
-                } ${
-                  appointmentData?.doctor.lastname
-                }`}
+                {` ${appointmentData?.doctor.firstname} ${appointmentData?.doctor.lastname}`}
               </Text>
             </Flex>
 

@@ -115,6 +115,12 @@ const Doctors = () => {
 
                         <Td>{doctor.gender}</Td>
                       </Tr>
+
+                      <Tr>
+                        <Th>Fees</Th>
+
+                        <Td>Rs. {doctor.fees}</Td>
+                      </Tr>
                     </Tbody>
                   </Table>
                 </TableContainer>

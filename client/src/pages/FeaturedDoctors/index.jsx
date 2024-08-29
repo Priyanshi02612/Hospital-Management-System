@@ -41,7 +41,8 @@ const FeaturedDoctors = () => {
     doctorId,
     firstname,
     lastname,
-    department
+    department,
+    fees
   ) => {
     if (!token) {
       setGettingAppointment(true);
@@ -59,6 +60,7 @@ const FeaturedDoctors = () => {
         lastname: lastname,
         id: doctorId,
       },
+      consultation: fees,
       department: department,
       appointmentDate: new Date(Date.now() + 86400000).toISOString(),
     });
@@ -204,7 +206,8 @@ const FeaturedDoctors = () => {
                           doctor._id,
                           doctor.firstname,
                           doctor.lastname,
-                          doctor.doctorDepartment
+                          doctor.doctorDepartment,
+                          doctor.fees
                         )
                       }
                     >

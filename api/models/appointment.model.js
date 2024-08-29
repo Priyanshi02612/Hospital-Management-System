@@ -74,6 +74,9 @@ const AppointmentSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  consultation: {
+    type: Number,
+  },
 });
 
 const AppointmentModel = mongoose.model('Appointment', AppointmentSchema);

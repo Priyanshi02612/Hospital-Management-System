@@ -27,6 +27,7 @@ const AddNewDoctor = () => {
     dob: '',
     nic: '',
     doctorDepartment: '',
+    fees: 0,
   });
 
   const handleImagePreview = (e) => {
@@ -55,6 +56,7 @@ const AddNewDoctor = () => {
         'dob',
         'nic',
         'doctorDepartment',
+        'fees'
       ];
 
       fields.forEach((field) => {
@@ -76,6 +78,7 @@ const AddNewDoctor = () => {
         dob: '',
         nic: '',
         doctorDepartment: '',
+        fees: 0,
       });
 
       setImagePreview(null);

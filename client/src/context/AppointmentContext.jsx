@@ -24,6 +24,7 @@ const AppointmentProvider = ({ children }) => {
       },
       hasVisited: false,
       address: '',
+      consultation: 0,
     }
   );
 

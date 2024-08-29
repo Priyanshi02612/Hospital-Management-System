@@ -340,7 +340,8 @@ const AppointmentForm = () => {
             <Select
               value={`${appointmentData.doctor.id} ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname}`}
               onChange={(e) => {
-                const [id, firstName, lastName] = e.target.value.split(' ');
+                const [id, firstName, lastName, fees] =
+                  e.target.value.split(' ');
 
                 setAppointmentData({
                   ...appointmentData,
@@ -350,6 +351,7 @@ const AppointmentForm = () => {
                     lastname: lastName,
                     id: id,
                   },
+                  consultation: fees,
                 });
               }}
               disabled={!appointmentData.department}
@@ -362,7 +364,7 @@ const AppointmentForm = () => {
                 )
                 .map((doctor, index) => (
                   <option
-                    value={`${doctor._id} ${doctor.firstname} ${doctor.lastname}`}
+                    value={`${doctor._id} ${doctor.firstname} ${doctor.lastname} ${doctor.fees}`}
                     key={index}
                   >
                     {` Dr. ${doctor.firstname} ${doctor.lastname} `}

@@ -202,6 +202,29 @@ const DoctorInputForm = ({
 
         <FormControl mt='12px'>
           <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
+            Fees
+          </FormLabel>
+
+          <Input
+            type='number'
+            placeholder='Enter consultation fees'
+            borderWidth='0px 0px 2px 0px'
+            borderRadius='0'
+            _focusVisible={{
+              borderBottomColor: '#3dacbe',
+            }}
+            value={doctorData.fees}
+            onChange={(e) =>
+              setDoctorData({ ...doctorData, fees: e.target.value })
+            }
+            onKeyDown={(event) => handleKeyPress(event)}
+          />
+        </FormControl>
+      </Flex>
+
+      <Flex w={{ base: '100%', lg: '50%' }}>
+        <FormControl mt='12px'>
+          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
             Department
           </FormLabel>
 

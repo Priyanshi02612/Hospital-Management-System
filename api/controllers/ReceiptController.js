@@ -108,8 +108,8 @@ function generateReceiptPDF(data, outputPath) {
 
   // Table Data
   const paymentDetails = [
-    { description: 'Consultation Fee', amount: 'Rs.200' },
-    { description: 'Service Charge', amount: 'Rs.50' },
+    { description: 'Consultation Fee', amount: `Rs.${data.consultation}` },
+    { description: 'Service Charge', amount: 'Rs.100' },
   ];
 
   paymentDetails.forEach((item, index) => {
@@ -144,7 +144,11 @@ function generateReceiptPDF(data, outputPath) {
     .font('Times-Roman')
     .fillColor('#000000')
     .text('Total Amount', 50, tableTop + rowHeight + 4 * rowHeight)
-    .text('Rs. 250', 50 + columnWidth, tableTop + rowHeight + 4 * rowHeight);
+    .text(
+      `Rs. ${data.consultation + 100}`,
+      50 + columnWidth,
+      tableTop + rowHeight + 4 * rowHeight
+    );
 
   // Draw Table Footer Line
   doc
