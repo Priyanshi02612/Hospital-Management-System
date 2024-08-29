@@ -149,7 +149,6 @@ const BookingSuccessPage = () => {
             }}
             onClick={() => {
               navigate('/');
-              localStorage.removeItem('appointmentData');
               localStorage.removeItem('appointmentId');
               localStorage.removeItem('department');
             }}
