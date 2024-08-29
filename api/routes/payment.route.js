@@ -29,8 +29,8 @@ router.post('/create-checkout-session', async (req, res) => {
         },
       ],
       mode: 'payment',
-      success_url: `${Frontend_URL}/appointment?success=true:${appointmentId}`,
-      cancel_url: `${Frontend_URL}/appointment?canceled=true:${appointmentId}`,
+      success_url: `${Frontend_URL}/booking?success=true:${appointmentId}`,
+      cancel_url: `${Frontend_URL}/booking?canceled=true:${appointmentId}`,
     });
 
     res.json({ id: session.id });

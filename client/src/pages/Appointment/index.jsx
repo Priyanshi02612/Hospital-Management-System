@@ -1,76 +1,13 @@
-import React, { useContext, useEffect } from 'react';
-import { Box, Flex, Image, Text, useToast } from '@chakra-ui/react';
+import React from 'react';
+import { Box, Flex, Image, Text } from '@chakra-ui/react';
 import signinImage from '../../assets/signin.png';
 import { AppointmentForm, Hero } from '../../components';
-import { useLocation, useNavigate } from 'react-router';
-import { PaymentService } from '../../services/payment.service';
 import appointmentImage from '../../assets/services.png';
-import { AppointmentContext } from '../../context/AppointmentContext';
 
 const Appointment = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
 
-  const splitArray = location.search.split(':');
-  const appointmentId = splitArray[1];
 
-  const { setAppointmentData } = useContext(AppointmentContext);
 
-  const toast = useToast();
-
-  useEffect(() => {
-    const verifyPayment = async () => {
-      try {
-        if (location.search.includes('success')) {
-          const response = await PaymentService.updatePaymentStatus(
-            appointmentId,
-            true
-          );
-
-          navigate('/booking');
-
-          toast({
-            title: 'Appointment booked successfully',
-            status: 'success',
-            duration: 2000,
-            isClosable: true,
-          });
-
-          setAppointmentData(response.data);
-          localStorage.setItem(
-            'appointmentData',
-            JSON.stringify(response.data)
-          );
-
-          if (response.success) {
-            // Send email with receipt
-            await PaymentService.sendMail(response.data);
-          }
-        } else if (location.search.includes('canceled')) {
-          toast({
-            title: 'Attention:',
-            description:
-              'Your appointment fees are still pending. Kindly make the payment at your earliest convenience.',
-            status: 'warning',
-            duration: 5000,
-            isClosable: true,
-          });
-
-          navigate('/my-account');
-        }
-      } catch (error) {
-        toast({
-          title: 'Error',
-          description: 'Failed to send receipt email.',
-          status: 'error',
-          duration: 5000,
-          isClosable: true,
-        });
-      }
-    };
-
-    verifyPayment();
-  }, []);
 
   return (
     <Box my='40px' p={{ base: '0px 40px', xl: '0px 100px' }}>
