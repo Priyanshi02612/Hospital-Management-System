@@ -70,7 +70,7 @@ const AppointmentForm = () => {
       setIsLoginModalOpen(true);
       return;
     }
-    
+
     const requiredFields = [
       'firstname',
       'lastname',
@@ -81,8 +81,6 @@ const AppointmentForm = () => {
       'nic',
       'appointmentDate',
       'department',
-      'doctor_firstname',
-      'doctor_lastname',
     ];
 
     const missingFields = requiredFields.filter(
@@ -92,6 +90,18 @@ const AppointmentForm = () => {
     if (missingFields.length > 0) {
       return toast({
         title: 'All fields are required.',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
+    if (
+      appointmentData.doctor.firstname === '' ||
+      appointmentData.doctor.lastname === ''
+    ) {
+      return toast({
+        title: 'Doctor details are missing!',
         status: 'error',
         duration: 2000,
         isClosable: true,
@@ -113,7 +123,7 @@ const AppointmentForm = () => {
     handleBookAppointment();
 
     navigate(
-      `/doctor/${appointmentData.doctor_firstname}-${appointmentData.doctor_lastname}:${appointmentData.doctor_id}`
+      `/doctor/${appointmentData.doctor.firstname}-${appointmentData.doctor.lastname}:${appointmentData.doctor.id}`
     );
   };
 
@@ -328,15 +338,18 @@ const AppointmentForm = () => {
             </FormLabel>
 
             <Select
-              value={`${appointmentData.doctor_id} ${appointmentData.doctor_firstname} ${appointmentData.doctor_lastname}`}
+              value={`${appointmentData.doctor.id} ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname}`}
               onChange={(e) => {
                 const [id, firstName, lastName] = e.target.value.split(' ');
 
                 setAppointmentData({
                   ...appointmentData,
-                  doctor_firstname: firstName,
-                  doctor_lastname: lastName,
-                  doctor_id: id,
+                  doctor: {
+                    ...appointmentData.doctor,
+                    firstname: firstName,
+                    lastname: lastName,
+                    id: id,
+                  },
                 });
               }}
               disabled={!appointmentData.department}

@@ -3,7 +3,7 @@ import Navbar from '../Navbar';
 import { Outlet } from 'react-router';
 import Footer from '../Footer';
 import { Box } from '@chakra-ui/react';
-import UserProvider from '../../context/UserContext';
+import DoctorProvider from '../../context/DoctorContext';
 import AppointmentProvider from '../../context/AppointmentContext';
 
 const AppLayout = () => {
@@ -11,11 +11,11 @@ const AppLayout = () => {
     <Box position='relative'>
       <Navbar />
 
-      <UserProvider>
+      <DoctorProvider>
         <AppointmentProvider>
           <Outlet />
         </AppointmentProvider>
-      </UserProvider>
+      </DoctorProvider>
       <Footer />
     </Box>
   );

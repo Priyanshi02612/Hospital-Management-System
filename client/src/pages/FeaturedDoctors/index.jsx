@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { UserContext } from '../../context/UserContext';
+import { DoctorContext } from '../../context/DoctorContext';
 import {
   Box,
   Button,
@@ -21,7 +21,7 @@ import PatientModal from '../../components/PatientModal';
 import { AuthContext } from '../../context/AuthContext';
 
 const FeaturedDoctors = () => {
-  const { doctors, fetchingDoctors } = useContext(UserContext);
+  const { doctors, fetchingDoctors } = useContext(DoctorContext);
   const { token } = useContext(AuthContext);
   const navigate = useNavigate();
   const {
@@ -53,9 +53,12 @@ const FeaturedDoctors = () => {
 
     setAppointmentData({
       ...appointmentData,
-      doctor_firstname: firstname,
-      doctor_lastname: lastname,
-      doctor_id: doctorId,
+      doctor: {
+        ...appointmentData.doctor,
+        firstname: firstname,
+        lastname: lastname,
+        id: doctorId,
+      },
       department: department,
       appointmentDate: new Date(Date.now() + 86400000).toISOString(),
     });
@@ -71,8 +74,6 @@ const FeaturedDoctors = () => {
       'dob',
       'nic',
       'department',
-      'doctor_firstname',
-      'doctor_lastname',
     ];
 
     const missingFields = requiredFields.filter(
@@ -88,10 +89,22 @@ const FeaturedDoctors = () => {
       });
     }
 
+    if (
+      appointmentData.doctor.firstname === '' ||
+      appointmentData.doctor.lastname === ''
+    ) {
+      return toast({
+        title: 'Doctor details are missing!',
+        status: 'error',
+        duration: 2000,
+        isClosable: true,
+      });
+    }
+
     handleBookAppointment();
 
     navigate(
-      `/doctor/${appointmentData.doctor_firstname}-${appointmentData.doctor_lastname}:${appointmentData.doctor_id}`
+      `/doctor/${appointmentData.doctor.firstname}-${appointmentData.doctor.lastname}:${appointmentData.doctor.id}`
     );
   };
 

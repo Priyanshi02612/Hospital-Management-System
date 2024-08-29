@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { Flex, FormControl, FormLabel, Select } from '@chakra-ui/react';
-import { UserContext } from '../../context/UserContext';
+import { DoctorContext } from '../../context/DoctorContext';
 
 const departments = [
   'all',
@@ -17,7 +17,7 @@ const departments = [
 
 const SearchBar = () => {
   const { setDepartment, department, gender, setGender } =
-    useContext(UserContext);
+    useContext(DoctorContext);
 
   return (
     <Flex

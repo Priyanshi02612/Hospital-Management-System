@@ -214,10 +214,8 @@ const BookingCard = () => {
 
               <Text>
                 {` ${
-                  appointmentData?.doctor_firstname ||
                   appointmentData?.doctor.firstname
                 } ${
-                  appointmentData?.doctor_lastname ||
                   appointmentData?.doctor.lastname
                 }`}
               </Text>

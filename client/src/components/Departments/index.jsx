@@ -12,7 +12,7 @@ import therapyImage from '../../assets/departments/therapy.jpg';
 import dermaImage from '../../assets/departments/derma.jpg';
 import entImage from '../../assets/departments/ent.jpg';
 import { useNavigate } from 'react-router-dom';
-import { UserContext } from '../../context/UserContext';
+import { DoctorContext } from '../../context/DoctorContext';
 
 const departmentImages = [
   {
@@ -81,7 +81,7 @@ const Departments = () => {
     },
   };
 
-  const { setDepartment } = useContext(UserContext);
+  const { setDepartment } = useContext(DoctorContext);
   const navigate = useNavigate();
 
   const handleDepartmentClick = (departmentName) => {

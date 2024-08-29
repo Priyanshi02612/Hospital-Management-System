@@ -29,6 +29,7 @@ const BookingSuccessPage = () => {
 
   const { appointmentData, setAppointmentData } =
     useContext(AppointmentContext);
+    // console.log(appointmentData)
 
   const [verifying, setVerifying] = useState(false);
 

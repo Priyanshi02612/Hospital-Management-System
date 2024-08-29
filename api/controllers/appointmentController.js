@@ -17,8 +17,6 @@ class AppoinmentController {
         'dob',
         'nic',
         'department',
-        'doctor_firstname',
-        'doctor_lastname',
       ];
 
       const missingFields = requiredFields.filter(
@@ -29,6 +27,16 @@ class AppoinmentController {
         return res.status(400).json({
           success: false,
           error: 'All fields are required.',
+        });
+      }
+
+      if (
+        appointmentData.doctor.firstname === '' ||
+        appointmentData.doctor.lastname === ''
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: 'Doctor details are missing!',
         });
       }
 
@@ -50,8 +58,8 @@ class AppoinmentController {
 
       // Check if doctor exists
       const existingDoctors = await UserModel.find({
-        firstname: appointmentData.doctor_firstname,
-        lastname: appointmentData.doctor_lastname,
+        firstname: appointmentData.doctor.firstname,
+        lastname: appointmentData.doctor.lastname,
         role: 'doctor',
         doctorDepartment: appointmentData.department,
       });
@@ -76,9 +84,9 @@ class AppoinmentController {
       const appointment = await AppointmentModel.create({
         ...appointmentData,
         doctor: {
-          firstname: appointmentData.doctor_firstname,
-          lastname: appointmentData.doctor_lastname,
-          id: appointmentData.doctor_id,
+          firstname: appointmentData.doctor.firstname,
+          lastname: appointmentData.doctor.lastname,
+          id: appointmentData.doctor.id,
         },
         doctorId,
         patientId,

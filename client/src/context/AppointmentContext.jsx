@@ -17,9 +17,11 @@ const AppointmentProvider = ({ children }) => {
       nic: '',
       appointmentDate: '',
       department: '',
-      doctor_firstname: '',
-      doctor_lastname: '',
-      doctor_id: '',
+      doctor: {
+        firstname: '',
+        lastname: '',
+        id: '',
+      },
       hasVisited: false,
       address: '',
     }
