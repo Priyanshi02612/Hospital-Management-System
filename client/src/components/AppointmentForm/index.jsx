@@ -338,7 +338,7 @@ const AppointmentForm = () => {
             </FormLabel>
 
             <Select
-              value={`${appointmentData.doctor.id} ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname}`}
+              value={`${appointmentData.doctor.id} ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname} ${appointmentData.consultation}`}
               onChange={(e) => {
                 const [id, firstName, lastName, fees] =
                   e.target.value.split(' ');
