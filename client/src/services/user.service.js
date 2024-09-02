@@ -39,4 +39,17 @@ export class UserService {
     });
     return response.data;
   }
+
+  static async updateProfilePicture(userId, formData) {
+    const response = await axios.put(
+      `${API_BASE_URL}/api/users/user-photo/${userId}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  }
 }

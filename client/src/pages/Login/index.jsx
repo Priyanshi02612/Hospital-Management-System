@@ -44,6 +44,8 @@ const Login = () => {
   const { setUserId } = useContext(AuthContext);
   const department = localStorage.getItem('department');
 
+  const { setProfilePic } = useContext(AuthContext);
+
   const handleSignIn = async () => {
     if (reEnteredPassword !== loginData.password) {
       return toast({
@@ -99,6 +101,9 @@ const Login = () => {
             },
           }
         );
+
+        localStorage.setItem('profilePic', response.data.picture);
+        setProfilePic(response.data.picture);
 
         const userData = await AuthService.googleLogin(response.data);
         setUserId(userData.data._id);

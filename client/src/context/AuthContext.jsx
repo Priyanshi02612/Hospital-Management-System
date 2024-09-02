@@ -15,8 +15,15 @@ const AuthProvider = ({ children }) => {
     onClose();
   };
 
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(
+    JSON.stringify(localStorage.getItem('user')) || null
+  );
+
   const token = localStorage.getItem('token');
+
+  const [profilePic, setProfilePic] = useState(
+    localStorage.getItem('profilePic') || ''
+  );
 
   useEffect(() => {
     const fetchUserDetails = async () => {
@@ -24,6 +31,7 @@ const AuthProvider = ({ children }) => {
         try {
           const response = await UserService.getUserDetails(userId);
           setUser(response.data);
+          localStorage.setItem('user', JSON.stringify(response.data));
         } catch (error) {
           console.error('Failed to fetch user details', error);
         }
@@ -40,7 +48,10 @@ const AuthProvider = ({ children }) => {
         setUserId,
         handleLogoutUser,
         user,
+        setUser,
         token,
+        profilePic,
+        setProfilePic,
       }}
     >
       {children}

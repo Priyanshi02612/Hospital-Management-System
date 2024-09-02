@@ -293,7 +293,6 @@ class UserController {
       const objectToBeUpdated = req.body.data;
       const userId = req.params.id;
 
-      // Check if user already exists
       const updatedUser = await UserModel.findByIdAndUpdate(
         userId,
         objectToBeUpdated,
@@ -419,6 +418,68 @@ class UserController {
       res.status(500).json({
         success: false,
         error: 'Error while forgot password!',
+      });
+    }
+  };
+
+  updateProfilePicture = async (req, res) => {
+    try {
+      const userId = req.params.id;
+      const profilePic = req.files.file;
+
+      if (!req.files || Object.keys(req.files).length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Profile picture is required!',
+        });
+      }
+
+      const validFormats = [
+        'image/png',
+        'image/jpeg',
+        'image/jpg',
+        'image/webp',
+      ];
+
+      if (!validFormats.includes(profilePic.mimetype)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid file format',
+        });
+      }
+
+      const cloudinaryResponse = await cloudinary.uploader.upload(
+        profilePic.tempFilePath
+      );
+
+      if (!cloudinaryResponse || cloudinaryResponse.error) {
+        return res.status(500).json({
+          success: false,
+          message: 'Something went wrong',
+        });
+      }
+
+      const updatedUser = await UserModel.findByIdAndUpdate(
+        userId,
+        {
+          avtar: {
+            public_id: cloudinaryResponse.public_id,
+            url: cloudinaryResponse.secure_url,
+          },
+        },
+        { new: true }
+      );
+
+      res.status(200).json({
+        success: true,
+        message: 'Profile picture updated successfully',
+        data: updatedUser,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        success: false,
+        message: 'Something went wrong',
       });
     }
   };

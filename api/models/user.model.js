@@ -27,6 +27,11 @@ const UserSchema = new mongoose.Schema({
   },
   reference: { type: String },
   fees: { type: Number },
+  avtar: {
+    public_id: String,
+    url: String,
+    type: Object,
+  },
 });
 
 const UserModel = mongoose.model('User', UserSchema);
