@@ -5,6 +5,7 @@ import Biography from './Biography';
 import BookingCard from './BookingCard';
 import Departments from './Departments';
 import DoctorCard from './DoctorCard';
+import FeaturedDoctorCard from './FeaturedDoctorCard';
 import Footer from './Footer';
 import Hero from './Hero';
 import LoginModal from './LoginModal';
@@ -34,4 +35,5 @@ export {
   Appointments,
   Profile,
   Password,
+  FeaturedDoctorCard,
 };
