@@ -76,7 +76,7 @@ const DashboardHorizontalTable = ({
           base: 'auto',
           lg: '684px',
           xl: '290px',
-          '2xl': '480px',
+          '2xl': '400px',
         }}
         overflowY='auto'
         style={{
