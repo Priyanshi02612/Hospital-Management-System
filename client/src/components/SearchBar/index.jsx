@@ -1,6 +1,16 @@
 import React, { useContext } from 'react';
-import { Flex, FormControl, FormLabel, Select } from '@chakra-ui/react';
+import {
+  Flex,
+  FormControl,
+  FormLabel,
+  Icon,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  Select,
+} from '@chakra-ui/react';
 import { DoctorContext } from '../../context/DoctorContext';
+import { FiSearch } from 'react-icons/fi';
 
 const departments = [
   'all',
@@ -16,9 +26,16 @@ const departments = [
 ];
 
 const SearchBar = () => {
-  const { setDepartment, department, gender, setGender } =
-    useContext(DoctorContext);
+  const {
+    setDepartment,
+    department,
+    gender,
+    setGender,
+    searchQuery,
+    setSearchQuery,
+  } = useContext(DoctorContext);
 
+  
   return (
     <Flex
       p='20px'
@@ -28,6 +45,35 @@ const SearchBar = () => {
       bg='#3dacbe7a'
       borderRadius='8px'
     >
+      <FormControl
+        w={{ base: '100%', lg: 'fit-content' }}
+        display='flex'
+        alignItems='center'
+      >
+        <InputGroup>
+          <InputLeftElement>
+            <Icon as={FiSearch} color='#205ca6' w='24px' h='24px' />
+          </InputLeftElement>
+
+          <Input
+            type='text'
+            placeholder='Search by doctors'
+            borderWidth='0 0 3px 0'
+            borderRadius='0'
+            borderBottomColor='#3dacbe'
+            _hover={{
+              borderBottomColor: '#205ca6',
+            }}
+            _focusVisible={{
+              borderBottomColor: '#205ca6',
+              boxShadow: '1 0 0 1px #205ca6',
+            }}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </InputGroup>
+      </FormControl>
+
       <FormControl
         w={{ base: '100%', lg: 'fit-content' }}
         display='flex'
@@ -45,7 +91,7 @@ const SearchBar = () => {
         <Select
           w={{ base: '100%', lg: 'fit-content' }}
           justifySelf='end'
-          borderWidth='0 0 2px 0'
+          borderWidth='0 0 3px 0'
           borderRadius='0'
           borderBottomColor='#3dacbe'
           _hover={{
@@ -84,7 +130,7 @@ const SearchBar = () => {
         <Select
           w={{ base: '100%', lg: 'fit-content' }}
           justifySelf='end'
-          borderWidth='0 0 2px 0'
+          borderWidth='0 0 3px 0'
           borderRadius='0'
           borderBottomColor='#3dacbe'
           _hover={{

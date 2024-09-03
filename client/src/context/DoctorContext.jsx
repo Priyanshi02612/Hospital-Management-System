@@ -8,6 +8,7 @@ const DoctorProvider = ({ children }) => {
     localStorage.getItem('department') || ''
   );
   const [gender, setGender] = useState(localStorage.getItem('gender') || '');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [allDoctors, setAllDoctors] = useState([]);
   const [filteredDoctors, setFilteredDoctors] = useState([]);
@@ -48,11 +49,18 @@ const DoctorProvider = ({ children }) => {
         filtered = filtered.filter((doctor) => doctor.gender === gender);
       }
 
+      if (searchQuery) {
+        const lowercasedQuery = searchQuery.toLowerCase();
+        filtered = filtered.filter((doctor) =>
+          doctor.firstname.toLowerCase().includes(lowercasedQuery)
+        );
+      }
+
       setFilteredDoctors(filtered);
     };
 
     filterDoctors();
-  }, [department, gender, allDoctors]);
+  }, [department, gender, allDoctors, searchQuery]);
 
   return (
     <DoctorContext.Provider
@@ -63,6 +71,8 @@ const DoctorProvider = ({ children }) => {
         gender,
         setGender,
         fetchingDoctors,
+        searchQuery,
+        setSearchQuery,
       }}
     >
       {children}
