@@ -31,6 +31,10 @@ const navItems = [
     path: '/appointment',
   },
   {
+    name: 'Doctors',
+    path: '/doctors',
+  },
+  {
     name: 'About Us',
     path: '/about',
   },
@@ -45,6 +49,8 @@ const Navbar = () => {
   let defaultTab = '/home';
   if (location.pathname.includes('about')) {
     defaultTab = 'About Us';
+  } else if (location.pathname.includes('doctors')) {
+    defaultTab = 'Doctors';
   } else if (location.pathname.includes('appointment')) {
     defaultTab = 'Appointment';
   } else if (location.pathname === '/') {
@@ -55,6 +61,10 @@ const Navbar = () => {
   useEffect(() => {
     if (location.pathname.includes('about')) {
       return setActivePage('About Us');
+    }
+
+    if (location.pathname.includes('doctors')) {
+      return setActivePage('Doctors');
     }
 
     if (location.pathname.includes('appointment')) {
@@ -178,6 +188,7 @@ const Navbar = () => {
                   <Text
                     key={item.name}
                     fontSize='20px'
+                    cursor='pointer'
                     fontWeight='900'
                     onClick={() => {
                       navigate(item.path);
@@ -196,6 +207,7 @@ const Navbar = () => {
                   <Text
                     fontSize='20px'
                     fontWeight='900'
+                    cursor='pointer'
                     onClick={() => {
                       navigate('/my-account');
                       onClose();

@@ -4,11 +4,13 @@ import { UserService } from '../services/user.service';
 export const DoctorContext = createContext();
 
 const DoctorProvider = ({ children }) => {
-  const [doctors, setDoctors] = useState([]);
   const [department, setDepartment] = useState(
     localStorage.getItem('department') || ''
   );
   const [gender, setGender] = useState(localStorage.getItem('gender') || '');
+
+  const [allDoctors, setAllDoctors] = useState([]);
+  const [filteredDoctors, setFilteredDoctors] = useState([]);
   const [fetchingDoctors, setFetchingDoctors] = useState(false);
 
   useEffect(() => {
@@ -16,34 +18,46 @@ const DoctorProvider = ({ children }) => {
       try {
         setFetchingDoctors(true);
 
-        if (department === 'all' && gender === '') {
-          const response = await UserService.getAllDoctors();
-          setDoctors(response.data);
-        } else {
-          const response = await UserService.getDoctorsByDepartment(
-            department,
-            gender
-          );
-          setDoctors(response.data);
-        }
+        const response = await UserService.getAllDoctors();
+        setAllDoctors(response.data);
+
+        setFilteredDoctors(response.data);
       } catch (error) {
-        setDoctors();
+        console.error('Error fetching doctors:', error);
+        setAllDoctors([]);
+        setFilteredDoctors([]);
       } finally {
-        setTimeout(() => {
-          setFetchingDoctors(false);
-        }, [500]);
+        setFetchingDoctors(false);
       }
     };
 
-    if (department || gender) {
-      fetchDoctors();
-    }
-  }, [department, gender]);
+    fetchDoctors();
+  }, []);
+
+  useEffect(() => {
+    const filterDoctors = () => {
+      let filtered = [...allDoctors];
+
+      if (department && department !== 'all') {
+        filtered = filtered.filter(
+          (doctor) => doctor.doctorDepartment === department
+        );
+      }
+
+      if (gender) {
+        filtered = filtered.filter((doctor) => doctor.gender === gender);
+      }
+
+      setFilteredDoctors(filtered);
+    };
+
+    filterDoctors();
+  }, [department, gender, allDoctors]);
 
   return (
     <DoctorContext.Provider
       value={{
-        doctors,
+        filteredDoctors,
         department,
         setDepartment,
         gender,

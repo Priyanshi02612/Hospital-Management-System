@@ -21,7 +21,7 @@ import PatientModal from '../../components/PatientModal';
 import { AuthContext } from '../../context/AuthContext';
 
 const FeaturedDoctors = () => {
-  const { doctors, fetchingDoctors } = useContext(DoctorContext);
+  const { filteredDoctors, fetchingDoctors } = useContext(DoctorContext);
   const { token } = useContext(AuthContext);
   const navigate = useNavigate();
   const {
@@ -137,13 +137,13 @@ const FeaturedDoctors = () => {
               borderLeftColor='#205ca6'
             />
           </Flex>
-        ) : doctors ? (
+        ) : filteredDoctors ? (
           <SimpleGrid
             p='20px'
             spacing='4'
             columns={{ base: '1', md: '2', xl: '3', '2xl': '4' }}
           >
-            {doctors?.map((doctor, index) => (
+            {filteredDoctors?.map((doctor, index) => (
               <Card
                 key={index}
                 p='20px'
@@ -218,7 +218,7 @@ const FeaturedDoctors = () => {
               </Card>
             ))}
           </SimpleGrid>
-        ) : !doctors ? (
+        ) : !filteredDoctors ? (
           <Flex
             alignItems='center'
             justifyContent='center'
