@@ -5,10 +5,6 @@ import { AppointmentForm, Hero } from '../../components';
 import appointmentImage from '../../assets/services.png';
 
 const Appointment = () => {
-
-
-
-
   return (
     <Box my='40px' p={{ base: '0px 40px', xl: '0px 100px' }}>
       <Hero
