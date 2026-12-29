@@ -1,33 +1,23 @@
-import axios from 'axios';
-import { API_BASE_URL } from '../config';
+import apiClient from './api';
 
 export class PaymentService {
   static async sendPayment(fees, appointmentId) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/payments/create-checkout-session`,
-      { fees, appointmentId },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    const response = await apiClient.post('/api/payments/create-checkout-session', {
+      fees,
+      appointmentId,
+    });
     return response.data;
   }
 
   static async updatePaymentStatus(appointmentId, isPaid) {
-    const response = await axios.put(
-      `${API_BASE_URL}/api/payments/${appointmentId}`,
-      { isPaid }
-    );
+    const response = await apiClient.put(`/api/payments/${appointmentId}`, {
+      isPaid,
+    });
     return response.data;
   }
 
   static async sendMail(mailData) {
-    const response = await axios.post(
-      `${API_BASE_URL}/api/payments/send-mail`,
-      mailData
-    );
+    const response = await apiClient.post('/api/payments/send-mail', mailData);
     return response.data;
   }
 }

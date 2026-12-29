@@ -1,14 +1,15 @@
-const { default: isEmail } = require('validator/lib/isEmail');
 const AppointmentModel = require('../models/appointment.model');
-const UserModel = require('../models/user.model');
+const AppointmentService = require('../services/appointment.service');
+const NotificationService = require('../services/notification.service');
+const { assertEmail, assertRequiredFields, assertValidDate, parsePagination } = require('../validators');
 
-class AppoinmentController {
-  postAppointment = async (req, res) => {
+class AppointmentController {
+  postAppointment = async (req, res, next) => {
     try {
-      const appointmentData = req.body.data;
-      const userId = req.body.userId;
+      const appointmentData = req.body.data || req.body;
+      const patientId = req.user?.id || req.body.userId;
 
-      const requiredFields = [
+      assertRequiredFields(appointmentData, [
         'firstname',
         'lastname',
         'email',
@@ -17,118 +18,84 @@ class AppoinmentController {
         'dob',
         'nic',
         'department',
-      ];
+        'appointmentDate',
+        'appointmentTime',
+      ]);
+      assertEmail(appointmentData.email);
+      assertValidDate(appointmentData.dob, 'date of birth');
+      assertValidDate(appointmentData.appointmentDate, 'appointment date');
 
-      const missingFields = requiredFields.filter(
-        (field) => !appointmentData[field]
-      );
-
-      if (missingFields.length > 0) {
-        return res.status(400).json({
+      if (!patientId) {
+        return res.status(401).json({
           success: false,
-          error: 'All fields are required.',
+          error: 'Authentication is required to book an appointment.',
         });
       }
 
-      if (
-        appointmentData.doctor.firstname === '' ||
-        appointmentData.doctor.lastname === ''
-      ) {
-        return res.status(400).json({
-          success: false,
-          error: 'Doctor details are missing!',
-        });
-      }
-
-      // Validate email format
-      if (!isEmail(appointmentData.email)) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid email format',
-        });
-      }
-
-      // Validate date of birth
-      if (isNaN(new Date(appointmentData.dob).getTime())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid date of birth',
-        });
-      }
-
-      // Check if doctor exists
-      const existingDoctors = await UserModel.find({
-        firstname: appointmentData.doctor.firstname,
-        lastname: appointmentData.doctor.lastname,
-        role: 'doctor',
-        doctorDepartment: appointmentData.department,
-      });
-
-      if (existingDoctors.length === 0) {
-        return res.status(404).json({
-          success: false,
-          error: 'Doctor not found!',
-        });
-      }
-
-      if (existingDoctors.length > 1) {
-        return res.status(400).json({
-          success: false,
-          error: 'Doctors Conflict! Please Contact Through Email Or Phone!',
-        });
-      }
-
-      const doctorId = existingDoctors[0]._id;
-      const patientId = userId;
-
-      const appointment = await AppointmentModel.create({
-        ...appointmentData,
-        doctor: {
-          firstname: appointmentData.doctor.firstname,
-          lastname: appointmentData.doctor.lastname,
-          id: appointmentData.doctor.id,
-        },
-        doctorId,
+      const appointment = await AppointmentService.createAppointment({
+        appointmentData,
         patientId,
+        actorUserId: req.user?.id || patientId,
       });
 
       return res.status(201).json({
         success: true,
-        message: 'Appointment sent successfully',
+        message: 'Appointment booked successfully!',
         data: appointment,
       });
     } catch (error) {
-      console.log(error);
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error!',
-      });
+      return next(error);
     }
   };
 
-  getAllAppointment = async (req, res) => {
+  getAllAppointment = async (req, res, next) => {
     try {
-      const appointments = await AppointmentModel.find();
+      const { status, page, limit } = req.query;
+      const filter = {};
+      if (status && status !== 'all') {
+        filter.status = status;
+      }
+
+      if (!page && !limit) {
+        const appointments = await AppointmentModel.find(filter).sort({ createdAt: -1 });
+        return res.status(200).json({
+          success: true,
+          message: 'All appointments',
+          data: appointments,
+        });
+      }
+
+      const pagination = parsePagination(req.query, 20, 100);
+      const [appointments, total] = await Promise.all([
+        AppointmentModel.find(filter)
+          .sort({ createdAt: -1 })
+          .skip(pagination.skip)
+          .limit(pagination.limit),
+        AppointmentModel.countDocuments(filter),
+      ]);
+
       return res.status(200).json({
         success: true,
         message: 'All appointments',
         data: appointments,
+        meta: {
+          total,
+          page: pagination.page,
+          limit: pagination.limit,
+          totalPages: Math.max(1, Math.ceil(total / pagination.limit)),
+        },
       });
     } catch (error) {
-      console.log(error);
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error',
-      });
+      return next(error);
     }
   };
 
-  updateStatus = async (req, res) => {
+  updateStatus = async (req, res, next) => {
     try {
       const appointmentId = req.params.id;
+      const newStatus = String(req.body.status || '').toLowerCase();
 
       const appointment = await AppointmentModel.findById(appointmentId);
-
       if (!appointment) {
         return res.status(404).json({
           success: false,
@@ -136,32 +103,38 @@ class AppoinmentController {
         });
       }
 
-      const updatedAppointment = await AppointmentModel.findByIdAndUpdate(
-        appointmentId,
-        { status: req.body.status },
-        { new: true }
-      );
+      appointment.status = newStatus;
+      appointment.statusHistory.push({
+        status: newStatus,
+        changedAt: new Date(),
+        changedBy: req.user?.id,
+        note: req.body.note || `Status updated to ${newStatus}`,
+      });
+      await appointment.save();
+
+      await NotificationService.createNotification({
+        userId: appointment.patientId,
+        title: 'Appointment Status Updated',
+        message: `Your appointment with Dr. ${appointment.doctor.firstname} ${appointment.doctor.lastname} is now ${newStatus}.`,
+        type: 'appointment',
+        link: `/dashboard/appointments/${appointment._id}`,
+        metadata: { appointmentId: appointment._id, status: newStatus },
+      });
 
       return res.status(200).json({
         success: true,
         message: 'Appointment status updated successfully',
-        data: updatedAppointment,
+        data: appointment,
       });
     } catch (error) {
-      console.log(error);
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error',
-      });
+      return next(error);
     }
   };
 
-  delete = async (req, res) => {
+  delete = async (req, res, next) => {
     try {
       const appointmentId = req.params.id;
-
       const appointment = await AppointmentModel.findById(appointmentId);
-
       if (!appointment) {
         return res.status(404).json({
           success: false,
@@ -170,27 +143,21 @@ class AppoinmentController {
       }
 
       await AppointmentModel.findByIdAndDelete(appointmentId);
-
       return res.status(200).json({
         success: true,
         message: 'Appointment deleted successfully',
       });
     } catch (error) {
-      console.log(error);
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error',
-      });
+      return next(error);
     }
   };
 
-  updatePaymentStatus = async (req, res) => {
+  updatePaymentStatus = async (req, res, next) => {
     try {
       const appointmentId = req.params.id;
-      const paymentStatus = req.body.isPaid;
+      const paymentStatus = Boolean(req.body.isPaid);
 
       const existAppointment = await AppointmentModel.findById(appointmentId);
-
       if (!existAppointment) {
         return res.status(404).json({
           success: false,
@@ -198,12 +165,31 @@ class AppoinmentController {
         });
       }
 
-      const appointment = await AppointmentModel.findByIdAndUpdate(
-        appointmentId,
-        {
-          isPaid: paymentStatus,
-        }
-      );
+      if (req.user && !req.user.isAdmin && existAppointment.patientId.toString() !== req.user.id) {
+        return res.status(403).json({
+          success: false,
+          error: 'Unauthorized to update this appointment payment.',
+        });
+      }
+
+      const updates = { isPaid: paymentStatus };
+      if (paymentStatus && existAppointment.status === 'pending') {
+        updates.status = 'confirmed';
+      }
+
+      const appointment = await AppointmentModel.findByIdAndUpdate(appointmentId, updates, {
+        new: true,
+      });
+
+      if (paymentStatus) {
+        await NotificationService.createNotification({
+          userId: appointment.patientId,
+          title: 'Payment Confirmed',
+          message: `Payment received for your consultation with Dr. ${appointment.doctor.firstname} ${appointment.doctor.lastname}.`,
+          type: 'payment',
+          link: `/dashboard/appointments/${appointment._id}`,
+        });
+      }
 
       return res.status(200).json({
         success: true,
@@ -211,21 +197,16 @@ class AppoinmentController {
         data: appointment,
       });
     } catch (error) {
-      console.log(error);
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error',
-      });
+      return next(error);
     }
   };
 
-  updateAppointment = async (req, res) => {
+  updateAppointment = async (req, res, next) => {
     try {
       const appointmentId = req.params.id;
-      const appointmentData = req.body;
+      const incoming = req.body;
 
       const existAppointment = await AppointmentModel.findById(appointmentId);
-
       if (!existAppointment) {
         return res.status(404).json({
           success: false,
@@ -233,14 +214,35 @@ class AppoinmentController {
         });
       }
 
-      const appointment = await AppointmentModel.findByIdAndUpdate(
-        appointmentId,
-        appointmentData,
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
+      if (req.user && !req.user.isAdmin && existAppointment.patientId.toString() !== req.user.id) {
+        return res.status(403).json({
+          success: false,
+          error: 'Unauthorized to update this appointment.',
+        });
+      }
+
+      const allowedFields = [
+        'firstname',
+        'lastname',
+        'email',
+        'phone',
+        'nic',
+        'dob',
+        'gender',
+        'hasVisited',
+        'address',
+        'reason',
+        'notes',
+      ];
+      const updates = {};
+      for (const field of allowedFields) {
+        if (incoming[field] !== undefined) updates[field] = incoming[field];
+      }
+
+      const appointment = await AppointmentModel.findByIdAndUpdate(appointmentId, updates, {
+        new: true,
+        runValidators: true,
+      });
 
       return res.status(200).json({
         success: true,
@@ -248,36 +250,123 @@ class AppoinmentController {
         data: appointment,
       });
     } catch (error) {
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error',
-      });
+      return next(error);
     }
   };
 
-  getAppointments = async (req, res) => {
+  getAppointments = async (req, res, next) => {
     try {
       const patientId = req.params.id;
-
-      const appointments = await AppointmentModel.find({ patientId });
-
-      if (!appointments.length) {
-        return res.status(404).json({
+      if (req.user && !req.user.isAdmin && req.user.id !== patientId) {
+        return res.status(403).json({
           success: false,
-          error: 'Appointments not found!',
+          error: 'Unauthorized access to another patient appointments.',
         });
       }
 
-      res.status(200).json({
+      const { status, page, limit } = req.query;
+      const filter = { patientId };
+      if (status && status !== 'all') {
+        filter.status = status;
+      }
+
+      if (!page && !limit) {
+        const appointments = await AppointmentModel.find(filter).sort({
+          appointmentDate: -1,
+          createdAt: -1,
+        });
+        return res.status(200).json({
+          success: true,
+          data: appointments,
+        });
+      }
+
+      const pagination = parsePagination(req.query, 10, 50);
+      const [appointments, total] = await Promise.all([
+        AppointmentModel.find(filter)
+          .sort({ appointmentDate: -1, createdAt: -1 })
+          .skip(pagination.skip)
+          .limit(pagination.limit),
+        AppointmentModel.countDocuments(filter),
+      ]);
+
+      return res.status(200).json({
         success: true,
         data: appointments,
+        meta: {
+          total,
+          page: pagination.page,
+          limit: pagination.limit,
+          totalPages: Math.max(1, Math.ceil(total / pagination.limit)),
+        },
       });
     } catch (error) {
-      return res.status(500).json({
-        success: false,
-        error: 'Internal server error!',
+      return next(error);
+    }
+  };
+
+  getAppointmentById = async (req, res, next) => {
+    try {
+      const appointment = await AppointmentModel.findById(req.params.id);
+      if (!appointment) {
+        return res.status(404).json({
+          success: false,
+          error: 'Appointment not found',
+        });
+      }
+
+      if (!req.user.isAdmin && appointment.patientId.toString() !== req.user.id) {
+        return res.status(403).json({
+          success: false,
+          error: 'Unauthorized access to this appointment.',
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        data: appointment,
       });
+    } catch (error) {
+      return next(error);
+    }
+  };
+
+  cancelAppointment = async (req, res, next) => {
+    try {
+      const appointment = await AppointmentService.cancelAppointment({
+        appointmentId: req.params.id,
+        actorUser: req.user,
+        reason: req.body.reason || 'Cancelled by patient',
+      });
+      return res.status(200).json({
+        success: true,
+        message: 'Appointment cancelled successfully.',
+        data: appointment,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
+
+  rescheduleAppointment = async (req, res, next) => {
+    try {
+      const { appointmentDate, appointmentTime, reason } = req.body;
+      const appointment = await AppointmentService.rescheduleAppointment({
+        appointmentId: req.params.id,
+        actorUser: req.user,
+        newDate: appointmentDate,
+        newTime: appointmentTime,
+        reason,
+      });
+      return res.status(200).json({
+        success: true,
+        message: 'Appointment rescheduled successfully.',
+        data: appointment,
+      });
+    } catch (error) {
+      return next(error);
     }
   };
 }
-module.exports = new AppoinmentController();
+
+module.exports = new AppointmentController();

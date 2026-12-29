@@ -1,73 +1,100 @@
-import React, { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import { useToast } from '@chakra-ui/react';
 import { AppointmentService } from '../services/appointment.service';
 import { AuthContext } from './AuthContext';
+import { getErrorMessage } from '../services/api';
 
 export const AppointmentContext = createContext();
 
-const AppointmentProvider = ({ children }) => {
-  const [appointmentData, setAppointmentData] = useState(
-    JSON.parse(localStorage.getItem('appointmentData')) || {
-      firstname: '',
-      lastname: '',
-      email: '',
-      phone: '',
-      gender: '',
-      dob: '',
-      nic: '',
-      appointmentDate: '',
-      department: '',
-      doctor: {
-        firstname: '',
-        lastname: '',
-        id: '',
-      },
-      hasVisited: false,
-      address: '',
-      consultation: 0,
+export const INITIAL_APPOINTMENT = {
+  firstname: '',
+  lastname: '',
+  email: '',
+  phone: '',
+  gender: '',
+  dob: '',
+  nic: '',
+  appointmentDate: '',
+  appointmentTime: '',
+  department: '',
+  doctor: {
+    firstname: '',
+    lastname: '',
+    id: '',
+  },
+  hasVisited: false,
+  address: '',
+  reason: '',
+  consultation: 0,
+};
+
+const loadDraftOrInitial = () => {
+  try {
+    const raw = sessionStorage.getItem('appointmentDraft');
+    if (raw) {
+      return { ...INITIAL_APPOINTMENT, ...JSON.parse(raw) };
     }
-  );
+  } catch {
+    // Ignore corrupt session storage
+  }
+  return INITIAL_APPOINTMENT;
+};
 
-  const { user } = useContext(AuthContext);
-
+const AppointmentProvider = ({ children }) => {
+  const [appointmentData, setAppointmentData] = useState(loadDraftOrInitial);
+  const { user, userId } = useContext(AuthContext);
   const [gettingAppointment, setGettingAppointment] = useState(false);
-
+  const [appointmentId, setAppointmentId] = useState(localStorage.getItem('appointmentId') || '');
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const toast = useToast();
 
-  const [appointmentId, setAppointmentId] = useState(
-    localStorage.getItem('appointmentId') || ''
-  );
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const saveDraftForLogin = useCallback((draft) => {
+    try {
+      sessionStorage.setItem('appointmentDraft', JSON.stringify(draft || appointmentData));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [appointmentData]);
 
-  const handleBookAppointment = async () => {
+  const resetAppointmentDraft = useCallback(() => {
+    setAppointmentData(INITIAL_APPOINTMENT);
+    sessionStorage.removeItem('appointmentDraft');
+  }, []);
+
+  const handleBookAppointment = async (overrideData = null) => {
+    const payload = overrideData || appointmentData;
     try {
       setGettingAppointment(true);
+      const response = await AppointmentService.postAppointment(payload, user?._id || userId);
 
-      const response = await AppointmentService.postAppointment(
-        appointmentData,
-        user._id
-      );
-
-      setAppointmentData(response.data);
-      localStorage.setItem('appointmentData', JSON.stringify(appointmentData));
-
+      // Keep receipt/checkout reference separate from the form draft
+      localStorage.setItem('appointmentData', JSON.stringify(response.data));
       setAppointmentId(response.data._id);
       localStorage.setItem('appointmentId', response.data._id);
 
+      // Clear draft so subsequent bookings start fresh
+      sessionStorage.removeItem('appointmentDraft');
+      setAppointmentData(INITIAL_APPOINTMENT);
+
       toast({
-        title: response.message,
+        title: response.message || 'Appointment booked successfully!',
         status: 'success',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
+
+      return { success: true, data: response.data };
     } catch (error) {
-      console.log(error);
+      const msg = getErrorMessage(error, 'Failed to book appointment.');
       toast({
-        title: error.response.data.error,
+        title: msg,
         status: 'error',
-        duration: 2000,
+        duration: 3500,
         isClosable: true,
+        position: 'top-right',
       });
+      return { success: false, error: msg };
     } finally {
       setGettingAppointment(false);
     }
@@ -85,6 +112,8 @@ const AppointmentProvider = ({ children }) => {
         setGettingAppointment,
         appointmentId,
         setAppointmentId,
+        saveDraftForLogin,
+        resetAppointmentDraft,
       }}
     >
       {children}

@@ -143,6 +143,34 @@ const DashboardVerticalTable = ({
                     </option>
 
                     <option
+                      value='confirmed'
+                      style={{ color: '#4a4a4a', fontWeight: '600' }}
+                    >
+                      Confirmed
+                    </option>
+
+                    <option
+                      value='completed'
+                      style={{ color: '#4a4a4a', fontWeight: '600' }}
+                    >
+                      Completed
+                    </option>
+
+                    <option
+                      value='rescheduled'
+                      style={{ color: '#4a4a4a', fontWeight: '600' }}
+                    >
+                      Rescheduled
+                    </option>
+
+                    <option
+                      value='cancelled'
+                      style={{ color: '#4a4a4a', fontWeight: '600' }}
+                    >
+                      Cancelled
+                    </option>
+
+                    <option
                       value='rejected'
                       style={{ color: '#4a4a4a', fontWeight: '600' }}
                     >

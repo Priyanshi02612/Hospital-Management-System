@@ -1,8 +1,12 @@
-const UserModel = require('../models/user.model');
 const bcrypt = require('bcryptjs');
-const { isEmail } = require('validator');
 const cloudinary = require('cloudinary');
 const nodemailer = require('nodemailer');
+const UserModel = require('../models/user.model');
+const DoctorSchedule = require('../models/doctorSchedule.model');
+const { AvailabilityService } = require('../services/availability.service');
+const { escapeRegex } = require('../utils/sanitize');
+const { assertEmail, assertRequiredFields, assertValidDate, assertPasswordStrength, parsePagination } = require('../validators');
+const config = require('../config');
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -10,69 +14,275 @@ const transporter = nodemailer.createTransport({
   port: 587,
   secure: false,
   auth: {
-    user: process.env.USER,
-    pass: process.env.APP_PASSWORD,
+    user: config.mail.user,
+    pass: config.mail.pass,
   },
 });
 
-class UserController {
-  getAllDoctors = async (req, res) => {
-    try {
-      const doctors = await UserModel.find({ role: 'doctor' });
+const PUBLIC_DOCTOR_FIELDS =
+  '_id firstname lastname email phone gender doctorDepartment doctorAvtar fees qualification specialization experienceYears bio languages isAvailable isPublic isActive rating reviewCount createdAt';
 
-      if (!doctors.length) {
-        return res.status(404).json({
-          success: false,
-          error: 'No doctors found!',
+const sanitizeUser = (userDoc) => {
+  if (!userDoc) return null;
+  const obj = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
+  delete obj.password;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
+  delete obj.reference;
+  return obj;
+};
+
+const buildDoctorFilter = (query = {}, isAdmin = false) => {
+  const {
+    search,
+    department,
+    specialization,
+    gender,
+    available,
+    minFee,
+    maxFee,
+    includeInactive,
+  } = query;
+
+  const andConditions = [{ role: 'doctor' }];
+
+  if (includeInactive !== 'true' || !isAdmin) {
+    andConditions.push({ isActive: { $ne: false } });
+    andConditions.push({ isPublic: { $ne: false } });
+  }
+
+  if (department && department.toLowerCase() !== 'all') {
+    andConditions.push({
+      doctorDepartment: new RegExp(`^${escapeRegex(department.trim())}$`, 'i'),
+    });
+  }
+
+  if (specialization && specialization.toLowerCase() !== 'all') {
+    const specRegex = new RegExp(escapeRegex(specialization.trim()), 'i');
+    andConditions.push({
+      $or: [{ specialization: specRegex }, { doctorDepartment: specRegex }],
+    });
+  }
+
+  if (gender && gender !== 'all') {
+    andConditions.push({
+      gender: new RegExp(`^${escapeRegex(gender.trim())}$`, 'i'),
+    });
+  }
+
+  if (available === 'true') {
+    andConditions.push({ isAvailable: { $ne: false } });
+  } else if (available === 'false') {
+    andConditions.push({ isAvailable: false });
+  }
+
+  const hasMin = minFee !== undefined && minFee !== '' && !Number.isNaN(Number(minFee));
+  const hasMax = maxFee !== undefined && maxFee !== '' && !Number.isNaN(Number(maxFee));
+  if (hasMin || hasMax) {
+    const feeCond = {};
+    if (hasMin) feeCond.$gte = Number(minFee);
+    if (hasMax) feeCond.$lte = Number(maxFee);
+
+    // Treat legacy doctors without a stored `fees` field as default ₹500
+    const defaultInRange =
+      (!hasMin || 500 >= Number(minFee)) && (!hasMax || 500 <= Number(maxFee));
+    if (defaultInRange) {
+      andConditions.push({
+        $or: [{ fees: feeCond }, { fees: { $exists: false } }, { fees: null }],
+      });
+    } else {
+      andConditions.push({ fees: feeCond });
+    }
+  }
+
+  if (search && search.trim()) {
+    const cleaned = search.trim().replace(/^dr\.?\s+/i, '').trim();
+    if (cleaned) {
+      const tokens = cleaned.split(/\s+/).filter(Boolean);
+      for (const token of tokens) {
+        const tokenRegex = new RegExp(escapeRegex(token), 'i');
+        andConditions.push({
+          $or: [
+            { firstname: tokenRegex },
+            { lastname: tokenRegex },
+            { doctorDepartment: tokenRegex },
+            { specialization: tokenRegex },
+            { qualification: tokenRegex },
+          ],
+        });
+      }
+    }
+  }
+
+  return andConditions.length === 1 ? andConditions[0] : { $and: andConditions };
+};
+
+class UserController {
+  getAllDoctors = async (req, res, next) => {
+    try {
+      const { sort, page, limit } = req.query;
+      const filter = buildDoctorFilter(req.query, Boolean(req.user?.isAdmin));
+
+      let sortOption = { experienceYears: -1, createdAt: -1, _id: 1 };
+      if (sort === 'experience_asc') sortOption = { experienceYears: 1, _id: 1 };
+      else if (sort === 'experience_desc') sortOption = { experienceYears: -1, _id: 1 };
+      else if (sort === 'fee_asc') sortOption = { fees: 1, _id: 1 };
+      else if (sort === 'fee_desc') sortOption = { fees: -1, _id: 1 };
+      else if (sort === 'rating_desc') sortOption = { rating: -1, _id: 1 };
+
+      // Preserve backward compatibility when no pagination query params are supplied
+      if (!page && !limit) {
+        const doctors = await UserModel.find(filter)
+          .select(PUBLIC_DOCTOR_FIELDS)
+          .sort(sortOption);
+
+        return res.status(200).json({
+          success: true,
+          data: doctors,
+          meta: {
+            total: doctors.length,
+            page: 1,
+            limit: doctors.length,
+            totalPages: 1,
+          },
+          message: 'Doctors fetched successfully!',
         });
       }
 
-      res.status(200).json({
+      const pagination = parsePagination(req.query, 9, 50);
+      const [doctors, total] = await Promise.all([
+        UserModel.find(filter)
+          .select(PUBLIC_DOCTOR_FIELDS)
+          .sort(sortOption)
+          .skip(pagination.skip)
+          .limit(pagination.limit),
+        UserModel.countDocuments(filter),
+      ]);
+
+      return res.status(200).json({
         success: true,
         data: doctors,
+        meta: {
+          total,
+          page: pagination.page,
+          limit: pagination.limit,
+          totalPages: Math.max(1, Math.ceil(total / pagination.limit)),
+        },
         message: 'Doctors fetched successfully!',
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while fetching doctors!',
-      });
+      return next(error);
     }
   };
 
-  getUserDetails = async (req, res) => {
+  getDoctorById = async (req, res, next) => {
     try {
       const { id } = req.params;
+      const doctor = await UserModel.findOne({ _id: id, role: 'doctor', isActive: { $ne: false } }).select(
+        PUBLIC_DOCTOR_FIELDS
+      );
 
-      const user = await UserModel.findById(id);
+      if (!doctor) {
+        return res.status(404).json({
+          success: false,
+          error: 'Doctor not found!',
+          message: 'Doctor not found!',
+        });
+      }
+
+      const schedule = await DoctorSchedule.findOne({ doctorId: doctor._id });
+
+      return res.status(200).json({
+        success: true,
+        data: {
+          ...doctor.toObject(),
+          schedule: schedule || {
+            workingDays: [1, 2, 3, 4, 5, 6],
+            startTime: '09:00',
+            endTime: '17:00',
+            slotDurationMinutes: 30,
+          },
+        },
+        message: 'Doctor fetched successfully!',
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
+
+  getDoctorAvailability = async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const { date, excludeAppointmentId } = req.query;
+
+      if (!date) {
+        return res.status(400).json({
+          success: false,
+          error: 'Date query parameter (YYYY-MM-DD) is required.',
+          message: 'Date query parameter (YYYY-MM-DD) is required.',
+        });
+      }
+
+      const result = await AvailabilityService.getDoctorAvailableSlots(
+        id,
+        date,
+        excludeAppointmentId
+      );
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+        message: 'Availability fetched successfully.',
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
+
+  getUserDetails = async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const user = await UserModel.findById(id).select('-password -resetPasswordToken -resetPasswordExpires');
 
       if (!user) {
         return res.status(404).json({
           success: false,
           error: 'User not found!',
+          message: 'User not found!',
         });
       }
 
-      res.status(200).json({
+      // Public doctor profile lookups remain accessible; patient/admin records require self or admin auth
+      if (user.role === 'doctor') {
+        return res.status(200).json({
+          success: true,
+          data: sanitizeUser(user),
+          message: 'Doctor fetched successfully!',
+        });
+      }
+
+      if (!req.user || (req.user.id !== id && !req.user.isAdmin)) {
+        return res.status(401).json({
+          success: false,
+          error: 'Unauthorized to view this user profile.',
+          message: 'Unauthorized to view this user profile.',
+        });
+      }
+
+      return res.status(200).json({
         success: true,
-        data: user,
+        data: sanitizeUser(user),
         message: 'User fetched successfully!',
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while fetching user!',
-      });
+      return next(error);
     }
   };
 
-  addAdmin = async (req, res) => {
+  addAdmin = async (req, res, next) => {
     try {
-      const user = req.body.data;
-
-      const requiredFields = [
+      const user = req.body.data || req.body;
+      assertRequiredFields(user, [
         'firstname',
         'lastname',
         'email',
@@ -81,36 +291,12 @@ class UserController {
         'gender',
         'dob',
         'nic',
-      ];
+      ]);
+      assertEmail(user.email);
+      assertValidDate(user.dob, 'date of birth');
 
-      const missingFields = requiredFields.filter((field) => !user[field]);
-
-      if (missingFields.length > 0) {
-        return res.status(400).json({
-          success: false,
-          error: 'All fields are required.',
-        });
-      }
-
-      // Validate email format
-      if (!isEmail(user.email)) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid email format',
-        });
-      }
-
-      // Validate date of birth
-      if (isNaN(new Date(user.dob).getTime())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid date of birth',
-        });
-      }
-
-      // Check if user already exists
-      const existingUser = await UserModel.findOne({ email: user.email });
-
+      const normalizedEmail = String(user.email).toLowerCase().trim();
+      const existingUser = await UserModel.findOne({ email: normalizedEmail });
       if (existingUser) {
         return res.status(409).json({
           success: false,
@@ -118,69 +304,56 @@ class UserController {
         });
       }
 
-      const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync(user.password, salt);
-
-      user.password = hash;
-
+      const hash = bcrypt.hashSync(user.password, bcrypt.genSaltSync(10));
       const newUser = await UserModel.create({
         ...user,
+        email: normalizedEmail,
+        phone: String(user.phone),
+        password: hash,
         role: 'subadmin',
       });
 
-      if (newUser) {
-        const { generate: generateReferralCode } = await import(
-          'referral-codes'
-        );
-
-        const reference = generateReferralCode({
-          length: 8,
-          count: 1,
-          charset: '0123456789',
-        });
-
-        transporter.sendMail({
-          from: process.env.USER,
-          to: newUser.email,
-          subject: 'ZeeCare Medico Admin Panel Access',
-          html: `<h2>ZeeCare Medico Admin Panel Access</h2>
-                <p>Hello ${newUser.firstname} ${newUser.lastname},</p>
-                <p>We are pleased to inform you that you have been added as a sub-administrator to the ZeeCare Medico admin panel. This role grants you access to manage various administrative functions.</p>
-                <p>Please use the following reference code to sign in:</p>
-                <p><strong>${reference[0]}</strong></p>
-                <p>And your password will be</p>
-                <ol><li>First 3 characters of your firstname.</li>
-                <li>Last 4 letters of your phone.</li></ol>
-                <p>For example: zee1234</p>
-                <p>If you have any questions or need further assistance, please do not hesitate to contact us.</p>
-                <p>Best regards,<br><b>ZeeCare Medico Team</b></p>`,
-        });
-
-        const updatedUser = await UserModel.findByIdAndUpdate(
-          newUser._id,
-          { reference: reference[0] },
-          { new: true }
-        );
-        res.status(201).json({
-          success: true,
-          data: updatedUser,
-          message: 'Admin added successfully!',
-        });
-      }
-    } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while creating user!',
+      const { generate: generateReferralCode } = await import('referral-codes');
+      const reference = generateReferralCode({
+        length: 8,
+        count: 1,
+        charset: '0123456789',
       });
+
+      if (config.mail.user && config.mail.pass) {
+        transporter
+          .sendMail({
+            from: config.mail.user,
+            to: newUser.email,
+            subject: 'ZeeCare Medico Admin Panel Access',
+            html: `<h2>ZeeCare Medico Admin Panel Access</h2>
+              <p>Hello ${newUser.firstname} ${newUser.lastname},</p>
+              <p>You have been added as a sub-administrator.</p>
+              <p>Reference code: <strong>${reference[0]}</strong></p>`,
+          })
+          .catch((e) => console.error('Admin mail error:', e.message));
+      }
+
+      const updatedUser = await UserModel.findByIdAndUpdate(
+        newUser._id,
+        { reference: reference[0] },
+        { new: true }
+      );
+
+      return res.status(201).json({
+        success: true,
+        data: sanitizeUser(updatedUser),
+        message: 'Admin added successfully!',
+      });
+    } catch (error) {
+      return next(error);
     }
   };
 
-  addNewDoctor = async (req, res) => {
+  addNewDoctor = async (req, res, next) => {
     try {
       const user = req.body;
-
-      const requiredFields = [
+      assertRequiredFields(user, [
         'firstname',
         'lastname',
         'email',
@@ -189,49 +362,19 @@ class UserController {
         'dob',
         'nic',
         'doctorDepartment',
-      ];
+      ]);
+      assertEmail(user.email);
+      assertValidDate(user.dob, 'date of birth');
 
-      const missingFields = requiredFields.filter((field) => !user[field]);
-
-      if (missingFields.length > 0) {
+      if (!req.files || Object.keys(req.files).length === 0 || !req.files.docAvtar) {
         return res.status(400).json({
           success: false,
-          error: 'All fields are required.',
-        });
-      }
-
-      // Validate email format
-      if (!isEmail(user.email)) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid email format',
-        });
-      }
-
-      // Validate date of birth
-      if (isNaN(new Date(user.dob).getTime())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid date of birth',
-        });
-      }
-
-      if (!req.files || Object.keys(req.files).length === 0) {
-        return res.status(400).json({
-          success: false,
-          error: 'Doctor avtar is required!',
+          error: 'Doctor avatar is required!',
         });
       }
 
       const { docAvtar } = req.files;
-
-      const validFormats = [
-        'image/png',
-        'image/jpeg',
-        'image/jpg',
-        'image/webp',
-      ];
-
+      const validFormats = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
       if (!validFormats.includes(docAvtar.mimetype)) {
         return res.status(400).json({
           success: false,
@@ -239,9 +382,8 @@ class UserController {
         });
       }
 
-      // Check if user already exists
-      const existingUser = await UserModel.findOne({ email: user.email });
-
+      const normalizedEmail = String(user.email).toLowerCase().trim();
+      const existingUser = await UserModel.findOne({ email: normalizedEmail });
       if (existingUser) {
         return res.status(409).json({
           success: false,
@@ -249,77 +391,111 @@ class UserController {
         });
       }
 
-      const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync('random#1234', salt);
-
-      user.password = hash;
-
-      const cloudinaryResponse = await cloudinary.uploader.upload(
-        docAvtar.tempFilePath
-      );
-
+      const hash = bcrypt.hashSync('random#1234', bcrypt.genSaltSync(10));
+      const cloudinaryResponse = await cloudinary.uploader.upload(docAvtar.tempFilePath);
       if (!cloudinaryResponse || cloudinaryResponse.error) {
         return res.status(500).json({
           success: false,
-          message: 'Something went wrong',
+          message: 'Image upload failed',
         });
       }
 
       const newUser = await UserModel.create({
         ...user,
+        email: normalizedEmail,
+        phone: String(user.phone),
+        password: hash,
+        doctorDepartment: String(user.doctorDepartment).toLowerCase().trim(),
         doctorAvtar: {
           public_id: cloudinaryResponse.public_id,
           url: cloudinaryResponse.secure_url,
         },
         role: 'doctor',
+        isActive: true,
+        isPublic: true,
+        isAvailable: true,
       });
 
-      res.status(201).json({
+      // Ensure default schedule exists for newly added doctor
+      await DoctorSchedule.create({ doctorId: newUser._id }).catch(() => {});
+
+      return res.status(201).json({
         success: true,
-        data: newUser,
+        data: sanitizeUser(newUser),
         message: 'Doctor added successfully!',
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while adding new doctor!',
-      });
+      return next(error);
     }
   };
 
-  updateUser = async (req, res) => {
+  updateUser = async (req, res, next) => {
     try {
-      const objectToBeUpdated = req.body.data;
+      const incoming = req.body.data || req.body;
       const userId = req.params.id;
 
-      const updatedUser = await UserModel.findByIdAndUpdate(
-        userId,
-        objectToBeUpdated,
-        { new: true }
-      );
+      // Whitelist updatable profile fields to prevent privilege escalation (role, password, etc.)
+      const allowedFields = [
+        'firstname',
+        'lastname',
+        'phone',
+        'nic',
+        'dob',
+        'gender',
+        'address',
+        'bloodGroup',
+        'emergencyContact',
+        'notificationPreferences',
+      ];
+      const updates = {};
+      for (const key of allowedFields) {
+        if (incoming[key] !== undefined) {
+          updates[key] = incoming[key];
+        }
+      }
 
-      res.status(200).json({
+      if (updates.dob) {
+        assertValidDate(updates.dob, 'date of birth');
+      }
+
+      const updatedUser = await UserModel.findByIdAndUpdate(userId, updates, {
+        new: true,
+        runValidators: true,
+      });
+
+      if (!updatedUser) {
+        return res.status(404).json({
+          success: false,
+          error: 'User not found!',
+          message: 'User not found!',
+        });
+      }
+
+      return res.status(200).json({
         success: true,
-        message: 'User updated successfully!',
-        data: updatedUser,
+        message: 'Profile updated successfully!',
+        data: sanitizeUser(updatedUser),
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while updating user!',
-      });
+      return next(error);
     }
   };
 
-  updatePassword = async (req, res) => {
+  updatePassword = async (req, res, next) => {
     try {
-      const userId = req.body.userId;
-      const password = req.body.password;
+      const userId = req.user?.id || req.body.userId;
+      const password = req.body.password || {};
 
-      const user = await UserModel.findById({ _id: userId });
+      if (!password.old || !password.new) {
+        return res.status(400).json({
+          success: false,
+          error: 'Current and new passwords are required.',
+        });
+      }
 
+      assertPasswordStrength(password.new);
+
+      const user = await UserModel.findById(userId);
       if (!user) {
         return res.status(404).json({
           success: false,
@@ -327,52 +503,38 @@ class UserController {
         });
       }
 
-      const isPassword = await bcrypt.compareSync(password.old, user.password);
-
+      const isPassword = bcrypt.compareSync(password.old, user.password || '');
       if (!isPassword) {
         return res.status(400).json({
           success: false,
-          error: 'Old password is incorrect!',
+          error: 'Current password is incorrect!',
         });
       }
 
-      const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync(password.new, salt);
+      const hash = bcrypt.hashSync(password.new, bcrypt.genSaltSync(10));
+      await UserModel.findByIdAndUpdate(userId, { password: hash });
 
-      await UserModel.findByIdAndUpdate({ _id: userId }, { password: hash });
-
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
         message: 'Password updated successfully!',
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while forgot password!',
-      });
+      return next(error);
     }
   };
 
-  updateProfilePicture = async (req, res) => {
+  updateProfilePicture = async (req, res, next) => {
     try {
       const userId = req.params.id;
-      const profilePic = req.files.file;
-
-      if (!req.files || Object.keys(req.files).length === 0) {
+      if (!req.files || Object.keys(req.files).length === 0 || !req.files.file) {
         return res.status(400).json({
           success: false,
           error: 'Profile picture is required!',
         });
       }
 
-      const validFormats = [
-        'image/png',
-        'image/jpeg',
-        'image/jpg',
-        'image/webp',
-      ];
-
+      const profilePic = req.files.file;
+      const validFormats = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
       if (!validFormats.includes(profilePic.mimetype)) {
         return res.status(400).json({
           success: false,
@@ -380,14 +542,11 @@ class UserController {
         });
       }
 
-      const cloudinaryResponse = await cloudinary.uploader.upload(
-        profilePic.tempFilePath
-      );
-
+      const cloudinaryResponse = await cloudinary.uploader.upload(profilePic.tempFilePath);
       if (!cloudinaryResponse || cloudinaryResponse.error) {
         return res.status(500).json({
           success: false,
-          message: 'Something went wrong',
+          message: 'Image upload failed',
         });
       }
 
@@ -402,19 +561,18 @@ class UserController {
         { new: true }
       );
 
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
         message: 'Profile picture updated successfully',
-        data: updatedUser,
+        data: sanitizeUser(updatedUser),
       });
     } catch (error) {
-      console.error(error);
-      res.status(500).json({
-        success: false,
-        message: 'Something went wrong',
-      });
+      return next(error);
     }
   };
 }
 
-module.exports = new UserController();
+const userController = new UserController();
+userController.buildDoctorFilter = buildDoctorFilter;
+
+module.exports = userController;

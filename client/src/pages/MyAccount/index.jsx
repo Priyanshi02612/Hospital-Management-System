@@ -3,7 +3,6 @@ import {
   Button,
   Card,
   CardBody,
-  CardHeader,
   Flex,
   Image,
   Text,
@@ -15,14 +14,18 @@ import {
   Divider,
   Input,
   useToast,
+  VStack,
+  HStack,
+  Icon,
 } from '@chakra-ui/react';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import userAvatar from '../../assets/user_avatar.png';
 import { AuthContext } from '../../context/AuthContext';
 import { AppointmentService } from '../../services/appointment.service';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { Profile, Appointments, Password } from '../../components';
 import { UserService } from '../../services/user.service';
+import { FaUserEdit, FaSignOutAlt, FaUser, FaCalendarAlt, FaLock } from 'react-icons/fa';
 
 const MyAccount = () => {
   const navigate = useNavigate();
@@ -47,8 +50,10 @@ const MyAccount = () => {
       }
     };
 
-    fetchAppointments();
-  }, []);
+    if (userId) {
+      fetchAppointments();
+    }
+  }, [userId]);
 
   const [selectedTab, setSelectedTab] = useState(
     parseInt(localStorage.getItem('currentTab')) || 0
@@ -83,18 +88,20 @@ const MyAccount = () => {
       localStorage.setItem('user', JSON.stringify(response.data));
 
       toast({
-        title: response.message,
+        title: response.message || 'Profile picture updated',
         status: 'success',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     } catch (error) {
       console.log(error);
       toast({
-        title: error.response.data.error,
+        title: error?.response?.data?.error || 'Update failed',
         status: 'error',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     } finally {
       setUpdatingAvtar(false);
@@ -103,120 +110,125 @@ const MyAccount = () => {
 
   return (
     <Flex
-      my={{ base: '0px', xl: '40px' }}
-      p={{ base: '40px', xl: '50px 100px' }}
-      gap='20px'
-      flexDir={{ base: 'column', md: 'row' }}
+      my="40px"
+      px={{ base: '20px', md: '40px', xl: '80px' }}
+      gap="30px"
+      direction={{ base: 'column', lg: 'row' }}
     >
-      <Flex flexDir='column' alignItems='center' maxW='380px'>
-        <Card boxShadow='lg' border='1px solid' borderColor='#cccccc'>
-          <CardHeader
-            borderBottom='1px solid'
-            borderBottomColor='#cccccc'
-            fontSize='24px'
-            fontWeight='700'
-          >
-            Profile Picture
-          </CardHeader>
+      <Box w={{ base: '100%', lg: '320px' }} flexShrink={0}>
+        <Card
+          borderRadius="24px"
+          boxShadow="0 10px 30px rgba(0,0,0,0.05)"
+          border="1px solid"
+          borderColor="darkSlate.200"
+          bg="white"
+          overflow="hidden"
+        >
+          <Box h="80px" bgGradient="linear(to-r, brand.500, accent.500)" />
+          <CardBody pt="0" px="24px" pb="28px">
+            <VStack spacing="16px" align="center" mt="-40px">
+              <Box position="relative">
+                <Image
+                  src={profilePic || user?.avtar?.url || userAvatar}
+                  w="100px"
+                  h="100px"
+                  borderRadius="full"
+                  objectFit="cover"
+                  border="4px solid white"
+                  boxShadow="md"
+                />
+              </Box>
 
-          <CardBody
-            display='flex'
-            flexDir='column'
-            gap='12px'
-            alignItems='center'
-          >
-            <Image
-              flex='1'
-              src={profilePic || user?.avtar?.url || userAvatar}
-              w='120px'
-              borderRadius='50%'
-            />
+              <VStack spacing="2px" textAlign="center">
+                <Text fontSize="20px" fontWeight="800" color="darkSlate.900">
+                  {user?.firstname} {user?.lastname}
+                </Text>
+                <Text fontSize="13px" color="darkSlate.500">
+                  {user?.email}
+                </Text>
+              </VStack>
 
-            <Text fontSize='20px' fontWeight='600'>
-              Hello, {user?.firstname} {user?.lastname}!
-            </Text>
+              <Button
+                w="100%"
+                variant="outlineBrand"
+                size="sm"
+                borderRadius="12px"
+                leftIcon={<FaUserEdit />}
+                isLoading={updatingAvtar}
+                onClick={handleUpdatePicture}
+              >
+                Change Avatar
+              </Button>
 
-            <Button
-              mt='24px'
-              w='fit-content'
-              borderRadius='20px'
-              border='none'
-              fontWeight='bold'
-              fontSize='20px'
-              letterSpacing='2px'
-              bg='#282828'
-              color='white'
-              _hover={{
-                bg: 'black',
-              }}
-              isLoading={updatingAvtar}
-              onClick={handleUpdatePicture}
-            >
-              Update Profile Picture
-            </Button>
+              <Input
+                type="file"
+                ref={fileInputRef}
+                hidden
+                onChange={handleFileChange}
+              />
 
-            <Input
-              type='file'
-              ref={fileInputRef}
-              hidden
-              onChange={handleFileChange}
-            />
-
-            <Button
-              mt='24px'
-              w='fit-content'
-              borderRadius='20px'
-              border='none'
-              fontWeight='bold'
-              fontSize='20px'
-              letterSpacing='2px'
-              bg='#282828'
-              color='white'
-              _hover={{
-                bg: 'black',
-              }}
-              onClick={() => {
-                handleLogoutUser();
-                navigate('/');
-              }}
-            >
-              Log out
-            </Button>
+              <Button
+                w="100%"
+                colorScheme="red"
+                variant="ghost"
+                size="sm"
+                borderRadius="12px"
+                leftIcon={<FaSignOutAlt />}
+                onClick={() => {
+                  handleLogoutUser();
+                  navigate('/');
+                }}
+              >
+                Sign Out
+              </Button>
+            </VStack>
           </CardBody>
         </Card>
-      </Flex>
+      </Box>
 
-      <Box flex='1'>
+      <Box flex="1" bg="white" p={{ base: '20px', md: '32px' }} borderRadius="24px" border="1px solid" borderColor="darkSlate.200" boxShadow="0 10px 30px rgba(0,0,0,0.05)">
         <Tabs
-          variant='soft-rounded'
-          colorScheme='blue'
+          variant="solid-rounded"
+          colorScheme="teal"
           index={selectedTab}
           onChange={handleTabChange}
         >
-          <TabList
-            mb='20px'
-            alignItems='center'
-            justifyContent={{ base: 'center', lg: 'normal' }}
-          >
-            <Tab>Profile</Tab>
-            <Tab>Appointments</Tab>
-            <Tab>Password</Tab>
+          <TabList mb="24px" gap="12px" flexWrap="wrap">
+            <Tab borderRadius="12px" fontWeight="700" fontSize="14px">
+              <HStack spacing="8px">
+                <Icon as={FaUser} />
+                <Text>Personal Details</Text>
+              </HStack>
+            </Tab>
+            <Tab borderRadius="12px" fontWeight="700" fontSize="14px">
+              <HStack spacing="8px">
+                <Icon as={FaCalendarAlt} />
+                <Text>My Appointments</Text>
+              </HStack>
+            </Tab>
+            <Tab borderRadius="12px" fontWeight="700" fontSize="14px">
+              <HStack spacing="8px">
+                <Icon as={FaLock} />
+                <Text>Security</Text>
+              </HStack>
+            </Tab>
           </TabList>
 
-          <Divider />
+          <Divider mb="24px" borderColor="darkSlate.200" />
 
           <TabPanels>
-            <TabPanel>
+            <TabPanel p="0">
               <Profile />
             </TabPanel>
 
-            <TabPanel>
+            <TabPanel p="0">
               <Appointments
                 appointments={appointments}
                 fetchingAppointments={fetchingAppointments}
               />
             </TabPanel>
-            <TabPanel>
+
+            <TabPanel p="0">
               <Password />
             </TabPanel>
           </TabPanels>

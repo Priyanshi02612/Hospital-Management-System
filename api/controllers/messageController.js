@@ -1,63 +1,52 @@
 const MessageModel = require('../models/message.model');
-const validator = require('validator');
+const { assertEmail, assertRequiredFields } = require('../validators');
 
-class messageController {
-  sendMessage = async (req, res) => {
+class MessageController {
+  sendMessage = async (req, res, next) => {
     try {
-      const messageData = req.body.data;
+      const messageData = req.body.data || req.body;
 
-      if (
-        (!messageData.firstname,
-        !messageData.lastname,
-        !messageData.email,
-        !messageData.phone,
-        !messageData.message)
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: 'All fields are required',
-        });
-      }
+      assertRequiredFields(messageData, [
+        'firstname',
+        'lastname',
+        'email',
+        'phone',
+        'message',
+      ]);
+      assertEmail(messageData.email);
 
-      // Validate email format
-      if (!validator.isEmail(messageData.email)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Please provide a valid email.',
-        });
-      }
+      const newMessage = await MessageModel.create({
+        firstname: messageData.firstname,
+        lastname: messageData.lastname,
+        email: String(messageData.email).toLowerCase().trim(),
+        phone: String(messageData.phone),
+        subject: messageData.subject || 'General Inquiry',
+        message: messageData.message,
+      });
 
-      const newMessage = await MessageModel.create(messageData);
-
-      return res.status(200).json({
+      return res.status(201).json({
         success: true,
-        message: 'Message sent successfully',
+        message: 'Message sent successfully. Our team will get back to you shortly.',
         newMessage,
+        data: newMessage,
       });
     } catch (error) {
-      console.log(error);
-      return res.status(501).json({
-        success: false,
-        message: 'Error while sending message!',
-      });
+      return next(error);
     }
   };
 
-  getAllMessages = async (req, res) => {
+  getAllMessages = async (req, res, next) => {
     try {
-      const messages = await MessageModel.find();
+      const messages = await MessageModel.find().sort({ createdAt: -1 });
       return res.status(200).json({
         success: true,
         messages,
+        data: messages,
       });
     } catch (error) {
-      console.log(error);
-      return res.status(501).json({
-        success: false,
-        message: 'Error while fetching messages!',
-      });
+      return next(error);
     }
   };
 }
 
-module.exports = new messageController();
+module.exports = new MessageController();

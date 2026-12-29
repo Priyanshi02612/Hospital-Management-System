@@ -14,12 +14,16 @@ import {
   InputRightElement,
   Text,
   useToast,
+  VStack,
+  HStack,
+  Badge,
 } from '@chakra-ui/react';
 import logo from '../../assets/logo.png';
-import { useNavigate } from 'react-router';
+import { useNavigate } from 'react-router-dom';
 import { PiEyeDuotone, PiEyeClosedDuotone } from 'react-icons/pi';
 import { AuthService } from '../../service/auth.service';
 import { AuthContext } from '../../context/AuthContext';
+import { FaShieldAlt } from 'react-icons/fa';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -30,7 +34,6 @@ const Login = () => {
   });
 
   const [showPass, setShowPass] = useState(false);
-
   const [loginingUser, setLoginingUser] = useState(false);
   const toast = useToast();
 
@@ -39,10 +42,11 @@ const Login = () => {
   const handleSignIn = async () => {
     if (loginData.reference && loginData.reference.length < 8) {
       return toast({
-        title: 'Reference code must have 8 characters .',
+        title: 'Reference code must have at least 8 characters.',
         status: 'warning',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     }
 
@@ -55,20 +59,22 @@ const Login = () => {
 
       if (response.success === true) {
         toast({
-          title: response.message,
+          title: response.message || 'Admin login successful',
           status: 'success',
-          duration: 2000,
+          duration: 3000,
           isClosable: true,
+          position: 'top-right',
         });
 
         navigate('/');
       }
     } catch (error) {
       toast({
-        title: error.response.data.error,
+        title: error?.response?.data?.error || 'Authentication failed',
         status: 'error',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     } finally {
       setLoginingUser(false);
@@ -82,165 +88,127 @@ const Login = () => {
   };
 
   return (
-    <Flex h='100vh' overflow='hidden'>
-      <Flex
-        flex='1'
-        h='100%'
-        bg={{
-          base: 'linear-gradient(140deg, #3dacbe, #205ca6)',
-          lg: 'linear-gradient(140deg, #205ca6, #3dacbe)',
-        }}
-        p={{ base: '0px', xl: '20px' }}
-        justifyContent='center'
-        alignItems='center'
+    <Flex minH="100vh" bgGradient="linear(to-br, darkSlate.900, brand.900)" align="center" justify="center" p="20px" position="relative" overflow="hidden">
+      <Box
+        position="absolute"
+        w="500px"
+        h="500px"
+        bg="brand.500"
+        opacity="0.1"
+        borderRadius="full"
+        filter="blur(100px)"
+      />
+
+      <Card
+        w="100%"
+        maxW="460px"
+        borderRadius="24px"
+        boxShadow="0 25px 50px -12px rgba(0, 0, 0, 0.4)"
+        border="1px solid rgba(255, 255, 255, 0.15)"
+        bg="rgba(255, 255, 255, 0.95)"
+        backdropFilter="blur(16px)"
       >
-        <Card
-          w={{ base: '334px', md: 'fit-content', lg: '620px', xl: '800px' }}
-          height={{
-            base: '540px',
-            md: 'auto',
-          }}
-          overflowY='auto'
-        >
-          <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
-            <Flex justifyContent='center'>
-              <Image src={logo} w='100px' />
-            </Flex>
+        <CardBody p={{ base: '28px', sm: '40px' }}>
+          <VStack spacing="24px" align="stretch">
+            <VStack spacing="8px" align="center">
+              <HStack spacing="10px">
+                <Image src={logo} h="44px" />
+                <Badge colorScheme="teal" borderRadius="full" px="10px" py="4px" fontSize="11px">
+                  <HStack spacing="4px">
+                    <Icon as={FaShieldAlt} />
+                    <Text>Admin Portal</Text>
+                  </HStack>
+                </Badge>
+              </HStack>
+              <Text fontSize="24px" fontWeight="800" color="darkSlate.900" pt="8px">
+                ZeeCare Command Center
+              </Text>
+              <Text fontSize="13px" color="darkSlate.500" textAlign="center">
+                Authorized administrative access only
+              </Text>
+            </VStack>
 
-            <Text
-              fontWeight='900'
-              fontSize='24px'
-              textAlign='center'
-              color='#1d5ea9'
-            >
-              Welcome to ZeeCare
-            </Text>
-
-            <Text textAlign='center'>
-              Only Admins Are Allowed To Access These Resources!
-            </Text>
-
-            <FormControl mt='12px'>
-              <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                Email
-              </FormLabel>
-
-              <Input
-                type='text'
-                placeholder='Enter your email'
-                borderWidth='0px 0px 2px 0px'
-                borderRadius='0'
-                _focusVisible={{
-                  borderBottomColor: '#3dacbe',
-                }}
-                value={loginData.email}
-                onChange={(e) =>
-                  setLoginData({ ...loginData, email: e.target.value })
-                }
-                onKeyDown={(event) => handleKeyPress(event)}
-              />
-            </FormControl>
-
-            <FormControl mt='12px'>
-              <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                Password
-              </FormLabel>
-
-              <InputGroup>
+            <VStack spacing="16px" align="stretch">
+              <FormControl isRequired>
+                <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+                  Admin Email
+                </FormLabel>
                 <Input
-                  type={showPass ? 'text' : 'password'}
-                  placeholder='Enter your password'
-                  borderWidth='0px 0px 2px 0px'
-                  borderRadius='0'
-                  _focusVisible={{
-                    borderBottomColor: '#3dacbe',
-                  }}
-                  value={loginData.password}
-                  onChange={(e) =>
-                    setLoginData({ ...loginData, password: e.target.value })
-                  }
-                  onKeyDown={(event) => handleKeyPress(event)}
+                  type="email"
+                  placeholder="admin@zeecare.com"
+                  borderRadius="12px"
+                  h="46px"
+                  borderColor="darkSlate.200"
+                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+                  value={loginData.email}
+                  onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                  onKeyDown={handleKeyPress}
                 />
+              </FormControl>
 
-                <InputRightElement width='4.5rem'>
-                  <Icon
-                    as={showPass ? PiEyeDuotone : PiEyeClosedDuotone}
-                    cursor='pointer'
-                    w='20px'
-                    h='20px'
-                    onClick={() => setShowPass(!showPass)}
+              <FormControl isRequired>
+                <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+                  Password
+                </FormLabel>
+                <InputGroup>
+                  <Input
+                    type={showPass ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    borderRadius="12px"
+                    h="46px"
+                    borderColor="darkSlate.200"
+                    _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+                    value={loginData.password}
+                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                    onKeyDown={handleKeyPress}
                   />
-                </InputRightElement>
-              </InputGroup>
-            </FormControl>
+                  <InputRightElement h="46px">
+                    <Icon
+                      as={showPass ? PiEyeDuotone : PiEyeClosedDuotone}
+                      cursor="pointer"
+                      color="darkSlate.400"
+                      w="20px"
+                      h="20px"
+                      onClick={() => setShowPass(!showPass)}
+                    />
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
 
-            <Text
-              textAlign='end'
-              fontSize='14px'
-              cursor='pointer'
-              userSelect='none'
-              _hover={{
-                color: '#3dacbe',
-              }}
-            >
-              Forgot your password?
-            </Text>
+              <FormControl>
+                <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+                  Reference Security Code
+                </FormLabel>
+                <Input
+                  type="text"
+                  placeholder="8-character security token"
+                  borderRadius="12px"
+                  h="46px"
+                  borderColor="darkSlate.200"
+                  _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+                  value={loginData.reference}
+                  onChange={(e) => setLoginData({ ...loginData, reference: e.target.value })}
+                  onKeyDown={handleKeyPress}
+                />
+              </FormControl>
 
-            <FormControl mt='12px'>
-              <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                Reference code
-              </FormLabel>
-
-              <Input
-                type='text'
-                placeholder='Enter you reference code'
-                borderWidth='0px 0px 2px 0px'
-                borderRadius='0'
-                _focusVisible={{
-                  borderBottomColor: '#3dacbe',
-                }}
-                value={loginData.reference}
-                onChange={(e) =>
-                  setLoginData({ ...loginData, reference: e.target.value })
-                }
-                onKeyDown={(event) => handleKeyPress(event)}
-              />
-            </FormControl>
-
-            <Text
-              textAlign='end'
-              fontSize='14px'
-              cursor='pointer'
-              userSelect='none'
-              _hover={{
-                color: '#3dacbe',
-              }}
-            >
-              Forgot your reference code?
-            </Text>
-
-            <Box textAlign='center'>
               <Button
-                mt='12px'
-                border='none'
-                fontWeight='bold'
-                fontSize='20px'
-                letterSpacing='2px'
-                bg='#3dacbe'
-                color='white'
-                _hover={{
-                  bg: '#1a60ac',
-                }}
+                variant="gradientBrand"
+                size="lg"
+                h="48px"
+                borderRadius="12px"
+                fontSize="15px"
+                fontWeight="700"
+                mt="8px"
                 isLoading={loginingUser}
                 onClick={handleSignIn}
-                onKeyDown={(event) => handleKeyPress(event)}
               >
-                Sign in
+                Sign In to Admin Portal
               </Button>
-            </Box>
-          </CardBody>
-        </Card>
-      </Flex>
+            </VStack>
+          </VStack>
+        </CardBody>
+      </Card>
     </Flex>
   );
 };

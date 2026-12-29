@@ -1,82 +1,72 @@
+import React from 'react';
 import {
   Button,
   Flex,
+  Icon,
   Modal,
   ModalBody,
+  ModalCloseButton,
   ModalContent,
   ModalOverlay,
   Text,
+  VStack,
+  HStack,
 } from '@chakra-ui/react';
-import React, { useContext, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { AppointmentContext } from '../../context/AppointmentContext';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { LuLock } from 'react-icons/lu';
 
 const LoginModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
-  const [navigating, setNavigating] = useState(false);
-  const { setGettingAppointment } = useContext(AppointmentContext);
+  const location = useLocation();
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size='lg' isCentered>
-      <ModalOverlay />
-
-      <ModalContent>
-        <ModalBody
-          className='arsenal-sc'
-          display='flex'
-          alignItems='center'
-          justifyContent='center'
-          flexDir='column'
-          gap='40px'
-          p='32px 60px !important'
-          bg='#f3f3f3'
-          borderRadius='20px'
-          boxShadow='lg'
-        >
-          <Text fontSize='20px' fontWeight='600' textAlign='center'>
-            You are not able to book appointment without login.
-          </Text>
-
-          <Flex gap='20px'>
-            <Button
-              flex='1'
-              border='none'
-              letterSpacing='2px'
-              bg='#1a60ac'
-              color='white'
-              _hover={{
-                bg: '#3dacbe',
-              }}
-              onClick={() => {
-                setGettingAppointment(false);
-                onClose();
-              }}
+    <Modal isOpen={isOpen} onClose={onClose} size="md" isCentered>
+      <ModalOverlay bg="rgba(16, 43, 80, 0.45)" />
+      <ModalContent borderRadius="12px" border="1px solid #E2E8F0" p="8px">
+        <ModalCloseButton />
+        <ModalBody py="24px" px="20px">
+          <VStack spacing="16px" textAlign="center">
+            <Flex
+              w="52px"
+              h="52px"
+              borderRadius="full"
+              bg="#EEF4FB"
+              color="#174B87"
+              align="center"
+              justify="center"
             >
-              Cancle
-            </Button>
+              <Icon as={LuLock} w="24px" h="24px" />
+            </Flex>
+            <Text fontSize="19px" fontWeight="800" color="#102B50">
+              Sign In Required
+            </Text>
+            <Text fontSize="14px" color="#64748B" lineHeight="1.6">
+              Please sign in or create a free patient account to complete and manage your appointment booking.
+            </Text>
 
-            <Button
-              flex='1'
-              border='none'
-              letterSpacing='2px'
-              bg='#1a60ac'
-              color='white'
-              _hover={{
-                bg: '#3dacbe',
-              }}
-              isLoading={navigating}
-              onClick={() => {
-                setNavigating(true);
-
-                setTimeout(() => {
-                  setNavigating(false);
-                  navigate('/login');
-                }, [1000]);
-              }}
-            >
-              Login
-            </Button>
-          </Flex>
+            <HStack spacing="12px" w="100%" pt="8px">
+              <Button
+                flex="1"
+                variant="outlineBlue"
+                onClick={() => {
+                  onClose();
+                  navigate('/register', { state: { from: location } });
+                }}
+              >
+                Register
+              </Button>
+              <Button
+                flex="1"
+                variant="primaryBlue"
+                onClick={() => {
+                  onClose();
+                  navigate('/login', { state: { from: location } });
+                }}
+              >
+                Sign In
+              </Button>
+            </HStack>
+          </VStack>
         </ModalBody>
       </ModalContent>
     </Modal>

@@ -1,7 +1,12 @@
+import { useEffect, useState } from 'react';
 import {
   Box,
   Button,
+  Container,
   Flex,
+  Heading,
+  HStack,
+  Icon,
   Image,
   Spinner,
   Table,
@@ -11,79 +16,77 @@ import {
   Text,
   Th,
   Tr,
+  VStack,
   useToast,
 } from '@chakra-ui/react';
-import React, { useContext, useEffect, useState } from 'react';
-import bookedImage from '../../assets/booked.png';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { AppointmentContext } from '../../context/AppointmentContext';
+import { LuCheckCircle2 } from 'react-icons/lu';
+import bookedImage from '../../assets/booked.png';
 import { PaymentService } from '../../services/payment.service';
+import { SEOHead } from '../../components';
+
+const readStoredBooking = () => {
+  try {
+    const raw = localStorage.getItem('appointmentData');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
 
 const BookingSuccessPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const splitArray = location.search.split(':');
   const appointmentId = splitArray[1];
 
-  const { appointmentData, setAppointmentData } =
-    useContext(AppointmentContext);
-    // console.log(appointmentData)
-
+  const [bookedRecord, setBookedRecord] = useState(readStoredBooking);
   const [verifying, setVerifying] = useState(false);
-
-  const toast = useToast();
 
   useEffect(() => {
     const verifyPayment = async () => {
       try {
-        if (location.search.includes('success')) {
+        if (location.search.includes('success') && appointmentId) {
           setVerifying(true);
-
-          const response = await PaymentService.updatePaymentStatus(
-            appointmentId,
-            true
-          );
+          const response = await PaymentService.updatePaymentStatus(appointmentId, true);
 
           toast({
             title: 'Appointment booked successfully',
             status: 'success',
-            duration: 2000,
+            duration: 3000,
             isClosable: true,
           });
 
-          setAppointmentData(response.data);
-          localStorage.setItem(
-            'appointmentData',
-            JSON.stringify(response.data)
-          );
+          if (response?.data) {
+            setBookedRecord(response.data);
+            localStorage.setItem('appointmentData', JSON.stringify(response.data));
+          }
 
-          if (response.success === true) {
-            // Send email with receipt
-            await PaymentService.sendMail(response.data);
+          if (response?.success) {
+            PaymentService.sendMail(response.data).catch(() => {});
           }
           setVerifying(false);
-          
-          navigate('/booking');
+          navigate('/booking', { replace: true });
         } else if (location.search.includes('canceled')) {
           toast({
-            title: 'Attention:',
-            description:
-              'Your appointment fees are still pending. Kindly make the payment at your earliest convenience.',
+            title: 'Payment Pending',
+            description: 'Your consultation payment was cancelled. You can complete payment from your dashboard.',
             status: 'warning',
             duration: 5000,
             isClosable: true,
           });
-
-          navigate('/my-account');
+          navigate('/dashboard/appointments', { replace: true });
         }
-      } catch (error) {
+      } catch {
+        setVerifying(false);
         toast({
-          title: 'Error',
-          description: 'Failed to send receipt email.',
+          title: 'Payment verification error',
+          description: 'Please check your appointment status in the dashboard.',
           status: 'error',
-          duration: 5000,
+          duration: 4000,
           isClosable: true,
         });
       }
@@ -92,97 +95,88 @@ const BookingSuccessPage = () => {
     verifyPayment();
   }, []);
 
+  if (verifying) {
+    return (
+      <Flex align="center" justify="center" minH="60vh">
+        <Spinner size="xl" color="#174B87" thickness="4px" />
+      </Flex>
+    );
+  }
+
   return (
-    <>
-      {verifying ? (
-        <Flex
-          alignItems='center'
-          justifyContent='center'
-          h={`calc(${window.innerHeight}px - 382px)`}
+    <Box py={{ base: '40px', md: '64px' }}>
+      <SEOHead title="Booking Confirmed" noindex />
+      <Container maxW="680px" px="16px">
+        <VStack
+          bg="#FFFFFF"
+          border="1px solid #E2E8F0"
+          borderRadius="12px"
+          p={{ base: '24px', md: '36px' }}
+          spacing="20px"
+          textAlign="center"
         >
-          <Spinner
-            size='lg'
-            borderWidth='4px'
-            borderBottomColor='#205ca6'
-            borderLeftColor='#205ca6'
-          />
-        </Flex>
-      ) : appointmentData ? (
-        <Flex
-          flexDir='column'
-          alignItems='center'
-          justifyContent='center'
-          gap='20px'
-          p={{ base: '80px 40px', lg: '100px' }}
-        >
-          <Image src={bookedImage} w={{ base: '80px', lg: '150px' }} />
+          <Image src={bookedImage} w="96px" alt="Appointment Confirmed" />
+          <HStack spacing="8px" color="#16A34A">
+            <Icon as={LuCheckCircle2} w="22px" h="22px" />
+            <Heading as="h1" fontSize={{ base: '22px', md: '26px' }} fontWeight="800" color="#102B50">
+              Appointment Payment Confirmed
+            </Heading>
+          </HStack>
+          <Text fontSize="14px" color="#64748B">
+            Your booking receipt has been processed and sent to your registered email address.
+          </Text>
 
-          <Box>
-            <Text
-              textAlign='center'
-              fontWeight='900'
-              fontSize={{ base: '28px', lg: '32px' }}
-              color='#205ca6'
+          {bookedRecord?.doctor?.firstname && (
+            <TableContainer w="100%" border="1px solid #E2E8F0" borderRadius="8px">
+              <Table size="sm">
+                <Tbody>
+                  <Tr>
+                    <Th>Doctor</Th>
+                    <Td>Dr. {bookedRecord.doctor.firstname} {bookedRecord.doctor.lastname}</Td>
+                  </Tr>
+                  <Tr>
+                    <Th>Date &amp; Time</Th>
+                    <Td>
+                      {bookedRecord.appointmentDateKey
+                        ? moment(bookedRecord.appointmentDateKey, 'YYYY-MM-DD').format('MMM D, YYYY')
+                        : moment(bookedRecord.appointmentDate).format('MMM D, YYYY')}
+                      {bookedRecord.appointmentTime ? ` at ${bookedRecord.appointmentTime}` : ''}
+                    </Td>
+                  </Tr>
+                  <Tr>
+                    <Th>Patient</Th>
+                    <Td>{bookedRecord.firstname} {bookedRecord.lastname}</Td>
+                  </Tr>
+                </Tbody>
+              </Table>
+            </TableContainer>
+          )}
+
+          <HStack spacing="12px">
+            <Button
+              variant="primaryBlue"
+              onClick={() => {
+                localStorage.removeItem('appointmentId');
+                localStorage.removeItem('appointmentData');
+                navigate('/dashboard/appointments');
+              }}
             >
-              Your appointment booked successfully!
-            </Text>
-
-            <Text
-              textAlign='center'
-              fontSize={{ base: '20px', lg: '24px' }}
-              color='#6b6b6b'
+              View My Appointments
+            </Button>
+            <Button
+              variant="outlineBlue"
+              onClick={() => {
+                localStorage.removeItem('appointmentId');
+                localStorage.removeItem('appointmentData');
+                navigate('/');
+              }}
             >
-              We have sent your booking information to your email address.
-            </Text>
-          </Box>
-
-          <Button
-            borderRadius='20px'
-            border='none'
-            fontWeight='bold'
-            fontSize='20px'
-            letterSpacing='2px'
-            bg='#282828'
-            color='white'
-            _hover={{
-              bg: 'black',
-            }}
-            onClick={() => {
-              navigate('/');
-              localStorage.removeItem('appointmentId');
-              localStorage.removeItem('department');
-            }}
-          >
-            Continue
-          </Button>
-
-          <TableContainer>
-            <Table>
-              <Tbody>
-                <Tr>
-                  <Th>Doctor:</Th>
-                  <Td>
-                    {` ${appointmentData.doctor.firstname} ${appointmentData.doctor.lastname}`}
-                  </Td>
-                </Tr>
-
-                <Tr>
-                  <Th>Date:</Th>
-                  <Td>{moment(appointmentData.appointmentDate).format('L')}</Td>
-                </Tr>
-
-                <Tr>
-                  <Th>Patient:</Th>
-                  <Td>
-                    {appointmentData.firstname} {appointmentData.lastname}
-                  </Td>
-                </Tr>
-              </Tbody>
-            </Table>
-          </TableContainer>
-        </Flex>
-      ) : null}
-    </>
+              Return Home
+            </Button>
+          </HStack>
+        </VStack>
+      </Container>
+    </Box>
   );
 };
 

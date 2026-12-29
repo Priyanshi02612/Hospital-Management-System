@@ -7,6 +7,8 @@ import {
   FormLabel,
   Input,
   Select,
+  SimpleGrid,
+  VStack,
 } from '@chakra-ui/react';
 
 const departments = [
@@ -16,7 +18,7 @@ const departments = [
   'neurology',
   'oncology',
   'radiology',
-  'physical Therapy',
+  'physical therapy',
   'dermatology',
   'ent',
 ];
@@ -32,238 +34,210 @@ const DoctorInputForm = ({
       handleRegisterDoctor();
     }
   };
+
   return (
-    <Box flex='1'>
-      <Flex
-        gap='8px'
-        alignItems='center'
-        flexDir={{ base: 'column', md: 'row' }}
-      >
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            First name
-          </FormLabel>
+    <Box flex="1" w="100%">
+      <VStack spacing="20px" align="stretch">
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              First Name
+            </FormLabel>
+            <Input
+              type="text"
+              placeholder="Dr. John"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.firstname}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, firstname: e.target.value })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
 
-          <Input
-            type='text'
-            placeholder='Enter first name'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.firstname}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, firstname: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Last Name
+            </FormLabel>
+            <Input
+              type="text"
+              placeholder="Smith"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.lastname}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, lastname: e.target.value })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
+        </SimpleGrid>
 
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Last name
-          </FormLabel>
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Email Address
+            </FormLabel>
+            <Input
+              type="email"
+              placeholder="doctor@zeecare.com"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.email}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, email: e.target.value })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
 
-          <Input
-            type='text'
-            placeholder='Enter last name'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.lastname}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, lastname: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
-      </Flex>
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Phone Number
+            </FormLabel>
+            <Input
+              type="text"
+              placeholder="9876543210"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.phone}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, phone: e.target.value })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
+        </SimpleGrid>
 
-      <Flex
-        alignItems='center'
-        gap='8px'
-        flexDir={{ base: 'column', md: 'row' }}
-      >
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Email
-          </FormLabel>
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              NIC / License ID
+            </FormLabel>
+            <Input
+              type="text"
+              placeholder="Enter NIC number"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.nic}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, nic: e.target.value })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
 
-          <Input
-            type='text'
-            placeholder='Enter email'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.email}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, email: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Date of Birth
+            </FormLabel>
+            <Input
+              type="date"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.dob}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, dob: e.target.value })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
+        </SimpleGrid>
 
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Phone
-          </FormLabel>
+        <SimpleGrid columns={{ base: 1, md: 3 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Gender
+            </FormLabel>
+            <Select
+              h="46px"
+              borderRadius="12px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.gender}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, gender: e.target.value })
+              }
+            >
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </Select>
+          </FormControl>
 
-          <Input
-            type='text'
-            placeholder='Enter phone'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.phone}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, phone: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
-      </Flex>
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Consultation Fee (₹)
+            </FormLabel>
+            <Input
+              type="number"
+              placeholder="500"
+              borderRadius="12px"
+              h="46px"
+              borderColor="darkSlate.200"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.fees}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, fees: Number(e.target.value) || 0 })
+              }
+              onKeyDown={handleKeyPress}
+            />
+          </FormControl>
 
-      <Flex
-        alignItems='center'
-        gap='8px'
-        flexDir={{ base: 'column', md: 'row' }}
-      >
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            NIC
-          </FormLabel>
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="darkSlate.700">
+              Department
+            </FormLabel>
+            <Select
+              h="46px"
+              borderRadius="12px"
+              borderColor="darkSlate.200"
+              textTransform="capitalize"
+              _focus={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px #0d9488' }}
+              value={doctorData.doctorDepartment}
+              onChange={(e) =>
+                setDoctorData({ ...doctorData, doctorDepartment: e.target.value })
+              }
+            >
+              <option value="">Select Department</option>
+              {departments.map((dept, index) => (
+                <option value={dept} key={index} style={{ textTransform: 'capitalize' }}>
+                  {dept}
+                </option>
+              ))}
+            </Select>
+          </FormControl>
+        </SimpleGrid>
 
-          <Input
-            type='text'
-            placeholder='Enter nic'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.nic}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, nic: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
-
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Date of birth
-          </FormLabel>
-
-          <Input
-            type='date'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.dob}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, dob: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
-      </Flex>
-
-      <Flex
-        alignItems='center'
-        gap='8px'
-        flexDir={{ base: 'column', md: 'row' }}
-      >
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Gender
-          </FormLabel>
-
-          <Select
-            value={doctorData.gender}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, gender: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
+        <Box pt="12px" textAlign={{ base: 'center', md: 'right' }}>
+          <Button
+            variant="gradientBrand"
+            size="lg"
+            h="48px"
+            px="36px"
+            borderRadius="12px"
+            fontSize="15px"
+            fontWeight="700"
+            isLoading={addingDoctor}
+            onClick={handleRegisterDoctor}
           >
-            <option value=''>Select gender</option>
-            <option value='male'>Male</option>
-            <option value='female'>Female</option>
-          </Select>
-        </FormControl>
-
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Fees
-          </FormLabel>
-
-          <Input
-            type='number'
-            placeholder='Enter consultation fees'
-            borderWidth='0px 0px 2px 0px'
-            borderRadius='0'
-            _focusVisible={{
-              borderBottomColor: '#3dacbe',
-            }}
-            value={doctorData.fees}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, fees: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          />
-        </FormControl>
-      </Flex>
-
-      <Flex w={{ base: '100%', lg: '50%' }}>
-        <FormControl mt='12px'>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Department
-          </FormLabel>
-
-          <Select
-            value={doctorData.doctorDepartment}
-            onChange={(e) =>
-              setDoctorData({ ...doctorData, doctorDepartment: e.target.value })
-            }
-            onKeyDown={(event) => handleKeyPress(event)}
-          >
-            <option value=''>Select department</option>
-            {departments.map((department, index) => (
-              <option value={department} key={index}>
-                {department}
-              </option>
-            ))}
-          </Select>
-        </FormControl>
-      </Flex>
-
-      <Box textAlign={{ base: 'center', md: 'end' }} mt='64px'>
-        <Button
-          borderRadius='20px'
-          border='none'
-          fontWeight='bold'
-          fontSize='20px'
-          letterSpacing='2px'
-          bg='#282828'
-          color='white'
-          _hover={{
-            bg: 'black',
-          }}
-          isLoading={addingDoctor}
-          onClick={handleRegisterDoctor}
-          onKeyDown={(event) => handleKeyPress(event)}
-        >
-          Register new doctor
-        </Button>
-      </Box>
+            Register Doctor Profile
+          </Button>
+        </Box>
+      </VStack>
     </Box>
   );
 };

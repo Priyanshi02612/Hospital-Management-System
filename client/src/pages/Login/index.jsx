@@ -2,410 +2,275 @@ import React, { useContext, useState } from 'react';
 import {
   Box,
   Button,
-  Card,
-  CardBody,
+  Divider,
   Flex,
   FormControl,
   FormLabel,
+  Heading,
+  HStack,
   Icon,
   Image,
   Input,
   InputGroup,
   InputRightElement,
+  Link,
   Text,
+  VStack,
   useToast,
 } from '@chakra-ui/react';
-import signinImage from '../../assets/signin.png';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
-import logo from '../../assets/logo.png';
-import { useNavigate } from 'react-router';
-import { AuthService } from '../../services/auth.service';
-import { PiEyeDuotone, PiEyeClosedDuotone } from 'react-icons/pi';
+import { LuEye, LuEyeOff, LuShieldCheck } from 'react-icons/lu';
 import { useGoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
+import logo from '../../assets/logo.png';
+import signinImage from '../../assets/signin.png';
+import { AuthService } from '../../services/auth.service';
 import { AuthContext } from '../../context/AuthContext';
+import { SEOHead } from '../../components';
+import { getErrorMessage } from '../../services/api';
 
 const Login = () => {
   const navigate = useNavigate();
-
-  const [loginData, setLoginData] = useState({
-    email: '',
-    password: '',
-  });
-
-  const [showPass, setShowPass] = useState(false);
-  const [showRePass, setShowRePass] = useState(false);
-  const [reEnteredPassword, setReEnteredPassword] = useState('');
-
-  const [loginingUser, setLoginingUser] = useState(false);
-  const [logining, setLogining] = useState(false);
+  const location = useLocation();
   const toast = useToast();
+  const { setSession, setProfilePic } = useContext(AuthContext);
 
-  const { setUserId } = useContext(AuthContext);
-  const department = localStorage.getItem('department');
+  const [loginData, setLoginData] = useState({ email: '', password: '' });
+  const [showPass, setShowPass] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const { setProfilePic } = useContext(AuthContext);
+  const redirectTo = location.state?.from?.pathname
+    ? `${location.state.from.pathname}${location.state.from.search || ''}`
+    : '/dashboard';
 
-  const handleSignIn = async () => {
-    if (reEnteredPassword !== loginData.password) {
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    if (!loginData.email.trim() || !loginData.password) {
       return toast({
-        title: 'Password does not match',
-        status: 'error',
-        duration: 2000,
+        title: 'Please enter both email and password.',
+        status: 'warning',
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     }
 
     try {
-      setLoginingUser(true);
+      setSubmitting(true);
       const response = await AuthService.login(loginData);
-      setUserId(response.data._id);
-      localStorage.setItem('userId', response.data._id);
-      localStorage.setItem('token', response.token);
+      setSession(response.data, response.token);
 
-      if (response.success === true) {
-        toast({
-          title: response.message,
-          status: 'success',
-          duration: 2000,
-          isClosable: true,
-        });
-
-        if (department) {
-          navigate('/doctors');
-        } else {
-          navigate('/');
-        }
-      }
+      toast({
+        title: response.message || 'Welcome back!',
+        status: 'success',
+        duration: 2500,
+        isClosable: true,
+        position: 'top-right',
+      });
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       toast({
-        title: error.response.data.error,
+        title: getErrorMessage(error, 'Login failed. Please verify your credentials.'),
         status: 'error',
-        duration: 2000,
+        duration: 3500,
         isClosable: true,
+        position: 'top-right',
       });
     } finally {
-      setLoginingUser(false);
+      setSubmitting(false);
     }
   };
 
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (res) => {
       try {
-        setLogining(true);
-        const response = await axios.get(
-          'https://www.googleapis.com/oauth2/v3/userinfo',
-          {
-            headers: {
-              Authorization: `Bearer ${res.access_token}`,
-            },
-          }
-        );
-
-        localStorage.setItem('profilePic', response.data.picture);
-        setProfilePic(response.data.picture);
-
-        const userData = await AuthService.googleLogin(response.data);
-        setUserId(userData.data._id);
-        localStorage.setItem('userId', userData.data._id);
-        localStorage.setItem('token', userData.token);
+        setGoogleLoading(true);
+        const profileRes = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${res.access_token}` },
+        });
+        if (profileRes.data?.picture) {
+          localStorage.setItem('profilePic', profileRes.data.picture);
+          setProfilePic(profileRes.data.picture);
+        }
+        const userData = await AuthService.googleLogin(profileRes.data);
+        setSession(userData.data, userData.token);
 
         toast({
-          title: userData.message,
+          title: userData.message || 'Signed in with Google.',
           status: 'success',
-          duration: 2000,
+          duration: 2500,
           isClosable: true,
+          position: 'top-right',
         });
-
-        if (department) {
-          navigate('/doctors');
-        } else {
-          navigate('/');
-        }
+        navigate(redirectTo, { replace: true });
       } catch (error) {
         toast({
-          title: error.response.data.error,
+          title: getErrorMessage(error, 'Google login failed.'),
           status: 'error',
-          duration: 2000,
+          duration: 3500,
           isClosable: true,
+          position: 'top-right',
         });
       } finally {
-        setLogining(false);
+        setGoogleLoading(false);
       }
     },
-    onError: (err) => {
-      console.log(err);
+    onError: () => {
+      toast({
+        title: 'Google sign-in was cancelled.',
+        status: 'info',
+        duration: 2500,
+        isClosable: true,
+      });
     },
   });
 
-  const handleKeyPress = (event) => {
-    if (event.key === 'Enter') {
-      handleSignIn();
-    }
-  };
-
   return (
-    <Flex h='100vh' overflow='hidden'>
-      <Box
-        position='absolute'
-        top='0'
-        left={{ base: '48%', xl: '50%' }}
-        zIndex='-1'
-        w='100px'
-        h='100px'
-        bg='#1a60ac'
-      ></Box>
+    <Flex minH="100vh" bg="#F5F8FC">
+      <SEOHead title="Patient Login" noindex />
 
-      <Box
-        position='absolute'
-        bottom='0'
-        right={{ base: '51%', xl: '50%' }}
-        zIndex='-1'
-        w='100px'
-        h='100px'
-        bg='#e5e5e5'
-      ></Box>
-
+      {/* Left Informational Panel */}
       <Flex
         display={{ base: 'none', lg: 'flex' }}
-        flex='1'
-        bg='linear-gradient(360deg, #15375b, #1765b4)'
-        borderBottomRightRadius='100px'
-        alignItems='center'
-        justifyContent='center'
-        flexDir='column'
-        p='20px'
+        flex="1"
+        bg="#102B50"
+        color="#FFFFFF"
+        direction="column"
+        align="center"
+        justify="center"
+        p="48px"
       >
-        <Image src={signinImage} />
+        <VStack spacing="22px" maxW="440px" textAlign="center">
+          <HStack spacing="10px" cursor="pointer" onClick={() => navigate('/')}>
+            <Image src={logo} h="44px" alt="ZeeCare" />
+            <Text fontSize="24px" fontWeight="800">
+              ZeeCare Medical Center
+            </Text>
+          </HStack>
 
-        <Text
-          fontSize='24px'
-          fontWeight='900'
-          color='#e5e5e5'
-          textAlign='center'
-          maxW='500px'
-        >
-          Medical functional is most focused in helping you discover your most
-          beautiful smile.
-        </Text>
+          <Image src={signinImage} alt="ZeeCare Patient Portal" maxW="320px" borderRadius="12px" />
+
+          <Heading as="h2" fontSize="22px" fontWeight="700" lineHeight="1.35">
+            Secure Patient Access to Your Care Journey
+          </Heading>
+          <Text fontSize="14px" color="#CBD5E1" lineHeight="1.7">
+            Schedule specialist consultations, manage upcoming appointments, book health packages, and review your medical records in one place.
+          </Text>
+        </VStack>
       </Flex>
 
-      <Flex
-        flex='1'
-        h='100%'
-        bg={{
-          base: 'linear-gradient(360deg, #15375b, #1765b4)',
-          lg: 'linear-gradient(360deg, #e5e5e5, #ceddf7)',
-        }}
-        borderTopLeftRadius={{ base: '0', lg: '100px' }}
-        p={{ base: '0px', xl: '20px' }}
-        justifyContent='center'
-        alignItems='center'
-      >
-        <Card
-          w={{ base: '334px', md: 'fit-content', '2xl': '800px' }}
-          height={{
-            base: '540px',
-            md: 'auto',
-          }}
-          overflowY='auto'
+      {/* Right Login Card */}
+      <Flex flex="1" align="center" justify="center" p={{ base: '20px', sm: '40px' }}>
+        <Box
+          as="form"
+          onSubmit={handleSignIn}
+          w="100%"
+          maxW="440px"
+          bg="#FFFFFF"
+          border="1px solid #E2E8F0"
+          borderRadius="12px"
+          p={{ base: '24px', sm: '36px' }}
+          boxShadow="0 10px 28px rgba(16, 43, 80, 0.06)"
         >
-          <CardBody p={{ base: '20px 40px', xl: '40px 80px' }}>
-            <Flex justifyContent='center'>
-              <Image
-                src={logo}
-                w='100px'
-                cursor='pointer'
-                onClick={() => navigate('/')}
-              />
-            </Flex>
+          <VStack spacing="20px" align="stretch">
+            <VStack spacing="6px" align="center" textAlign="center">
+              <Image src={logo} h="38px" cursor="pointer" onClick={() => navigate('/')} alt="ZeeCare" />
+              <Heading as="h1" fontSize="24px" fontWeight="800" color="#102B50">
+                Sign In to Your Account
+              </Heading>
+              <Text fontSize="13px" color="#64748B">
+                Enter your registered email and password
+              </Text>
+            </VStack>
 
-            <Text
-              display={{ base: 'block', lg: 'none' }}
-              fontSize={{ base: '14px', md: '20px' }}
-              fontWeight='900'
-              color={{ base: '', lg: '#e5e5e5' }}
-              textAlign='center'
-              maxW='500px'
-            >
-              Medical functional is most focused in helping you discover your
-              most beautiful smile.
-            </Text>
-
-            <Text
-              textAlign='center'
-              fontSize='32px'
-              fontWeight='900'
-              color='#1d5ea9'
-            >
-              Sign In
-            </Text>
-
-            <Text textAlign='center' fontWeight='700'>
-              Please Login To Continue
-            </Text>
-
-            <FormControl mt='12px'>
-              <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                Email
+            <FormControl isRequired>
+              <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+                Email Address
               </FormLabel>
-
               <Input
-                type='text'
-                placeholder='Enter your email'
-                borderWidth='0px 0px 2px 0px'
-                borderRadius='0'
-                _focusVisible={{
-                  borderBottomColor: '#3dacbe',
-                }}
+                type="email"
+                h="44px"
+                placeholder="name@example.com"
                 value={loginData.email}
-                onChange={(e) =>
-                  setLoginData({ ...loginData, email: e.target.value })
-                }
-                onKeyDown={(event) => handleKeyPress(event)}
+                onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
               />
             </FormControl>
 
-            <FormControl mt='12px'>
-              <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                Password
-              </FormLabel>
-
+            <FormControl isRequired>
+              <HStack justify="space-between" mb="4px">
+                <FormLabel fontSize="13px" fontWeight="700" color="#172B3D" mb="0">
+                  Password
+                </FormLabel>
+                <Link as={RouterLink} to="/forgot-password" fontSize="12px" fontWeight="600" color="#174B87">
+                  Forgot password?
+                </Link>
+              </HStack>
               <InputGroup>
                 <Input
                   type={showPass ? 'text' : 'password'}
-                  placeholder='Enter your password'
-                  borderWidth='0px 0px 2px 0px'
-                  borderRadius='0'
-                  _focusVisible={{
-                    borderBottomColor: '#3dacbe',
-                  }}
+                  h="44px"
+                  placeholder="Enter your password"
                   value={loginData.password}
-                  onChange={(e) =>
-                    setLoginData({ ...loginData, password: e.target.value })
-                  }
-                  onKeyDown={(event) => handleKeyPress(event)}
+                  onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
                 />
-
-                <InputRightElement width='4.5rem'>
-                  <Icon
-                    as={showPass ? PiEyeDuotone : PiEyeClosedDuotone}
-                    cursor='pointer'
-                    w='20px'
-                    h='20px'
+                <InputRightElement h="44px">
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowPass(!showPass)}
-                  />
+                    aria-label={showPass ? 'Hide password' : 'Show password'}
+                  >
+                    <Icon as={showPass ? LuEye : LuEyeOff} color="#64748B" />
+                  </Button>
                 </InputRightElement>
               </InputGroup>
             </FormControl>
 
-            <FormControl mt='12px'>
-              <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-                Confirm Password
-              </FormLabel>
-
-              <InputGroup>
-                <Input
-                  type={showRePass ? 'text' : 'password'}
-                  placeholder='Re-enter your password'
-                  borderWidth='0px 0px 2px 0px'
-                  borderRadius='0'
-                  _focusVisible={{
-                    borderBottomColor: '#3dacbe',
-                  }}
-                  value={reEnteredPassword}
-                  onChange={(e) => setReEnteredPassword(e.target.value)}
-                  onKeyDown={(event) => handleKeyPress(event)}
-                />
-
-                <InputRightElement width='4.5rem'>
-                  <Icon
-                    as={showRePass ? PiEyeDuotone : PiEyeClosedDuotone}
-                    cursor='pointer'
-                    w='20px'
-                    h='20px'
-                    onClick={() => setShowRePass(!showRePass)}
-                  />
-                </InputRightElement>
-              </InputGroup>
-            </FormControl>
-
-            <Text
-              textAlign='end'
-              fontSize='14px'
-              cursor='pointer'
-              userSelect='none'
-              _hover={{
-                color: '#3dacbe',
-              }}
+            <Button
+              type="submit"
+              variant="primaryBlue"
+              h="46px"
+              fontSize="15px"
+              isLoading={submitting}
+              loadingText="Signing in..."
             >
-              Forgot your password?
-            </Text>
+              Sign In
+            </Button>
 
-            <Box textAlign='center'>
-              <Button
-                mt='12px'
-                border='none'
-                fontWeight='bold'
-                fontSize='20px'
-                letterSpacing='2px'
-                bg='#3dacbe'
-                color='white'
-                _hover={{
-                  bg: '#1a60ac',
-                }}
-                isLoading={loginingUser}
-                onClick={handleSignIn}
-                onKeyDown={(event) => handleKeyPress(event)}
-              >
-                Sign in
-              </Button>
-            </Box>
-
-            <Text mt='12px' textAlign='center'>
-              OR
-            </Text>
-
-            <Box textAlign='center'>
-              <Button
-                fontWeight='600'
-                fontSize='20px'
-                letterSpacing='2px'
-                gap='4px'
-                alignItems='center'
-                isLoading={logining}
-                onClick={handleGoogleLogin}
-              >
-                <Icon as={FcGoogle} />
-
-                <Text>Sign in with Google</Text>
-              </Button>
-            </Box>
-
-            <Flex
-              gap='4px'
-              mt='12px'
-              justifyContent='center'
-              alignItems='center'
-              flexDir={{ base: 'column', md: 'row' }}
-            >
-              <Text>Don't have an account?</Text>
-
-              <Text
-                fontWeight='600'
-                color='#1a60ac'
-                _hover={{
-                  color: '#3dacbe',
-                }}
-                cursor='pointer'
-                userSelect='none'
-                onClick={() => navigate('/register')}
-              >
-                Register now
+            <HStack>
+              <Divider borderColor="#E2E8F0" />
+              <Text fontSize="11px" color="#64748B" whiteSpace="nowrap" px="8px">
+                OR
               </Text>
-            </Flex>
-          </CardBody>
-        </Card>
+              <Divider borderColor="#E2E8F0" />
+            </HStack>
+
+            <Button
+              variant="glass"
+              h="44px"
+              fontSize="14px"
+              leftIcon={<Icon as={FcGoogle} w="18px" h="18px" />}
+              isLoading={googleLoading}
+              onClick={handleGoogleLogin}
+            >
+              Continue with Google
+            </Button>
+
+            <Text fontSize="13px" textAlign="center" color="#64748B">
+              New to ZeeCare?{' '}
+              <Link as={RouterLink} to="/register" fontWeight="700" color="#174B87">
+                Create Patient Account
+              </Link>
+            </Text>
+
+            <HStack justify="center" spacing="6px" fontSize="12px" color="#64748B">
+              <Icon as={LuShieldCheck} color="#079BA5" />
+              <Text>Protected by encrypted session authentication</Text>
+            </HStack>
+          </VStack>
+        </Box>
       </Flex>
     </Flex>
   );

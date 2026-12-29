@@ -1,116 +1,110 @@
 import {
-  Card,
-  CardBody,
-  CardHeader,
   Flex,
   Icon,
   Image,
-  SimpleGrid,
   Spinner,
-  Tag,
+  Badge,
   Text,
+  Button,
+  VStack,
+  HStack,
+  Box,
 } from '@chakra-ui/react';
 import React from 'react';
-import { FcSurvey } from 'react-icons/fc';
-import { useNavigate } from 'react-router';
+import { FaFileInvoice, FaUserMd } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 import noAppointments from '../../assets/no-data.png';
 
 const Appointments = ({ appointments, fetchingAppointments }) => {
   const navigate = useNavigate();
 
   return (
-    <Card boxShadow='lg' border='1px solid' borderColor='#cccccc'>
-      <CardHeader
-        borderBottom='1px solid'
-        borderBottomColor='#cccccc'
-        fontSize='24px'
-        fontWeight='700'
-      >
-        My Appointments
-      </CardHeader>
+    <Box>
+      <Text fontSize="20px" fontWeight="800" color="darkSlate.900" mb="16px">
+        My Scheduled Appointments
+      </Text>
 
       {fetchingAppointments ? (
-        <Flex alignItems='center' justifyContent='center' minH='300px'>
-          <Spinner
-            size='lg'
-            borderBottomColor='#205ca6'
-            borderLeftColor='#205ca6'
-          />
+        <Flex align="center" justify="center" minH="250px">
+          <Spinner size="lg" thickness="3px" color="brand.500" />
         </Flex>
-      ) : appointments ? (
-        <CardBody
-          maxH='490px !important'
-          overflow='auto'
-          style={{ scrollbarWidth: 'thin' }}
-        >
-          <Flex flexDir='column' gap='20px'>
-            {appointments?.map((appointment, index) => (
-              <SimpleGrid
-                key={index}
-                columns={{ base: '1', lg: '5' }}
-                spacing='1'
-                bg='#f3f3f3'
-                p='12px'
-                borderRadius='12px'
-                justifyItems='center'
-              >
-                <Text display={{ base: 'none', lg: 'block' }}>{index + 1}</Text>
-                <Text>
-                  {appointment.doctor.firstname} {appointment.doctor.lastname}
-                </Text>
-                <Text>{appointment.department}</Text>
-                <Tag
-                  colorScheme={appointment.isPaid ? 'red' : 'green'}
-                  cursor={appointment.isPaid ? 'default' : 'pointer'}
-                  w='fit-content'
-                  whiteSpace='nowrap'
-                >
-                  <Text fontSize='18px' fontWeight='600' letterSpacing='2px'>
-                    {appointment.isPaid ? 'Booked' : 'Pending'}
-                  </Text>
-                </Tag>
-
-                <Flex alignItems='center' fontWeight='600'>
-                  <Icon
-                    as={FcSurvey}
-                    w='32px'
-                    h='32px'
-                    cursor='pointer'
-                    onClick={() => {
-                      localStorage.setItem('isBooked', true);
-                      localStorage.setItem(
-                        'appointmentData',
-                        JSON.stringify(appointment)
-                      );
-                      localStorage.setItem('appointmentId', appointment._id);
-                      navigate(
-                        `/doctor/${appointment.doctor.firstname}-${appointment.doctor.lastname}:${appointment.doctor.id}`
-                      );
-                    }}
-                  />
-
-                  <Text display={{ base: 'block', lg: 'none', xl: 'block' }}>
-                    Details
-                  </Text>
+      ) : appointments && appointments.length > 0 ? (
+        <VStack spacing="14px" align="stretch">
+          {appointments?.map((appointment, index) => (
+            <HStack
+              key={index}
+              p="16px 20px"
+              bg="darkSlate.50"
+              borderRadius="16px"
+              border="1px solid"
+              borderColor="darkSlate.200"
+              justify="space-between"
+              flexWrap="wrap"
+              spacing="16px"
+              transition="all 0.2s"
+              _hover={{ bg: 'white', boxShadow: 'md', borderColor: 'brand.300' }}
+            >
+              <HStack spacing="14px">
+                <Flex w="40px" h="40px" bg="brand.50" borderRadius="12px" align="center" justify="center">
+                  <Icon as={FaUserMd} color="brand.600" w="20px" h="20px" />
                 </Flex>
-              </SimpleGrid>
-            ))}
-          </Flex>
-        </CardBody>
-      ) : (
-        <Flex w='100%' alignItems='center' flexDir='column' p='20px'>
-          <Image src={noAppointments} w='200px' />
+                <Box>
+                  <Text fontSize="16px" fontWeight="800" color="darkSlate.900">
+                    Dr. {appointment.doctor.firstname} {appointment.doctor.lastname}
+                  </Text>
+                  <Text fontSize="13px" fontWeight="600" color="brand.600" textTransform="capitalize">
+                    {appointment.department}
+                  </Text>
+                </Box>
+              </HStack>
 
-          <Text
-            fontWeight='900'
-            fontSize={{ base: '28px', lg: '32px' }}
-            color='#5868b0'
-          >
-            No Appointments!
+              <HStack spacing="16px">
+                <Badge
+                  colorScheme={appointment.status === 'Accepted' || appointment.isPaid ? 'emerald' : appointment.status === 'Rejected' ? 'red' : 'amber'}
+                  px="12px"
+                  py="6px"
+                  borderRadius="full"
+                  fontSize="12px"
+                  fontWeight="700"
+                >
+                  {appointment.status || (appointment.isPaid ? 'Accepted' : 'Pending')}
+                </Badge>
+
+                <Button
+                  size="sm"
+                  variant="outlineBrand"
+                  borderRadius="10px"
+                  leftIcon={<Icon as={FaFileInvoice} />}
+                  onClick={() => {
+                    localStorage.setItem('isBooked', true);
+                    localStorage.setItem(
+                      'appointmentData',
+                      JSON.stringify(appointment)
+                    );
+                    localStorage.setItem('appointmentId', appointment._id);
+                    navigate(
+                      `/doctor/${appointment.doctor.firstname}-${appointment.doctor.lastname}:${appointment.doctor.id}`
+                    );
+                  }}
+                >
+                  Details
+                </Button>
+              </HStack>
+            </HStack>
+          ))}
+        </VStack>
+      ) : (
+        <Flex w="100%" align="center" justify="center" direction="column" py="40px">
+          <Image src={noAppointments} w="140px" mb="12px" opacity="0.7" />
+          <Text fontWeight="800" fontSize="18px" color="darkSlate.700" mb="4px">
+            No Appointments Found
+          </Text>
+          <Text fontSize="13px" color="darkSlate.500">
+            You haven&apos;t scheduled any doctor appointments yet.
           </Text>
         </Flex>
       )}
-    </Card>
+    </Box>
   );
 };
 

@@ -1,19 +1,23 @@
 const express = require('express');
 const appointmentController = require('../controllers/appointmentController');
 const ReceiptController = require('../controllers/ReceiptController');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { verifyToken } = require('../middleware/auth.middleware');
+const config = require('../config');
+const stripe = require('stripe')(config.stripeSecretKey || 'sk_test_placeholder');
 
 const router = express.Router();
 
-const Frontend_URL =
-  process.env.ENV === 'production'
-    ? 'https://zeecare-medico.netlify.app'
-    : 'http://localhost:5173';
-
-router.post('/create-checkout-session', async (req, res) => {
+router.post('/create-checkout-session', verifyToken, async (req, res, next) => {
   try {
-    const fees = req.body.fees;
+    const fees = Number(req.body.fees);
     const appointmentId = req.body.appointmentId;
+
+    if (!fees || fees <= 0 || !appointmentId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Valid consultation fees and appointment ID are required.',
+      });
+    }
 
     const session = await stripe.checkout.sessions.create({
       line_items: [
@@ -23,25 +27,23 @@ router.post('/create-checkout-session', async (req, res) => {
             product_data: {
               name: 'Doctor Consultation Fees',
             },
-            unit_amount: fees * 100,
+            unit_amount: Math.round(fees * 100),
           },
           quantity: 1,
         },
       ],
       mode: 'payment',
-      success_url: `${Frontend_URL}/booking?success=true:${appointmentId}`,
-      cancel_url: `${Frontend_URL}/booking?canceled=true:${appointmentId}`,
+      success_url: `${config.frontendUrl}/booking?success=true:${appointmentId}`,
+      cancel_url: `${config.frontendUrl}/booking?canceled=true:${appointmentId}`,
     });
 
-    res.json({ id: session.id });
+    return res.json({ id: session.id });
   } catch (error) {
-    console.error('Error creating checkout session:', error);
-    res.status(500).json({ message: 'Internal server error' });
+    return next(error);
   }
 });
 
-router.put('/:id', appointmentController.updatePaymentStatus);
-
-router.post('/send-mail', ReceiptController.generateReceipt);
+router.put('/:id', verifyToken, appointmentController.updatePaymentStatus);
+router.post('/send-mail', verifyToken, ReceiptController.generateReceipt);
 
 module.exports = router;

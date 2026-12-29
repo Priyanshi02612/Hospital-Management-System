@@ -6,6 +6,9 @@
   "scripts": {
     "start": "node index.js",
     "server": "nodemon index.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test tests/*.test.js",
     "deploy": "netlify deploy --prod",
     "build": "npx esbuild index.js --outfile=dist/bundle.js"
   },

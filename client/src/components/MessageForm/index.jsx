@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
-import '../../index.css';
-import contactImage from '../../assets/whoweare.png';
 import {
   Box,
   Button,
-  Flex,
   FormControl,
   FormLabel,
-  Image,
   Input,
+  SimpleGrid,
   Text,
   Textarea,
+  VStack,
   useToast,
 } from '@chakra-ui/react';
-import { MessageService } from '../../services/message.service';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/high-res.css';
+import { LuSend } from 'react-icons/lu';
+import { MessageService } from '../../services/message.service';
+import { getErrorMessage } from '../../services/api';
 
 const MessageForm = () => {
   const [messageData, setMessageData] = useState({
@@ -23,43 +23,55 @@ const MessageForm = () => {
     lastname: '',
     email: '',
     phone: '',
+    subject: '',
     message: '',
   });
   const [sendingMessage, setSendingMessage] = useState(false);
-
   const toast = useToast();
 
-  const handlePhoneChange = (value) => {
-    setMessageData({ ...messageData, phone: value });
-  };
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (
+      !messageData.firstname.trim() ||
+      !messageData.lastname.trim() ||
+      !messageData.email.trim() ||
+      !messageData.phone.trim() ||
+      !messageData.message.trim()
+    ) {
+      return toast({
+        title: 'Please fill in all required fields.',
+        status: 'warning',
+        duration: 3000,
+        isClosable: true,
+        position: 'top-right',
+      });
+    }
 
-  const handleSendMessage = async () => {
     try {
       setSendingMessage(true);
       const response = await MessageService.sendMessage(messageData);
-
-      if (response.success === true) {
-        toast({
-          title: response.message,
-          status: 'success',
-          duration: 2000,
-          isClosable: true,
-        });
-      }
-
+      toast({
+        title: response.message || 'Message sent successfully!',
+        status: 'success',
+        duration: 3500,
+        isClosable: true,
+        position: 'top-right',
+      });
       setMessageData({
         firstname: '',
         lastname: '',
         email: '',
         phone: '',
+        subject: '',
         message: '',
       });
     } catch (error) {
       toast({
-        title: error.response.data.message,
+        title: getErrorMessage(error, 'Failed to send message.'),
         status: 'error',
-        duration: 2000,
+        duration: 3500,
         isClosable: true,
+        position: 'top-right',
       });
     } finally {
       setSendingMessage(false);
@@ -67,140 +79,122 @@ const MessageForm = () => {
   };
 
   return (
-    <Flex
-      p={{ base: '40px 0px', lg: '40px 100px' }}
-      flexDir={{ base: 'column', lg: 'row' }}
-      gap={{ base: '0', xl: '50px' }}
+    <Box
+      as="form"
+      onSubmit={handleSendMessage}
+      bg="#FFFFFF"
+      border="1px solid #E2E8F0"
+      borderRadius="12px"
+      p={{ base: '20px', md: '32px' }}
+      boxShadow="0 4px 18px rgba(16, 43, 80, 0.05)"
     >
-      <Box flex='1'>
-        <Text
-          fontSize={{ base: '34px', md: '40px' }}
-          fontWeight='900'
-          color='#7f8d96'
-          textAlign={{ base: 'center', md: 'left' }}
-        >
-          Send us a message
-        </Text>
+      <VStack spacing="18px" align="stretch">
+        <Box>
+          <Text fontSize="20px" fontWeight="800" color="#102B50">
+            Send Us a Message
+          </Text>
+          <Text fontSize="13px" color="#64748B" mt="2px">
+            Our patient support desk responds to all inquiries within 24 hours.
+          </Text>
+        </Box>
 
-        <Box borderRadius='24px' boxShadow='lg' p='12px' bg='#f3f3f3'>
-          <Flex
-            gap={{ base: '0', md: '12px' }}
-            flexDir={{ base: 'column', md: 'row' }}
-          >
-            <FormControl position='relative' px='12px'>
-              <FormLabel htmlFor='fname' fontSize='20px'>
-                First name
-              </FormLabel>
-
-              <Input
-                type='text'
-                id='fname'
-                borderColor='#7f8d96'
-                value={messageData.firstname}
-                onChange={(e) =>
-                  setMessageData({ ...messageData, firstname: e.target.value })
-                }
-              />
-            </FormControl>
-
-            <FormControl px='12px'>
-              <FormLabel htmlFor='lname' fontSize='20px'>
-                Last name
-              </FormLabel>
-
-              <Input
-                type='text'
-                id='lname'
-                borderColor='#7f8d96'
-                value={messageData.lastname}
-                onChange={(e) =>
-                  setMessageData({ ...messageData, lastname: e.target.value })
-                }
-              />
-            </FormControl>
-          </Flex>
-
-          <FormControl px='12px'>
-            <FormLabel htmlFor='email' fontSize='20px'>
-              Email
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              First Name
             </FormLabel>
-
             <Input
-              type='text'
-              id='email'
-              borderColor='#7f8d96'
-              value={messageData.email}
-              onChange={(e) =>
-                setMessageData({ ...messageData, email: e.target.value })
-              }
+              h="44px"
+              placeholder="John"
+              value={messageData.firstname}
+              onChange={(e) => setMessageData({ ...messageData, firstname: e.target.value })}
             />
           </FormControl>
 
-          <FormControl px='12px'>
-            <FormLabel htmlFor='phone' fontSize='20px'>
-              Phone
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Last Name
             </FormLabel>
+            <Input
+              h="44px"
+              placeholder="Doe"
+              value={messageData.lastname}
+              onChange={(e) => setMessageData({ ...messageData, lastname: e.target.value })}
+            />
+          </FormControl>
+        </SimpleGrid>
 
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Email Address
+            </FormLabel>
+            <Input
+              type="email"
+              h="44px"
+              placeholder="john.doe@example.com"
+              value={messageData.email}
+              onChange={(e) => setMessageData({ ...messageData, email: e.target.value })}
+            />
+          </FormControl>
+
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Phone Number
+            </FormLabel>
             <PhoneInput
-              country={'in'}
+              country="in"
               value={messageData.phone}
-              onChange={handlePhoneChange}
-              inputProps={{
-                required: true,
-              }}
-              dropdownStyle={{
-                textAlign: 'left',
-              }}
+              onChange={(val) => setMessageData({ ...messageData, phone: val })}
               inputStyle={{
                 width: '100%',
-                background: 'transparent',
-                borderColor: '#7f8d96',
-                height: '40px',
-                outlineOffset: '2px',
+                height: '44px',
+                borderRadius: '8px',
+                borderColor: '#E2E8F0',
+                fontSize: '14px',
               }}
+              containerStyle={{ width: '100%' }}
             />
           </FormControl>
+        </SimpleGrid>
 
-          <FormControl px='12px'>
-            <FormLabel htmlFor='message' fontSize='20px'>
-              Message
-            </FormLabel>
+        <FormControl>
+          <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+            Subject
+          </FormLabel>
+          <Input
+            h="44px"
+            placeholder="Appointment inquiry, insurance question, feedback..."
+            value={messageData.subject}
+            onChange={(e) => setMessageData({ ...messageData, subject: e.target.value })}
+          />
+        </FormControl>
 
-            <Textarea
-              id='message'
-              borderColor='#7f8d96'
-              value={messageData.message}
-              onChange={(e) =>
-                setMessageData({ ...messageData, message: e.target.value })
-              }
-            />
-          </FormControl>
+        <FormControl isRequired>
+          <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+            Message
+          </FormLabel>
+          <Textarea
+            rows={4}
+            placeholder="How can our medical team assist you?"
+            value={messageData.message}
+            onChange={(e) => setMessageData({ ...messageData, message: e.target.value })}
+          />
+        </FormControl>
 
-          <Box textAlign='right' px='12px'>
-            <Button
-              mt='12px'
-              size='lg'
-              fontWeight='bold'
-              fontSize='20px'
-              letterSpacing='2px'
-              bg='#1d5ea9'
-              color='white'
-              _hover={{
-                bg: '#053c7a',
-              }}
-              isLoading={sendingMessage}
-              onClick={handleSendMessage}
-            >
-              Send
-            </Button>
-          </Box>
-        </Box>
-      </Box>
-
-      <Flex alignItems='center' justifyContent='center' flex='1'>
-        <Image src={contactImage} className='animated-image' w='500px' />
-      </Flex>
-    </Flex>
+        <Button
+          type="submit"
+          variant="primaryBlue"
+          size="lg"
+          h="48px"
+          leftIcon={<LuSend size={16} />}
+          isLoading={sendingMessage}
+          loadingText="Sending..."
+        >
+          Send Message
+        </Button>
+      </VStack>
+    </Box>
   );
 };
 

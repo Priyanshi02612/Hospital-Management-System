@@ -1,14 +1,54 @@
-const UserModel = require('../models/user.model');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { isEmail } = require('validator');
 const jwt = require('jsonwebtoken');
+const nodemailer = require('nodemailer');
+const UserModel = require('../models/user.model');
+const NotificationService = require('../services/notification.service');
+const config = require('../config');
+const { assertEmail, assertRequiredFields, assertValidDate, assertPasswordStrength } = require('../validators');
+
+const sanitizeUser = (userDoc) => {
+  if (!userDoc) return null;
+  const obj = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
+  delete obj.password;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
+  delete obj.reference;
+  return obj;
+};
+
+const signToken = (user) =>
+  jwt.sign(
+    {
+      id: user._id.toString(),
+      role: user.role,
+    },
+    config.jwtSecret,
+    {
+      expiresIn: config.jwtExpiresIn,
+    }
+  );
+
+const createMailTransporter = () => {
+  if (!config.mail.user || !config.mail.pass) return null;
+  return nodemailer.createTransport({
+    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false,
+    auth: {
+      user: config.mail.user,
+      pass: config.mail.pass,
+    },
+  });
+};
 
 class AuthController {
-  patientRegister = async (req, res) => {
+  patientRegister = async (req, res, next) => {
     try {
-      const user = req.body.data;
+      const user = req.body.data || req.body;
 
-      const requiredFields = [
+      assertRequiredFields(user, [
         'firstname',
         'lastname',
         'email',
@@ -17,273 +57,303 @@ class AuthController {
         'gender',
         'dob',
         'nic',
-      ];
+      ]);
+      assertEmail(user.email);
+      assertValidDate(user.dob, 'date of birth');
+      assertPasswordStrength(user.password);
 
-      const missingFields = requiredFields.filter((field) => !user[field]);
-
-      if (missingFields.length > 0) {
-        return res.status(400).json({
-          success: false,
-          error: 'All fields are required.',
-        });
-      }
-
-      // Validate email format
-      if (!isEmail(user.email)) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid email format',
-        });
-      }
-
-      // Validate date of birth
-      if (isNaN(new Date(user.dob).getTime())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid date of birth',
-        });
-      }
-
-      // Check if user already exists
-      const existingUser = await UserModel.findOne({ email: user.email });
-
+      const normalizedEmail = String(user.email).toLowerCase().trim();
+      const existingUser = await UserModel.findOne({ email: normalizedEmail });
       if (existingUser) {
         return res.status(409).json({
           success: false,
-          error: 'User already exists!',
+          error: 'An account with this email already exists.',
+          message: 'An account with this email already exists.',
         });
       }
 
       const salt = bcrypt.genSaltSync(10);
       const hash = bcrypt.hashSync(user.password, salt);
 
-      user.password = hash;
+      const newUser = await UserModel.create({
+        firstname: user.firstname,
+        lastname: user.lastname,
+        email: normalizedEmail,
+        phone: String(user.phone),
+        nic: user.nic,
+        dob: user.dob,
+        gender: user.gender,
+        address: user.address || '',
+        bloodGroup: user.bloodGroup || '',
+        password: hash,
+        role: 'patient',
+        isActive: true,
+      });
 
-      const newUser = await UserModel.create({ ...user, role: 'patient' });
+      const token = signToken(newUser);
 
-      res.status(201).json({
+      await NotificationService.createNotification({
+        userId: newUser._id,
+        title: 'Welcome to ZeeCare Medical Center',
+        message: 'Your patient account has been created. You can now book appointments and manage your health profile.',
+        type: 'system',
+        link: '/dashboard',
+      });
+
+      return res.status(201).json({
         success: true,
-        data: newUser,
+        data: sanitizeUser(newUser),
+        token,
         message: 'User registered successfully!',
       });
     } catch (error) {
-      console.error('Error details:', error);
-      res.status(500).json({
-        success: false,
-        error: error.message || 'Error while registering user!',
-      });
+      return next(error);
     }
   };
 
-  login = async (req, res) => {
+  login = async (req, res, next) => {
     try {
-      const user = req.body.data;
+      const user = req.body.data || req.body;
 
-      const requiredFields = ['email', 'password'];
+      assertRequiredFields(user, ['email', 'password']);
+      assertEmail(user.email);
 
-      const missingFields = requiredFields.filter((field) => !user[field]);
+      const normalizedEmail = String(user.email).toLowerCase().trim();
+      const existingUser = await UserModel.findOne({ email: normalizedEmail });
 
-      if (missingFields.length > 0) {
-        return res.status(400).json({
-          success: false,
-          error: 'All fields are required.',
-        });
-      }
-
-      // Validate email format
-      if (!isEmail(user.email)) {
-        return res.status(400).json({
-          success: false,
-          error: 'Invalid email format',
-        });
-      }
-
-      if (user.reference === '') {
+      if (!existingUser || existingUser.isActive === false) {
         return res.status(401).json({
           success: false,
-          error: 'Reference code is required.',
+          error: 'Invalid email or password.',
+          message: 'Invalid email or password.',
         });
       }
 
-      // Find existing user by email
-      const existingUser = await UserModel.findOne({
-        email: user.email,
-      });
-
-      if (!existingUser) {
-        return res.status(400).json({
-          success: false,
-          error: 'User with this email does not exist.',
-        });
-      }
-
-      if (existingUser.reference !== user.reference) {
-        return res.status(401).json({
-          success: false,
-          error: 'Reference code is invalid.',
-        });
-      }
-
-      const isPassword = await bcrypt.compareSync(
-        user.password,
-        existingUser.password
-      );
-
-      if (!isPassword || user.email !== existingUser.email) {
-        return res.status(400).json({
-          success: false,
-          error: 'Incorrect credentials.',
-        });
-      }
-
-      const token = jwt.sign(
-        {
-          id: existingUser._id,
-          role: existingUser.role,
-        },
-        process.env.JWT_SECRET_KEY,
-        {
-          expiresIn: process.env.JWTExpires,
+      // Admin reference code verification when signing into admin portal or when admin account requires reference
+      if ((existingUser.role === 'mainadmin' || existingUser.role === 'subadmin') && existingUser.reference) {
+        if (!user.reference || existingUser.reference !== user.reference) {
+          return res.status(401).json({
+            success: false,
+            error: 'Reference code is invalid.',
+            message: 'Reference code is invalid.',
+          });
         }
-      );
+      }
 
-      const { password, role, ...otherDetails } = existingUser._doc;
+      const isPassword = bcrypt.compareSync(user.password, existingUser.password || '');
+      if (!isPassword) {
+        return res.status(401).json({
+          success: false,
+          error: 'Invalid email or password.',
+          message: 'Invalid email or password.',
+        });
+      }
 
-      res.status(200).json({
+      const token = signToken(existingUser);
+
+      return res.status(200).json({
         success: true,
-        message: 'Login successfull!',
-        data: { ...otherDetails },
-        token: token,
+        message: 'Login successful!',
+        data: sanitizeUser(existingUser),
+        role: existingUser.role,
+        token,
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while logining user!',
-      });
+      return next(error);
     }
   };
 
-  googleLogin = async (req, res) => {
+  googleLogin = async (req, res, next) => {
     try {
-      const user = req.body.data;
+      const user = req.body.data || req.body;
+      assertEmail(user?.email);
 
-      // Find existing user by email
-      const existingUser = await UserModel.findOne({
-        email: user.email,
-      });
+      const normalizedEmail = String(user.email).toLowerCase().trim();
+      const existingUser = await UserModel.findOne({ email: normalizedEmail });
 
-      if (
-        existingUser?.role === 'subadmin' ||
-        existingUser?.role === 'mainadmin'
-      ) {
-        return res.status(400).json({
+      if (existingUser?.role === 'subadmin' || existingUser?.role === 'mainadmin') {
+        return res.status(403).json({
           success: false,
-          error: 'Admin cannot login via google.',
+          error: 'Admin accounts cannot sign in via Google.',
+          message: 'Admin accounts cannot sign in via Google.',
         });
       }
 
-      const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync('random@123', salt);
-
-      // If user doesn't exist, return error message
       if (existingUser) {
-        const token = jwt.sign(
-          {
-            id: existingUser._id,
-            role: existingUser.role,
-          },
-          process.env.JWT_SECRET_KEY,
-          {
-            expiresIn: process.env.JWTExpires,
-          }
-        );
-
-        const { password, role, ...otherDetails } = existingUser._doc;
-
+        const token = signToken(existingUser);
         return res.status(200).json({
           success: true,
-          message: 'Login successfull!',
-          data: { ...otherDetails },
-          token: token,
+          message: 'Login successful!',
+          data: sanitizeUser(existingUser),
+          role: existingUser.role,
+          token,
         });
       }
 
+      const randomSecret = crypto.randomBytes(16).toString('hex');
+      const salt = bcrypt.genSaltSync(10);
+      const hash = bcrypt.hashSync(randomSecret, salt);
+
       const newUser = await UserModel.create({
-        ...user,
-        firstname: user.given_name,
-        lastname: user.family_name,
+        firstname: user.given_name || user.name || 'Patient',
+        lastname: user.family_name || '',
+        email: normalizedEmail,
         password: hash,
         role: 'patient',
+        isActive: true,
+        avtar: user.picture ? { url: user.picture } : undefined,
       });
 
-      const token = jwt.sign(
-        {
-          id: newUser._id,
-          role: newUser.role,
-        },
-        process.env.JWT_SECRET_KEY,
-        {
-          expiresIn: process.env.JWTExpires,
-        }
-      );
+      const token = signToken(newUser);
 
-      const { password, role, ...otherDetails } = newUser._doc;
-
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
-        message: 'Login successfull!',
-        data: { ...otherDetails },
-        token: token,
+        message: 'Login successful!',
+        data: sanitizeUser(newUser),
+        role: newUser.role,
+        token,
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while logining user!',
-      });
+      return next(error);
     }
   };
 
-  forgotPassword = async (req, res) => {
+  forgotPassword = async (req, res, next) => {
     try {
-      const userId = req.body.userId;
-      const password = req.body.password;
+      // Backward compatibility for legacy { userId, password: { old, new } } calls
+      if (req.body.userId && req.body.password) {
+        const { userId, password } = req.body;
+        const user = await UserModel.findById(userId);
+        if (!user) {
+          return res.status(404).json({ success: false, error: 'User not found!' });
+        }
+        const isPassword = bcrypt.compareSync(password.old, user.password);
+        if (!isPassword) {
+          return res.status(400).json({ success: false, error: 'Old password is incorrect!' });
+        }
+        assertPasswordStrength(password.new);
+        const hash = bcrypt.hashSync(password.new, bcrypt.genSaltSync(10));
+        await UserModel.findByIdAndUpdate(userId, { password: hash });
+        return res.status(200).json({ success: true, message: 'Password updated successfully!' });
+      }
 
-      const user = await UserModel.findById({ _id: userId });
+      // Standard email-based forgot password token flow
+      const email = req.body.email || req.body.data?.email;
+      assertEmail(email);
+
+      const normalizedEmail = String(email).toLowerCase().trim();
+      const user = await UserModel.findOne({ email: normalizedEmail, isActive: { $ne: false } });
+
+      // Always respond generically to prevent email enumeration
+      const genericMsg =
+        'If an account exists with this email, password reset instructions have been sent.';
 
       if (!user) {
-        return res.status(404).json({
-          success: false,
-          error: 'User not found!',
+        return res.status(200).json({
+          success: true,
+          message: genericMsg,
         });
       }
 
-      const isPassword = await bcrypt.compareSync(password.old, user.password);
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
 
-      if (!isPassword) {
+      user.resetPasswordToken = hashedToken;
+      user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+      await user.save({ validateBeforeSave: false });
+
+      const resetUrl = `${config.frontendUrl}/reset-password?token=${rawToken}`;
+      const transporter = createMailTransporter();
+      if (transporter) {
+        try {
+          await transporter.sendMail({
+            from: config.mail.user,
+            to: user.email,
+            subject: 'ZeeCare Medical Center — Password Reset Request',
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #172B3D;">
+                <h2 style="color: #174B87;">Reset Your ZeeCare Password</h2>
+                <p>Hello ${user.firstname || 'Patient'},</p>
+                <p>We received a request to reset your password. Click the button below within 30 minutes to set a new password:</p>
+                <p style="margin: 24px 0;">
+                  <a href="${resetUrl}" style="background: #174B87; color: #fff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;">Reset Password</a>
+                </p>
+                <p style="font-size: 13px; color: #64748B;">If you did not request this, you can safely ignore this email.</p>
+              </div>
+            `,
+          });
+        } catch (mailError) {
+          console.error('Reset password email error:', mailError.message);
+        }
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: genericMsg,
+        ...(config.env === 'development' ? { devResetToken: rawToken, devResetUrl: resetUrl } : {}),
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
+
+  resetPassword = async (req, res, next) => {
+    try {
+      const token = req.body.token || req.params.token;
+      const password = req.body.password || req.body.newPassword;
+
+      if (!token) {
         return res.status(400).json({
           success: false,
-          error: 'Old password is incorrect!',
+          error: 'Reset token is required.',
+          message: 'Reset token is required.',
+        });
+      }
+      assertPasswordStrength(password);
+
+      const hashedToken = crypto.createHash('sha256').update(String(token)).digest('hex');
+
+      const user = await UserModel.findOne({
+        resetPasswordToken: hashedToken,
+        resetPasswordExpires: { $gt: new Date() },
+      }).select('+resetPasswordToken +resetPasswordExpires');
+
+      if (!user) {
+        return res.status(400).json({
+          success: false,
+          error: 'Reset token is invalid or has expired.',
+          message: 'Reset token is invalid or has expired.',
         });
       }
 
       const salt = bcrypt.genSaltSync(10);
-      const hash = bcrypt.hashSync(password.new, salt);
+      user.password = bcrypt.hashSync(password, salt);
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpires = undefined;
+      await user.save({ validateBeforeSave: false });
 
-      await UserModel.findByIdAndUpdate({ _id: userId }, { password: hash });
+      await NotificationService.createNotification({
+        userId: user._id,
+        title: 'Password Updated',
+        message: 'Your account password was recently reset.',
+        type: 'security',
+      });
 
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
-        message: 'Password updated successfully!',
+        message: 'Password has been reset successfully. You can now sign in.',
       });
     } catch (error) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        error: 'Error while forgot password!',
-      });
+      return next(error);
     }
   };
+
+  getMe = async (req, res) => {
+    return res.status(200).json({
+      success: true,
+      data: sanitizeUser(req.authUser),
+    });
+  };
 }
+
 module.exports = new AuthController();

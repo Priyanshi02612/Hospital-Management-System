@@ -1,186 +1,96 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useEffect } from 'react';
+import { Box, Container, SimpleGrid, Text } from '@chakra-ui/react';
+import { useSearchParams } from 'react-router-dom';
+import { LuStethoscope } from 'react-icons/lu';
 import {
-  Box,
-  Flex,
-  Image,
-  SimpleGrid,
-  Spinner,
-  Text,
-  useToast,
-} from '@chakra-ui/react';
-import noDoctor from '../../assets/no_doctors.png';
-import { useNavigate } from 'react-router';
-import {
+  EmptyState,
+  ErrorState,
   FeaturedDoctorCard,
-  LoginModal,
-  PatientModal,
+  LoadingSkeleton,
+  Pagination,
   SearchBar,
+  SectionHeading,
+  SEOHead,
 } from '../../components';
-import { AppointmentContext, AuthContext, DoctorContext } from '../../context';
+import { DoctorContext } from '../../context/DoctorContext';
 
 const FeaturedDoctors = () => {
-  const { filteredDoctors, fetchingDoctors } = useContext(DoctorContext);
-  const { token } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
-    handleBookAppointment,
-    isLoginModalOpen,
-    setIsLoginModalOpen,
-    appointmentData,
-    setAppointmentData,
-    gettingAppointment,
-    setGettingAppointment,
-  } = useContext(AppointmentContext);
+    filteredDoctors,
+    meta,
+    page,
+    setPage,
+    setDepartment,
+    setSearchQuery,
+    setSpecialization,
+    fetchingDoctors,
+    error,
+    refetchDoctors,
+    resetFilters,
+  } = useContext(DoctorContext);
 
-  const [isOpen, setIsOpen] = useState(false);
-  const toast = useToast();
-
-  const handleGetPatientDetails = async (
-    doctorId,
-    firstname,
-    lastname,
-    department,
-    fees
-  ) => {
-    if (!token) {
-      setGettingAppointment(true);
-      setIsLoginModalOpen(true);
-      return;
-    }
-
-    setIsOpen(true);
-
-    setAppointmentData({
-      ...appointmentData,
-      doctor: {
-        ...appointmentData.doctor,
-        firstname: firstname,
-        lastname: lastname,
-        id: doctorId,
-      },
-      consultation: fees,
-      department: department,
-      appointmentDate: new Date(Date.now() + 86400000).toISOString(),
-    });
-  };
-
-  const handleGetAppointment = async () => {
-    const requiredFields = [
-      'firstname',
-      'lastname',
-      'email',
-      'phone',
-      'gender',
-      'dob',
-      'nic',
-      'department',
-    ];
-
-    const missingFields = requiredFields.filter(
-      (field) => !appointmentData[field]
-    );
-
-    if (missingFields.length > 0) {
-      return toast({
-        title: 'All fields are required.',
-        status: 'error',
-        duration: 2000,
-        isClosable: true,
-      });
-    }
-
-    if (
-      appointmentData.doctor.firstname === '' ||
-      appointmentData.doctor.lastname === ''
-    ) {
-      return toast({
-        title: 'Doctor details are missing!',
-        status: 'error',
-        duration: 2000,
-        isClosable: true,
-      });
-    }
-
-    handleBookAppointment();
-
-    navigate(
-      `/doctor/${appointmentData.doctor.firstname}-${appointmentData.doctor.lastname}:${appointmentData.doctor.id}`
-    );
-  };
+  useEffect(() => {
+    const deptParam = searchParams.get('department');
+    const searchParam = searchParams.get('search');
+    const specParam = searchParams.get('specialization');
+    if (deptParam) setDepartment(deptParam.toLowerCase());
+    if (searchParam) setSearchQuery(searchParam);
+    if (specParam) setSpecialization(specParam);
+  }, [searchParams, setDepartment, setSearchQuery, setSpecialization]);
 
   return (
-    <Box my='40px' p={{ base: '0px 40px', xl: '0px 100px' }}>
-      <SearchBar />
+    <Box py={{ base: '32px', md: '48px' }}>
+      <SEOHead
+        title="Our Doctors"
+        description="Search and filter verified doctors at ZeeCare Medical Center by department, availability, consultation fee, and experience."
+      />
+      <Container maxW="1280px" px={{ base: '16px', md: '24px' }}>
+        <SectionHeading
+          eyebrow="Medical Directory"
+          title="Find a Specialist Doctor"
+          subtitle="Search by doctor name or filter by department, specialization, availability, consultation fee, and clinical experience."
+        />
 
-      <Box
-        minH={{
-          base: `calc(${window.innerHeight}px - 450px)`,
-          lg: `calc(${window.innerHeight}px - 572px)`,
-          xl: `calc(${window.innerHeight}px - 596px)`,
-        }}
-      >
+        <SearchBar />
+
+        {!fetchingDoctors && !error && (
+          <Text fontSize="13px" fontWeight="600" color="#64748B" mb="16px">
+            Showing {filteredDoctors.length} of {meta?.total ?? filteredDoctors.length} specialist(s)
+          </Text>
+        )}
+
         {fetchingDoctors ? (
-          <Flex
-            alignItems='center'
-            justifyContent='center'
-            h={{
-              base: `calc(${window.innerHeight}px - 450px)`,
-              lg: `calc(${window.innerHeight}px - 572px)`,
-              xl: `calc(${window.innerHeight}px - 596px)`,
-            }}
-          >
-            <Spinner
-              size='lg'
-              borderBottomColor='#205ca6'
-              borderLeftColor='#205ca6'
+          <LoadingSkeleton count={6} columns={{ base: 1, sm: 2, lg: 3 }} />
+        ) : error ? (
+          <ErrorState message={error} onRetry={refetchDoctors} />
+        ) : filteredDoctors.length === 0 ? (
+          <EmptyState
+            icon={LuStethoscope}
+            title="No Doctors Match Your Filters"
+            description="Try adjusting your search query, department, or fee filter to view more specialists."
+            actionLabel="Clear All Filters"
+            onAction={resetFilters}
+          />
+        ) : (
+          <>
+            <SimpleGrid columns={{ base: 1, sm: 2, lg: 3, xl: 4 }} spacing="20px">
+              {filteredDoctors.map((doctor) => (
+                <FeaturedDoctorCard key={doctor._id} doctor={doctor} />
+              ))}
+            </SimpleGrid>
+
+            <Pagination
+              page={meta?.page || page}
+              totalPages={meta?.totalPages || 1}
+              onPageChange={(next) => {
+                setPage(next);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
-          </Flex>
-        ) : filteredDoctors.length == 0 ? (
-          <Flex
-            alignItems='center'
-            justifyContent='center'
-            h={{
-              base: `calc(${window.innerHeight}px - 450px)`,
-              lg: `calc(${window.innerHeight}px - 572px)`,
-              xl: `calc(${window.innerHeight}px - 596px)`,
-            }}
-            flexDir='column'
-            p='40px'
-          >
-            <Image src={noDoctor} w={{ base: '100px', '2xl': '200px' }} />
-            <Text fontSize='24px' color='#205ca6' fontWeight='600'>
-              No Doctors found!
-            </Text>
-          </Flex>
-        ) : filteredDoctors.length !== 0 ? (
-          <SimpleGrid
-            p='20px'
-            spacing='4'
-            columns={{ base: '1', md: '2', xl: '3', '2xl': '4' }}
-          >
-            {filteredDoctors?.map((doctor, index) => (
-              <Box key={index}>
-                <FeaturedDoctorCard
-                  doctor={doctor}
-                  gettingAppointmen={gettingAppointment}
-                  handleGetPatientDetails={handleGetPatientDetails}
-                />
-              </Box>
-            ))}
-          </SimpleGrid>
-        ) : null}
-      </Box>
-
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={() => setIsLoginModalOpen(false)}
-      />
-
-      <PatientModal
-        isModalOpen={isOpen}
-        setIsModalOpen={setIsOpen}
-        handleSavePatient={handleGetAppointment}
-      />
+          </>
+        )}
+      </Container>
     </Box>
   );
 };

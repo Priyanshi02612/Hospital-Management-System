@@ -1,23 +1,25 @@
+import React, { useContext, useEffect, useState } from 'react';
 import {
+  Box,
   Button,
-  Card,
-  CardBody,
-  CardFooter,
-  CardHeader,
-  Flex,
+  Divider,
   FormControl,
   FormLabel,
+  HStack,
   Input,
   Select,
+  SimpleGrid,
+  Text,
+  Textarea,
+  VStack,
   useToast,
 } from '@chakra-ui/react';
-import React, { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { UserService } from '../../services/user.service';
+import { getErrorMessage } from '../../services/api';
 
 const Profile = () => {
-  const { user, userId } = useContext(AuthContext);
-
+  const { user, userId, setUser } = useContext(AuthContext);
   const toast = useToast();
 
   const [accountData, setAccountData] = useState({
@@ -27,78 +29,65 @@ const Profile = () => {
     phone: '',
     dob: '',
     gender: '',
+    bloodGroup: '',
+    address: '',
   });
-
   const [updatingUser, setUpdatingUser] = useState(false);
 
-  useEffect(() => {
+  const syncFromUser = () => {
     if (user) {
       setAccountData({
         firstname: user.firstname || '',
         lastname: user.lastname || '',
         nic: user.nic || '',
         phone: user.phone || '',
-        dob: user.dob || '',
+        dob: user.dob ? String(user.dob).split('T')[0] : '',
         gender: user.gender || '',
-      });
-    }
-  }, [user]);
-
-  const handleResetChanges = () => {
-    if (user) {
-      setAccountData({
-        firstname: user.firstname || '',
-        lastname: user.lastname || '',
-        nic: user.nic || '',
-        phone: user.phone || '',
-        dob: user.dob || '',
-        gender: user.gender || '',
+        bloodGroup: user.bloodGroup || '',
+        address: user.address || '',
       });
     }
   };
 
-  const handleSaveChanges = async () => {
-    const requiredFields = [
-      'firstname',
-      'lastname',
-      'phone',
-      'gender',
-      'dob',
-      'nic',
-    ];
+  useEffect(() => {
+    syncFromUser();
+  }, [user]);
 
-    const missingFields = requiredFields.filter(
-      (field) => !accountData[field]
-    );
-
-    if (missingFields.length > 0) {
+  const handleSaveChanges = async (e) => {
+    e.preventDefault();
+    const required = ['firstname', 'lastname', 'phone', 'gender', 'dob', 'nic'];
+    const missing = required.filter((f) => !String(accountData[f] || '').trim());
+    if (missing.length > 0) {
       return toast({
-        title: 'All fields are required.',
-        status: 'error',
-        duration: 2000,
+        title: 'Please complete all required profile fields.',
+        status: 'warning',
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     }
 
     try {
       setUpdatingUser(true);
-
       const response = await UserService.updateUser(userId, accountData);
-
-      if (response.success === true) {
+      if (response.success) {
+        setUser(response.data);
+        localStorage.setItem('user', JSON.stringify(response.data));
         toast({
-          title: response.message,
+          title: response.message || 'Profile updated successfully.',
           status: 'success',
-          duration: 2000,
+          duration: 3000,
           isClosable: true,
+          position: 'top-right',
         });
       }
     } catch (error) {
       toast({
-        title: error.response.data.message,
+        title: getErrorMessage(error, 'Failed to update profile.'),
         status: 'error',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     } finally {
       setUpdatingUser(false);
@@ -106,228 +95,151 @@ const Profile = () => {
   };
 
   return (
-    <Card boxShadow='lg' border='1px solid' borderColor='#cccccc'>
-      <CardHeader
-        borderBottom='1px solid'
-        borderBottomColor='#cccccc'
-        fontSize='24px'
-        fontWeight='700'
-      >
-        Account Details
-      </CardHeader>
+    <Box
+      as="form"
+      onSubmit={handleSaveChanges}
+      bg="#FFFFFF"
+      border="1px solid #E2E8F0"
+      borderRadius="12px"
+      p={{ base: '20px', md: '28px' }}
+    >
+      <Text fontSize="18px" fontWeight="800" color="#102B50" mb="4px">
+        Personal Information
+      </Text>
+      <Text fontSize="13px" color="#64748B" mb="20px">
+        Keep your contact and medical baseline information up to date for faster check-in.
+      </Text>
 
-      <CardBody>
-        <Flex
-          gap='8px'
-          alignItems='center'
-          flexDir={{ base: 'column', md: 'row' }}
-        >
-          <FormControl mt='12px'>
-            <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-              First name
+      <Divider borderColor="#E2E8F0" mb="20px" />
+
+      <VStack spacing="16px" align="stretch">
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              First Name
             </FormLabel>
-
             <Input
-              type='text'
-              placeholder='Enter first name'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
+              h="42px"
               value={accountData.firstname}
-              onChange={(e) =>
-                setAccountData({
-                  ...accountData,
-                  firstname: e.target.value,
-                })
-              }
+              onChange={(e) => setAccountData({ ...accountData, firstname: e.target.value })}
             />
           </FormControl>
 
-          <FormControl mt='12px'>
-            <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-              Last name
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Last Name
             </FormLabel>
-
             <Input
-              type='text'
-              placeholder='Enter last name'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
+              h="42px"
               value={accountData.lastname}
-              onChange={(e) =>
-                setAccountData({
-                  ...accountData,
-                  lastname: e.target.value,
-                })
-              }
+              onChange={(e) => setAccountData({ ...accountData, lastname: e.target.value })}
             />
           </FormControl>
-        </Flex>
+        </SimpleGrid>
 
-        <Flex
-          alignItems='center'
-          gap='8px'
-          flexDir={{ base: 'column', md: 'row' }}
-        >
-          <FormControl mt='12px'>
-            <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-              Email
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Email Address
             </FormLabel>
-
-            <Input
-              type='text'
-              placeholder='Enter email'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
-              defaultValue={user?.email}
-              disabled
-            />
+            <Input h="42px" value={user?.email || ''} isDisabled bg="#F5F8FC" />
           </FormControl>
 
-          <FormControl mt='12px'>
-            <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-              Phone
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Phone Number
             </FormLabel>
-
             <Input
-              type='text'
-              placeholder='Enter phone'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
+              h="42px"
               value={accountData.phone}
-              onChange={(e) =>
-                setAccountData({
-                  ...accountData,
-                  phone: e.target.value,
-                })
-              }
+              onChange={(e) => setAccountData({ ...accountData, phone: e.target.value })}
             />
           </FormControl>
-        </Flex>
+        </SimpleGrid>
 
-        <Flex
-          alignItems='center'
-          gap='8px'
-          flexDir={{ base: 'column', md: 'row' }}
-        >
-          <FormControl mt='12px'>
-            <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-              NIC
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              NIC / Government ID
             </FormLabel>
-
             <Input
-              type='text'
-              placeholder='Enter nic'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
+              h="42px"
               value={accountData.nic}
-              onChange={(e) =>
-                setAccountData({
-                  ...accountData,
-                  nic: e.target.value,
-                })
-              }
+              onChange={(e) => setAccountData({ ...accountData, nic: e.target.value })}
             />
           </FormControl>
 
-          <FormControl mt='12px'>
-            <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-              Date of birth
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Date of Birth
             </FormLabel>
-
             <Input
-              type='date'
-              borderWidth='0px 0px 2px 0px'
-              borderRadius='0'
-              _focusVisible={{
-                borderBottomColor: '#3dacbe',
-              }}
-              value={accountData?.dob ? accountData.dob.split('T')[0] : ''}
-              onChange={(e) =>
-                setAccountData({
-                  ...accountData,
-                  dob: e.target.value,
-                })
-              }
+              type="date"
+              h="42px"
+              value={accountData.dob}
+              onChange={(e) => setAccountData({ ...accountData, dob: e.target.value })}
             />
           </FormControl>
-        </Flex>
+        </SimpleGrid>
 
-        <FormControl mt='12px' w={{ base: '100%', md: '50%' }}>
-          <FormLabel fontSize='18px' color='#1a60ac' fontWeight='700'>
-            Gender
+        <SimpleGrid columns={{ base: 1, md: 2 }} spacing="16px">
+          <FormControl isRequired>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Gender
+            </FormLabel>
+            <Select
+              h="42px"
+              value={accountData.gender}
+              onChange={(e) => setAccountData({ ...accountData, gender: e.target.value })}
+            >
+              <option value="">Select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </Select>
+          </FormControl>
+
+          <FormControl>
+            <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+              Blood Group
+            </FormLabel>
+            <Select
+              h="42px"
+              placeholder="Select blood group"
+              value={accountData.bloodGroup}
+              onChange={(e) => setAccountData({ ...accountData, bloodGroup: e.target.value })}
+            >
+              {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
+                </option>
+              ))}
+            </Select>
+          </FormControl>
+        </SimpleGrid>
+
+        <FormControl>
+          <FormLabel fontSize="13px" fontWeight="700" color="#172B3D">
+            Residential Address
           </FormLabel>
-
-          <Select
-            value={accountData.gender}
-            onChange={(e) =>
-              setAccountData({
-                ...accountData,
-                gender: e.target.value,
-              })
-            }
-          >
-            <option value=''>Select gender</option>
-            <option value='male'>Male</option>
-            <option value='female'>Female</option>
-          </Select>
+          <Textarea
+            rows={2}
+            placeholder="Street, City, Postal Code"
+            value={accountData.address}
+            onChange={(e) => setAccountData({ ...accountData, address: e.target.value })}
+          />
         </FormControl>
-      </CardBody>
 
-      <CardFooter
-        display='flex'
-        gap='12px'
-        justifyContent='end'
-        flexDir={{ base: 'column', md: 'row' }}
-      >
-        <Button
-          borderRadius='20px'
-          border='none'
-          fontWeight='bold'
-          fontSize='20px'
-          letterSpacing='2px'
-          bg='#282828'
-          color='white'
-          _hover={{
-            bg: 'black',
-          }}
-          onClick={handleResetChanges}
-        >
-          Reset changes
-        </Button>
-
-        <Button
-          borderRadius='20px'
-          border='none'
-          fontWeight='bold'
-          fontSize='20px'
-          letterSpacing='2px'
-          bg='#282828'
-          color='white'
-          _hover={{
-            bg: 'black',
-          }}
-          isLoading={updatingUser}
-          onClick={handleSaveChanges}
-        >
-          Save changes
-        </Button>
-      </CardFooter>
-    </Card>
+        <HStack justify="flex-end" spacing="12px" pt="8px">
+          <Button variant="glass" onClick={syncFromUser} isDisabled={updatingUser}>
+            Reset
+          </Button>
+          <Button type="submit" variant="primaryBlue" isLoading={updatingUser}>
+            Save Changes
+          </Button>
+        </HStack>
+      </VStack>
+    </Box>
   );
 };
 

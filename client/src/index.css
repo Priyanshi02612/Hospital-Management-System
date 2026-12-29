@@ -1,31 +1,44 @@
-.animated-image {
-  animation: moveUpDown 1s infinite alternate ease-in-out;
+html,
+body {
+  min-height: 100vh;
+  background-color: #F5F8FC;
+  color: #172B3D;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes moveUpDown {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(20px);
-  }
+/* Lenis Smooth Scroll Styles */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
 
-.carousel-container {
-  text-align: center;
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
-.carousel-container button {
-  z-index: 0;
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 .flag-dropdown {
   border-right: 0 !important;
-  border-color: #7f8d96 !important;
+  border-color: #E2E8F0 !important;
+  background-color: #F5F8FC !important;
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
 }
 
-.form-control:focus-visible {
-  z-index: 1 !important;
-  border-color: #3182ce !important;
-  box-shadow: 0 0 0 1px #3182ce !important;
+.react-tel-input .form-control:focus {
+  border-color: #079BA5 !important;
+  box-shadow: 0 0 0 1px #079BA5 !important;
 }

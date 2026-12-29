@@ -1,16 +1,18 @@
 import {
-  Box,
   Button,
   Card,
   Divider,
-  Flex,
   Text,
   useToast,
+  VStack,
+  HStack,
+  Icon,
 } from '@chakra-ui/react';
 import React, { useContext, useState } from 'react';
 import { AppointmentService } from '../../services/appointment.service';
 import PatientModal from '../PatientModal';
 import { AppointmentContext } from '../../context/AppointmentContext';
+import { FaUser, FaPhone, FaEnvelope, FaEdit } from 'react-icons/fa';
 
 const PatientCard = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,78 +32,79 @@ const PatientCard = () => {
       localStorage.setItem('appointmentData', JSON.stringify(appointmentData));
 
       toast({
-        title: response.message,
+        title: response.message || 'Patient details updated',
         status: 'success',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
       setIsModalOpen(false);
     } catch (error) {
       console.log(error);
       toast({
-        title: error.response.data.error,
+        title: error?.response?.data?.error || 'Update failed',
         status: 'error',
-        duration: 2000,
+        duration: 3000,
         isClosable: true,
+        position: 'top-right',
       });
     }
   };
 
   return (
     <Card
-      mt='20px'
-      p='20px'
-      borderRadius='10px'
-      border='1px solid'
-      borderColor='#e3e8ee'
-      h='fit-content'
+      mt="20px"
+      p="24px"
+      borderRadius="24px"
+      bg="white"
+      border="1px solid"
+      borderColor="darkSlate.200"
+      boxShadow="0 10px 30px rgba(0,0,0,0.05)"
     >
-      <Text fontSize='24px'>Patient Details</Text>
+      <VStack spacing="16px" align="stretch">
+        <HStack justify="space-between" align="center">
+          <Text fontSize="18px" fontWeight="800" color="darkSlate.900">
+            Registered Patient Details
+          </Text>
+          <Button
+            size="sm"
+            variant="outlineBrand"
+            borderRadius="10px"
+            leftIcon={<FaEdit />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            Edit
+          </Button>
+        </HStack>
 
-      <Divider opacity='1' />
+        <Divider borderColor="darkSlate.200" />
 
-      <Flex gap='8px' mt='12px' fontSize='18px'>
-        <Text>Patient name:</Text>
+        <VStack spacing="10px" fontSize="14px" color="darkSlate.700" align="stretch">
+          <HStack justify="space-between">
+            <HStack color="darkSlate.500">
+              <Icon as={FaUser} color="brand.500" />
+              <Text>Patient Name:</Text>
+            </HStack>
+            <Text fontWeight="700">{appointmentData.firstname} {appointmentData.lastname}</Text>
+          </HStack>
 
-        <Text>
-          {`${appointmentData.firstname} ${appointmentData.lastname}`}
-        </Text>
-      </Flex>
+          <HStack justify="space-between">
+            <HStack color="darkSlate.500">
+              <Icon as={FaPhone} color="brand.500" />
+              <Text>Phone:</Text>
+            </HStack>
+            <Text fontWeight="700">{appointmentData.phone}</Text>
+          </HStack>
 
-      <Flex gap='8px' fontSize='18px'>
-        <Text>Phone:</Text>
-
-        <Text>{appointmentData.phone}</Text>
-      </Flex>
-
-      <Flex gap='8px' fontSize='18px'>
-        <Text>Email:</Text>
-
-        <Text whiteSpace='break-spaces'>{appointmentData.email}</Text>
-      </Flex>
-
-      <Text mt='12px' textAlign='end' color='#205ca6' fontWeight='600'>
-        Update patient details
-      </Text>
-
-      <Box textAlign='end'>
-        <Button
-          size='sm'
-          w='fit-content'
-          border='none'
-          fontWeight='bold'
-          fontSize='18px'
-          letterSpacing='2px'
-          bg='#205ca6'
-          color='white'
-          _hover={{
-            bg: '#3dacbe',
-          }}
-          onClick={() => setIsModalOpen(true)}
-        >
-          Update
-        </Button>
-      </Box>
+          <HStack justify="space-between">
+            <HStack color="darkSlate.500">
+              <Icon as={FaEnvelope} color="brand.500" />
+              <Text>Email:</Text>
+            </HStack>
+            <Text fontWeight="700">{appointmentData.email}</Text>
+          </HStack>
+        </VStack>
+      </VStack>
 
       <PatientModal
         isModalOpen={isModalOpen}

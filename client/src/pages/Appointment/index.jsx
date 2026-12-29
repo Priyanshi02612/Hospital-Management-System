@@ -1,57 +1,58 @@
 import React from 'react';
-import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import signinImage from '../../assets/signin.png';
-import { AppointmentForm, Hero } from '../../components';
-import appointmentImage from '../../assets/services.png';
+import { Box, Container, Flex, Heading, HStack, Icon, Text, VStack } from '@chakra-ui/react';
+import { useSearchParams } from 'react-router-dom';
+import { LuCalendarCheck, LuClock, LuShieldCheck } from 'react-icons/lu';
+import { AppointmentForm, SectionHeading, SEOHead } from '../../components';
 
 const Appointment = () => {
+  const [searchParams] = useSearchParams();
+  const preselectedDoctorId = searchParams.get('doctorId') || '';
+  const preselectedDepartment = searchParams.get('department') || '';
+
   return (
-    <Box my='40px' p={{ base: '0px 40px', xl: '0px 100px' }}>
-      <Hero
-        titleProps={'Schedule Your Appointment | ZeeCare Medical center'}
-        urlProps={signinImage}
-        imageProps={{
-          width: { base: '600px !important', lg: '600px !important' },
-        }}
-        vectorProps={{
-          display: 'none',
-        }}
+    <Box py={{ base: '32px', md: '48px' }}>
+      <SEOHead
+        title="Book an Appointment"
+        description="Schedule your specialist consultation online at ZeeCare Medical Center with real-time doctor slot availability."
       />
-
-      <Text
-        mt='20px'
-        p={{ base: '0px 40px', xl: '0px 100px' }}
-        fontSize={{ base: '34px', md: '40px' }}
-        fontWeight='900'
-        color='#7f8d96'
-      >
-        Appointment
-      </Text>
-
-      <Text
-        p={{ base: '0px 40px', xl: '0px 100px' }}
-        fontSize='20px'
-        fontWeight='500'
-        color='#7f8d96'
-      >
-        Add patient details to get appointment.
-      </Text>
-
-      <Flex
-        gap={{ base: '0px', xl: '50px' }}
-        alignItems={{ base: 'normal', xl: 'center' }}
-        flexDir={{ base: 'column-reverse', xl: 'row' }}
-        mt='20px'
-      >
-        <Image
-          src={appointmentImage}
-          className='animated-image'
-          width='500px'
-          alignSelf='center'
+      <Container maxW="1280px" px={{ base: '16px', md: '24px' }}>
+        <SectionHeading
+          eyebrow="Online Scheduling"
+          title="Book a Doctor Appointment"
+          subtitle="Select your department, preferred specialist, date, and open consultation time slot."
         />
 
-        <AppointmentForm />
-      </Flex>
+        <Flex direction={{ base: 'column', lg: 'row' }} gap="32px" align="flex-start">
+          <VStack align="stretch" spacing="16px" flex="0.75" w="100%">
+            <Box bg="#174B87" color="#FFFFFF" borderRadius="12px" p="24px">
+              <Heading as="h3" fontSize="18px" fontWeight="800" mb="10px">
+                How Booking Works
+              </Heading>
+              <VStack align="stretch" spacing="12px" fontSize="13px" color="#D6E4F5">
+                <HStack align="flex-start" spacing="10px">
+                  <Icon as={LuCalendarCheck} color="#55CAD2" w="18px" h="18px" mt="2px" flexShrink={0} />
+                  <Text>Choose a department to view active specialists and transparent consultation fees.</Text>
+                </HStack>
+                <HStack align="flex-start" spacing="10px">
+                  <Icon as={LuClock} color="#55CAD2" w="18px" h="18px" mt="2px" flexShrink={0} />
+                  <Text>Real-time slot checking prevents double-bookings and respects doctor leave schedules.</Text>
+                </HStack>
+                <HStack align="flex-start" spacing="10px">
+                  <Icon as={LuShieldCheck} color="#55CAD2" w="18px" h="18px" mt="2px" flexShrink={0} />
+                  <Text>Reschedule or cancel eligible bookings anytime from your Patient Dashboard.</Text>
+                </HStack>
+              </VStack>
+            </Box>
+          </VStack>
+
+          <Box flex="1.45" w="100%">
+            <AppointmentForm
+              preselectedDoctorId={preselectedDoctorId}
+              preselectedDepartment={preselectedDepartment}
+            />
+          </Box>
+        </Flex>
+      </Container>
     </Box>
   );
 };

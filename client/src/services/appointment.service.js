@@ -1,9 +1,8 @@
-import axios from 'axios';
-import { API_BASE_URL } from '../config';
+import apiClient from './api';
 
 export class AppointmentService {
   static async postAppointment(appointmentData, userId) {
-    const response = await axios.post(`${API_BASE_URL}/api/appointments/`, {
+    const response = await apiClient.post('/api/appointments/', {
       data: appointmentData,
       userId,
     });
@@ -11,17 +10,38 @@ export class AppointmentService {
   }
 
   static async updatePatient(appointmentData, appointmentId) {
-    const response = await axios.put(
-      `${API_BASE_URL}/api/appointments/patient/${appointmentId}`,
+    const response = await apiClient.put(
+      `/api/appointments/patient/${appointmentId}`,
       appointmentData
     );
     return response.data;
   }
 
-  static async getAppointments(patientId) {
-    const response = await axios.get(
-      `${API_BASE_URL}/api/appointments/patient/${patientId}`
-    );
+  static async getAppointments(patientId, params = {}) {
+    const response = await apiClient.get(`/api/appointments/patient/${patientId}`, {
+      params,
+    });
+    return response.data;
+  }
+
+  static async getAppointmentById(appointmentId) {
+    const response = await apiClient.get(`/api/appointments/detail/${appointmentId}`);
+    return response.data;
+  }
+
+  static async cancelAppointment(appointmentId, reason = '') {
+    const response = await apiClient.post(`/api/appointments/${appointmentId}/cancel`, {
+      reason,
+    });
+    return response.data;
+  }
+
+  static async rescheduleAppointment(appointmentId, { appointmentDate, appointmentTime, reason }) {
+    const response = await apiClient.post(`/api/appointments/${appointmentId}/reschedule`, {
+      appointmentDate,
+      appointmentTime,
+      reason,
+    });
     return response.data;
   }
 }
